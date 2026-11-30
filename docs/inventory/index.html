@@ -445,8 +445,14 @@ function genInfo(){markPend();var n=PEND.length;$('#genBtn').disabled=!n;$('#gen
 document.querySelectorAll('input[type=file]').forEach(function(i){i.addEventListener('change',function(){Array.prototype.slice.call(i.files).forEach(function(f){PEND=PEND.filter(function(p){return p.name!==f.name});f._slot=i.getAttribute('data-kind');PEND.push(f)});i.value='';genInfo()})});
 $('#genBtn').onclick=function(){if(!PEND.length)return;var l=PEND;PEND=[];genInfo();onFiles(l)};
 
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({plano:S.plano,stk:S.stk,rep:S.rep,cls:S.cls,inv:S.inv,dsc:S.dsc,dc:S.dc,dcs:S.dcs,po:S.po,tr:S.tr,pot:S.pot,trt:S.trt,pod:S.pod,trd:S.trd,mb:S.mb,inm:S.inm,icat:S.icat,meta:S.meta}))}catch(e){say('Data tidak muat di penyimpanan browser (penuh). Simpan online dengan Login Editor supaya tidak hilang saat halaman ditutup.',1)}}
-function restore(){try{var d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.plano&&d.stk&&d.rep){S.plano=d.plano;S.stk=d.stk;S.rep=d.rep;S.cls=d.cls||null;S.inv=d.inv||null;S.dsc=d.dsc||null;S.dc=d.dc||null;S.dcs=d.dcs||[];S.po=d.po||null;S.tr=d.tr||null;S.pot=d.pot||null;S.trt=d.trt||null;S.pod=d.pod||null;S.trd=d.trd||null;S.mb=d.mb||null;S.inm=d.inm||null;S.icat=d.icat||null;S.meta=d.meta||{};restoreMv();labelFiles();build();say('Memakai data terakhir yang Anda unggah.');$('#dataBox').open=false}}catch(e){}}
+function corePayload(){return {at:Date.now(),plano:S.plano,stk:S.stk,rep:S.rep,cls:S.cls,inv:S.inv,dsc:S.dsc,dc:S.dc,dcs:S.dcs,po:S.po,tr:S.tr,pot:S.pot,trt:S.trt,pod:S.pod,trd:S.trd,mb:S.mb,inm:S.inm,icat:S.icat,meta:S.meta}}
+function persist(){var p=corePayload(),f=function(st){return st.put(p,'core')};f.w=1;
+  idb(f).then(function(){try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){try{localStorage.removeItem(KEY)}catch(e2){}}}).catch(function(){try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){say('Data tidak muat di penyimpanan browser (penuh). Simpan online dengan Login Editor supaya tidak hilang saat halaman ditutup.',1)}})}
+function applyCore(d){S.plano=d.plano;S.stk=d.stk;S.rep=d.rep;S.cls=d.cls||null;S.inv=d.inv||null;S.dsc=d.dsc||null;S.dc=d.dc||null;S.dcs=d.dcs||[];S.po=d.po||null;S.tr=d.tr||null;S.pot=d.pot||null;S.trt=d.trt||null;S.pod=d.pod||null;S.trd=d.trd||null;S.mb=d.mb||null;S.inm=d.inm||null;S.icat=d.icat||null;S.meta=d.meta||{};restoreMv();labelFiles();build();say('Memakai data terakhir yang Anda unggah.');$('#dataBox').open=false}
+function restore(){var d1=null;try{d1=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  var ok=function(d){return d&&d.plano&&d.stk&&d.rep};
+  try{if(ok(d1))applyCore(d1)}catch(e){}
+  idb(function(st){return st.get('core')}).then(function(d2){if(!ok(d2))return;if(ok(d1)&&(d2.at||0)<=(d1.at||0))return;if(S.plano&&S.stk&&S.rep&&PEND.length)return;applyCore(d2)}).catch(function(){})}
 
 /* ---------- hitung ---------- */
 var CATS=[],CLS=[];
