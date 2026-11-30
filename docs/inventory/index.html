@@ -65,6 +65,7 @@ details.data[open] .dtog:after{content:" (tutup)"}details.data:not([open]) .dtog
 .up:hover{border-color:var(--navy2);background:#f1f5f9}
 .up.ok{border:1.5px solid var(--ok);background:#f3faf6}
 .up.ok:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ok)}
+.up.pend{border:1.5px solid #d98300;background:#fff5e0}.up.pend:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#d98300}.up .pn{display:none;font-style:normal;font-size:12.5px;font-weight:600;color:#9a5b00;word-break:break-all}.up.pend .pn{display:block}
 .up b{font-size:14px;color:var(--ink);font-weight:600}.up small{color:var(--mut);word-break:break-all;font-size:12.5px}
 .up input{font-size:12px;max-width:100%;margin-top:3px}
 .msg{margin-top:10px;font-size:13.5px;color:var(--ok)}.msg.err{color:var(--red);font-weight:600}
@@ -439,8 +440,9 @@ function onFiles(files){
    .catch(function(e){say(e.message||String(e),1)});
 }
 var PEND=[];
-function genInfo(){var n=PEND.length;$('#genBtn').disabled=!n;$('#genInfo').innerHTML=n?'<b>'+n+' file siap:</b> '+PEND.map(function(f){return esc(f.name)}).join(', ')+'. Klik Generate untuk memproses.':'Pilih file, lalu klik Generate.'}
-document.querySelectorAll('input[type=file]').forEach(function(i){i.addEventListener('change',function(){Array.prototype.slice.call(i.files).forEach(function(f){PEND=PEND.filter(function(p){return p.name!==f.name});PEND.push(f)});i.value='';genInfo()})});
+function markPend(){document.querySelectorAll('.up').forEach(function(u){u.classList.remove('pend');var e=u.querySelector('.pn');if(e)e.textContent=''});PEND.forEach(function(f){var u=f._slot&&document.getElementById('u-'+f._slot);if(!u)return;u.classList.add('pend');var e=u.querySelector('.pn');if(!e){e=document.createElement('em');e.className='pn';u.insertBefore(e,u.querySelector('input'))}e.textContent=(e.textContent?e.textContent+', ':'⏳ Belum di-Generate: ')+f.name})}
+function genInfo(){markPend();var n=PEND.length;$('#genBtn').disabled=!n;$('#genInfo').innerHTML=n?'<b>'+n+' file siap:</b> '+PEND.map(function(f){return esc(f.name)}).join(', ')+'. Klik Generate untuk memproses.':'Pilih file, lalu klik Generate.'}
+document.querySelectorAll('input[type=file]').forEach(function(i){i.addEventListener('change',function(){Array.prototype.slice.call(i.files).forEach(function(f){PEND=PEND.filter(function(p){return p.name!==f.name});f._slot=i.getAttribute('data-kind');PEND.push(f)});i.value='';genInfo()})});
 $('#genBtn').onclick=function(){if(!PEND.length)return;var l=PEND;PEND=[];genInfo();onFiles(l)};
 
 function persist(){try{localStorage.setItem(KEY,JSON.stringify({plano:S.plano,stk:S.stk,rep:S.rep,cls:S.cls,inv:S.inv,dsc:S.dsc,dc:S.dc,dcs:S.dcs,po:S.po,tr:S.tr,pot:S.pot,trt:S.trt,pod:S.pod,trd:S.trd,mb:S.mb,inm:S.inm,icat:S.icat,meta:S.meta}))}catch(e){say('Data tidak muat di penyimpanan browser (penuh). Simpan online dengan Login Editor supaya tidak hilang saat halaman ditutup.',1)}}
