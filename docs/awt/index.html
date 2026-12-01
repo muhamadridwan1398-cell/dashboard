@@ -1226,7 +1226,7 @@
     /* Batas yang dipakai tampilan aktif: Cash & Carry via PND memakai 10 menit, tampilan lain 30 menit. */
     let awtLimitNow = AWT_LIMIT;
     /* Cash & Carry via PND: batas 10 menit, kecuali item "Paid Before Process" / tinting yang memakai 30 menit (sama dengan kolom Status Late By Item di Excel). */
-    function pndLate(it) { if (typeof it.xl === 'boolean') return it.xl; return (Number(it.diffMin) || 0) > (it.tinting ? 30 : 10); }
+    function pndLate(it) { if (it.tinting) return (Number(it.diffMin) || 0) > 30; if (typeof it.xl === 'boolean') return it.xl; return (Number(it.diffMin) || 0) > 10; }
     function limitFor(q) { return q.indexOf('PND') === 0 ? 10 : AWT_LIMIT; }
     /* Semua tulisan "30 Min"/"30 Menit" di halaman mengikuti batas aktif (teks asli disimpan per node). */
     const limOrig = new WeakMap();
@@ -1417,6 +1417,8 @@
                     // Mengikuti kolom "Status Late By Item" & "Selisih" dari Excel (sudah memperhitungkan aturan Base/Tinting & lintas tengah malam)
                     isLate = xlStatus !== 'ontime' && xlStatus !== 'no data';
                     let selisihVal = selisihCol !== -1 ? parseFloat(row[selisihCol]) : NaN;
+                    /* Paid Before Process = Yes: batas 30 menit (status Excel kadang masih "Late > 10 menit"), late baru terbaca bila selisih > 30 menit */
+                    if (paidBeforeYes && !isNaN(selisihVal)) isLate = selisihVal > 30;
                     if (!isNaN(selisihVal)) {
                         diff = Math.max(0, selisihVal);
                     } else if (isLate && diff <= 10) {
