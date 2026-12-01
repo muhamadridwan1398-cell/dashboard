@@ -702,13 +702,24 @@ function mvCalc(){
   if(!S.sal||!S.stk||!mvDays())return null;
   var P=mvParams(),keys={},items=[],noinfo=0,excl=0,dn=function(i){return i>=0&&S.dict[i]!==undefined?S.dict[i]:''};
   Object.keys(S.sal).forEach(function(k){keys[k]=1});Object.keys(S.stk).forEach(function(k){if(S.stk[k]>0)keys[k]=1});
-  var bvn={},bvt={},vtn={},nz=function(x){return String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'')};(function(){var cn={},ct={};Object.keys(S.vd||{}).forEach(function(k){var b=S.mb&&S.mb[k],v=S.vd[k];if(v&&v[0]&&v[1])vtn[nz(v[0])]=v[1];if(!b||!v)return;if(v[0]){var a=cn[b]||(cn[b]={});a[v[0]]=(a[v[0]]||0)+1}if(v[0]&&v[1])vtn[nz(v[0])]=v[1];if(v[1]){var c=ct[b]||(ct[b]={});c[v[1]]=(c[v[1]]||0)+1}});var top=function(o){var r='',m=0;Object.keys(o).forEach(function(x){if(o[x]>m){m=o[x];r=x}});return r};Object.keys(cn).forEach(function(b){bvn[b]=top(cn[b])});Object.keys(ct).forEach(function(b){bvt[b]=top(ct[b])})})();
+  var nz=function(x){return String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'')},bvp={},bvn={},vtn={};(function(){var cp={},cn={},ct={},top=function(o){var r='',m=0;Object.keys(o).forEach(function(x){if(o[x]>m){m=o[x];r=x}});return r};
+    Object.keys(S.vd||{}).forEach(function(k){var b=(S.mb&&S.mb[k])||'',v=S.vd[k];if(!v||!v[0])return;var n=nz(v[0]);
+      if(b){var a=cn[b]||(cn[b]={});a[v[0]]=(a[v[0]]||0)+1}
+      if(v[1]){var t=ct[n]||(ct[n]={});t[v[1]]=(t[v[1]]||0)+1;if(b){var p=cp[b]||(cp[b]={});p[v[0]+'\u0001'+v[1]]=(p[v[0]+'\u0001'+v[1]]||0)+1}}});
+    Object.keys(ct).forEach(function(n){vtn[n]=top(ct[n])});Object.keys(cn).forEach(function(b){bvn[b]=top(cn[b])});Object.keys(cp).forEach(function(b){var x=top(cp[b]).split('\u0001');bvp[b]=[x[0],x[1]]})})();
+  /* vendor item: [nama, type, nama turunan, type turunan]. Type selalu cocok dengan vendor yang ditampilkan. */
+  var vendOf=function(k){var v=S.vd&&S.vd[k],b=(S.mb&&S.mb[k])||'';
+    if(v&&v[0]&&v[1])return [v[0],v[1],0,0];
+    if(v&&v[0]){var t=vtn[nz(v[0])]||(bvp[b]&&nz(bvp[b][0])===nz(v[0])?bvp[b][1]:'');return [v[0],t,0,t?1:0]}
+    if(bvp[b])return [bvp[b][0],bvp[b][1],1,1];
+    if(bvn[b]){var t2=vtn[nz(bvn[b])]||'';return [bvn[b],t2,1,t2?1:0]}
+    return ['','',0,0]};
   var pn={},pls={};(S.plano||[]).forEach(function(x){if(x.k&&x.d&&!pn[x.k])pn[x.k]=x.d;if(x.k&&x.n){var a=pls[x.k]||(pls[x.k]=[]);if(a.indexOf(x.n)<0)a.push(x.n)}});
   Object.keys(keys).forEach(function(k){
     var st=Object.prototype.hasOwnProperty.call(S.stk,k)?S.stk[k]:0,sl=S.sal[k],sv=S.sv&&S.sv[k];
     var nmx=S.nm[k]||pn[k]||'';if(!P.x&&/^(DI|STP|CP|J)\//i.test(nmx)){excl++;return}
     var ci=sv?sv[1]:sl?sl[2]:-1,cat=dn(ci)||(S.icat&&S.icat[k])||'(tanpa info kategori)';if(st>0&&!sv)noinfo++;
-    items.push({k:k,d:S.nm[k]||pn[k]||'',c:cat,st:st,sv:sv?sv[0]:0,q:sl?sl[0]:0,v:sl?sl[1]:0,cons:(sv?sv[3]:0)||(sl?sl[4]:0)||0,cv:null,m:0,t:'',o:false,nw:!!(S.nw&&S.nw[k]),ab:!!((S.cage&&S.cage[k])||(S.cls&&S.cls[k])),rs:!!(S.rep&&S.rep[k]),mx:S.rep&&S.rep[k]?S.rep[k][1]:-1,ov:S.rep&&S.rep[k]&&st>S.rep[k][1]?st-S.rep[k][1]:(S.rep&&S.rep[k]?0:-1),sa:S.cage&&S.cage[k]?S.cage[k][0]:-1,ia:S.cage&&S.cage[k]?S.cage[k][1]:-1,mb:(S.mb&&S.mb[k])||'',pl:pls[k]||[],vn:(S.vd&&S.vd[k]&&S.vd[k][0])||bvn[(S.mb&&S.mb[k])||'']||'',vni:!(S.vd&&S.vd[k]&&S.vd[k][0])&&!!bvn[(S.mb&&S.mb[k])||''],vt:(S.vd&&S.vd[k]&&S.vd[k][1])||(bvt[(S.mb&&S.mb[k])||'']||vtn[nz((S.vd&&S.vd[k]&&S.vd[k][0])||bvn[(S.mb&&S.mb[k])||''])])||'',vti:!(S.vd&&S.vd[k]&&S.vd[k][1])&&!!(bvt[(S.mb&&S.mb[k])||'']||vtn[nz((S.vd&&S.vd[k]&&S.vd[k][0])||bvn[(S.mb&&S.mb[k])||''])])})});
+    items.push({k:k,d:S.nm[k]||pn[k]||'',c:cat,st:st,sv:sv?sv[0]:0,q:sl?sl[0]:0,v:sl?sl[1]:0,cons:(sv?sv[3]:0)||(sl?sl[4]:0)||0,cv:null,m:0,t:'',o:false,nw:!!(S.nw&&S.nw[k]),ab:!!((S.cage&&S.cage[k])||(S.cls&&S.cls[k])),rs:!!(S.rep&&S.rep[k]),mx:S.rep&&S.rep[k]?S.rep[k][1]:-1,ov:S.rep&&S.rep[k]&&st>S.rep[k][1]?st-S.rep[k][1]:(S.rep&&S.rep[k]?0:-1),sa:S.cage&&S.cage[k]?S.cage[k][0]:-1,ia:S.cage&&S.cage[k]?S.cage[k][1]:-1,mb:(S.mb&&S.mb[k])||'',pl:pls[k]||[],vn:vendOf(k)[0],vni:!!vendOf(k)[2],vt:vendOf(k)[1],vti:!!vendOf(k)[3]})});
   var tv=0,sellers=items.filter(function(i){return i.q>0});sellers.forEach(function(i){tv+=i.v});
   sellers.sort(function(a,b){return b.v-a.v});var cum=0,lim=tv*P.f/100;
   sellers.forEach(function(i){var before=cum;cum+=i.v;i.fast=before<lim});
