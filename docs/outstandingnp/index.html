@@ -1577,7 +1577,7 @@ function monthMulti(){
 function followup(rows){
   var f=S.fu,base=fuFilter(rows),sel=S.mon.fu||'';
   var L0=fuLines(base),Lb=L0.filter(function(x){return (!f.kb.length||f.kb.indexOf(kbOf(x))>-1)&&(!f.stk.length||f.stk.indexOf(stkOf(x.r).st)>-1)&&(!f.chk.length||f.chk.indexOf(stkOf(x.r).chk)>-1)}),L=Lb.filter(function(x){return !f.hd.length||f.hd.indexOf(hdOf(x.r))>-1}),k=S.fsort.k,dir=S.fsort.d;
-  var hdCnt={};[1,2,3,4,5,6,7].forEach(function(n){hdCnt[n]=new Set(Lb.filter(function(x){return hdOf(x.r)===n}).map(function(x){return x.r.np+'|'+x.r.ino})).size});
+  var hdCnt={};[0,1,2,3,4,5,6,7].forEach(function(n){hdCnt[n]=new Set(Lb.filter(function(x){return hdOf(x.r)===n}).map(function(x){return x.r.np+'|'+x.r.ino})).size});
   var akCnt={Amsen:0,Kirim:0};['Amsen','Kirim'].forEach(function(v){akCnt[v]=new Set(L.filter(function(x){return segOf(x.r)==='gd'&&catOf(x.r)===v}).map(function(x){return x.r.np+'|'+x.r.ino})).size});
   var L1=L;L=fuColFilter(L,'');
   var itemsN=new Set(L.map(function(x){return x.r.np+'|'+x.r.ino})).size;
@@ -1603,7 +1603,7 @@ function followup(rows){
   };
   h+=fuSum();
   h+='<div class="dh"><h3>Daftar item</h3></div>';
-  var pdd='<div class="fupdd" role="group" aria-label="Filter PDD"><button type="button" class="pdb'+((f.hd.length||!S.fall)?'':' on')+'" data-hd="0">Semua PDD</button>'+[1,2,3,4,5,6,7].map(function(n){return '<button type="button" class="pdb'+(f.hd.indexOf(n)>-1?' on':'')+'" data-hd="'+n+'" title="PDD '+n+' hari lagi (hari kalender)">H-'+n+' <span class="num">'+fmt(hdCnt[n])+'</span></button>'}).join('')+'</div>';
+  var pdd='<div class="fupdd" role="group" aria-label="Filter PDD"><button type="button" class="pdb'+((f.hd.length||!S.fall)?'':' on')+'" data-hd="0">Semua PDD</button>'+[0,1,2,3,4,5,6,7].map(function(n){return '<button type="button" class="pdb'+(f.hd.indexOf(n)>-1?' on':'')+'" data-hd="'+(n?n:'H')+'" title="'+(n?'PDD '+n+' hari lagi (hari kalender)':'PDD hari ini (Hari H)')+'">'+(n?'H-'+n:'Hari H')+' <span class="num">'+fmt(hdCnt[n])+'</span></button>'}).join('')+'</div>';
   var ak='<div class="fupdd" role="group" aria-label="Filter Amsen / Kirim">'+['Amsen','Kirim'].map(function(v){return '<button type="button" class="pdb'+(f.ak.indexOf(v)>-1?' on':'')+'" data-ak="'+v+'" title="Hanya Delivery via Gudang. Dibaca dari komentar NP">'+v+' <span class="num">'+fmt(akCnt[v])+'</span></button>'}).join('')+'</div>';
   var sg='<span class="sgm">'+fqBtn(FQ[0])+'</span><div class="fupdd sgd" role="group" aria-label="Filter Tipe NP">'+FQ[0][2].map(function(o){return '<button type="button" class="pdb'+(f.seg.indexOf(o[0])>-1?' on':'')+'" data-fk="seg" data-fv="'+o[0]+'" title="Tipe NP: '+esc(o[1])+'">'+esc(o[1])+' <span class="num">'+fmt(fqCount(FQ[0],o))+'</span></button>'}).join('')+'</div>';
   var chips=FQ.filter(function(q){return q[0]!=='seg'&&(f[q[0]].length||S.fopen==='q:'+q[0])}).map(fqBtn).join('')+(((S.fcol.mon||[]).length||S.fopen==='mon')?monthMulti():'');
@@ -1894,7 +1894,7 @@ function fuFilterDesc(){
   var segL={};NPTY.forEach(function(t){segL[t[0]]=t[1]});
   var lab={seg:segL,jns:{retail:'Retail',consi:'Consi'},doc:{none:'Belum ada PO/TR',has:'Sudah ada PO/TR'},kb:{ok:'Sudah datang',pt:'Partial',no:'Belum datang'},stk:{},chk:{}};
   var nm={seg:'Tipe NP',jns:'Jenis item',doc:'Status PO/TR',kb:'Keterangan barang (tombol)',stk:'Status stok',chk:'Cek silang stok'};
-  if(f.hd.length)out.push('PDD: '+f.hd.slice().sort().map(function(n){return 'H-'+n}).join(', '));
+  if(f.hd.length)out.push('PDD: '+f.hd.slice().sort().map(function(n){return n?'H-'+n:'Hari H'}).join(', '));
   if(f.ak.length)out.push('Pengiriman: '+f.ak.join(', '));
   Object.keys(nm).forEach(function(q){if(f[q].length)out.push(nm[q]+': '+f[q].map(function(v){return lab[q][v]||v}).join(', '))});
   Object.keys(S.fcol).forEach(function(c){var v=S.fcol[c];if(!hasF(v))return;out.push(FUCM_L(c)+': '+(Array.isArray(v)?v.map(function(z){return z==='__blank__'?'(kosong)':z}).join(', '):v))});
@@ -2108,7 +2108,7 @@ document.addEventListener('click',function(e){var pb=e.target.closest&&e.target.
   if(t.dataset.fxl){exportFollowup(t.dataset.fxl==='2',t.dataset.fxl==='3');return}
   if(t.dataset.dtx){exportDelivery();return}
   if(t.dataset.ak!==undefined){var av=t.dataset.ak,ai=S.fu.ak.indexOf(av);if(ai>-1)S.fu.ak.splice(ai,1);else S.fu.ak.push(av);S.shown.fu=100;S.fopen='';render();return}
-  if(t.dataset.hd!==undefined){var hn=+t.dataset.hd;if(!hn){S.fu.hd=[];S.fall=true}else{var hi=S.fu.hd.indexOf(hn);if(hi>-1)S.fu.hd.splice(hi,1);else S.fu.hd.push(hn)}S.shown.fu=100;S.fopen='';render();return}
+  if(t.dataset.hd!==undefined){var hn=t.dataset.hd==='H'?0:+t.dataset.hd;if(t.dataset.hd==='0'){S.fu.hd=[];S.fall=true}else{var hi=S.fu.hd.indexOf(hn);if(hi>-1)S.fu.hd.splice(hi,1);else S.fu.hd.push(hn)}S.shown.fu=100;S.fopen='';render();return}
   if(t.dataset.fall){S.fall=true;S.shown.fu=100;render();return}
   if(t.dataset.fclear){S.fcol={};S.fu=fuDef();S.fopen='';S.fmq='';S.mon.fu='';S.fall=false;S.shown.fu=100;render();return}
   if(t.classList.contains('mcell')){dtOpen({seg:dtSegOf(t.dataset.sec,t.dataset.cat),jns:dtJnsOf(t.dataset.sec,t.dataset.cat),mon:[String(t.dataset.mon)]});return}
