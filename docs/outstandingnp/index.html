@@ -2006,7 +2006,7 @@ function exportDelivery(){
   var hdr=cols.map(function(c){return {v:c[0],s:c[3]?12:1}});
   var rowsX=G.map(function(g,ri){
     var n=FN['NP:'+g.np]||{},ph=n.k||g.wph||'',z=ri%2;
-    var vals=[dt(g.od),dt(g.pd),g.late==null?'':g.late,g.np,g.rc||'',g.cu,g.sp,g.ty,g.ca||'',g.dv,ph?'+'+ph:'',g.stk||'',g.sa==null?'':g.sa,n.f?'Sudah':'Belum',iso(n.f),dnDst(g),iso(n.e),n.m||'',n.by||'',Object.keys(g.flags).join('; '),g.rows.length,g.qty];
+    var vals=[dt(g.od),dt(g.pd),g.late==null?'':g.late,g.np,g.rc||'',g.cu,g.sp,g.ty,g.ca||'',g.dv,ph||'',g.stk||'',g.sa==null?'':g.sa,n.f?'Sudah':'Belum',iso(n.f),dnDst(g),iso(n.e),n.m||'',n.by||'',Object.keys(g.flags).join('; '),g.rows.length,g.qty];
     return vals.map(function(v,ci){return st(cols[ci][1],v,z,ci===2&&typeof v==='number'&&v>0)})
   });
   var main={name:'Detail Delivery',rows:[hdr].concat(rowsX),w:cols.map(function(c){return c[2]}),f:true};
