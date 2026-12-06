@@ -1728,7 +1728,7 @@ function dnFisCalc(g,xm){
   var arr=[],fill=0,full=0,have=0,zero=0;
   g.rows.forEach(function(r){var v=cekVal(r,xm&&xm[r.np+'|'+r.ino]);arr.push(v);if(v!==''){var q=+v,o=Number(r.o)||0;fill++;if(q>=o&&o>0)full++;if(q>0)have++;else zero++}});
   g.cekArr=arr;g.fisN=fill;g.fisFull=full;
-  g.fis=!fill?'':(full===g.rows.length?'Ada':(have>0?'Sebagian':(zero===g.rows.length?'Tidak ada':'')));
+  g.fis=!fill?'':(full===g.rows.length?'Ready':(have>0?'Partial':(zero===g.rows.length?'Tidak ready':'')));
 }
 function dnFis(g){return g.fis||''}
 var DST=[['siap','Siap kirim'],['belum_fb','Belum ada feedback'],['belum_siap','Belum siap kirim'],['diterima','Sudah diterima customer']];
@@ -1742,7 +1742,7 @@ function dnCells(g,W){
   var dif=g.wp&&Object.keys(g.wp).length>1&&!n.k,wa=(dif?'<span class="dnwarn" title="Nomor customer berbeda antar item di NP ini: +'+Object.keys(g.wp).join(', +')+'. Dipakai: +'+g.wph+'">⚠</span>':'')+'<button type="button" class="dnwa'+(ph?' on':'')+'" data-wac="'+esc(g.np)+'" title="'+(ph?'WhatsApp customer +'+ph+': follow up pengiriman':'Nomor customer tidak ada di laporan, isi manual')+'">'+WAI+(ph?'':' <span>Isi</span>')+'</button>'+(ph?'<button type="button" class="dnedit" data-wae="'+esc(g.np)+'" title="Ubah nomor WA customer">✎</button>':'');
   var sk=stk==='Ready'?'<span class="dnsk ok">Ready</span>':(stk==='Tidak ready'?'<span class="dnsk no">Tidak ready</span>':'<span class="dnsk">'+(stk||'–')+'</span>');
   return '<td class="c dnc"'+W('wa')+'>'+wa+'</td><td class="c dnc"'+W('stk')+'>'+sk+'</td>'+
-    '<td class="c dnc dtg dtg1"'+W('fis')+'>'+(g.fis?'<span class="dnsk '+(g.fis==='Ada'?'ok':(g.fis==='Tidak ada'?'no':''))+'" title="Dari kolom Ready di toko (Followup Terjual): '+g.fisFull+' dari '+g.rows.length+' item qty-nya cukup, '+g.fisN+' item sudah diisi">'+g.fis+(g.fis==='Sebagian'?' · '+g.fisFull+'/'+g.rows.length:'')+'</span>':'<span class="dnsk" title="Belum ada qty di kolom Ready di toko (Followup Terjual)">–</span>')+'</td>'+
+    '<td class="c dnc dtg dtg1"'+W('fis')+'>'+(g.fis?'<span class="dnsk '+(g.fis==='Ready'?'ok':(g.fis==='Tidak ready'?'no':''))+'" title="Dari kolom Ready di toko (Followup Terjual): '+g.fisFull+' dari '+g.rows.length+' item qty-nya cukup, '+g.fisN+' item sudah diisi">'+g.fis+(g.fis==='Partial'?' · '+g.fisFull+'/'+g.rows.length:'')+'</span>':'<span class="dnsk" title="Belum ada qty di kolom Ready di toko (Followup Terjual)">–</span>')+'</td>'+
     '<td class="c dnc dtg dtg1"'+W('fup')+'><label class="fnchk'+(n.f?' on':'')+'"'+(n.by?' title="Diisi oleh '+esc(n.by)+'"':'')+'><input type="checkbox" data-fn="f" data-fnk="'+key+'"'+(n.f?' checked':'')+' aria-label="Sudah di-follow up customer"><span>'+(n.f?'Sudah · '+isoDisp(n.f):'Belum')+'</span></label></td>'+
     '<td class="c dnc dtg"'+W('dst')+'><select class="fns dst '+(n.d||'')+'" data-fn="d" data-fnk="'+key+'" aria-label="Keterangan follow up"><option value="">–</option>'+DST.filter(function(x){return x[0]!=='diterima'||dnSupCons(g)||n.d==='diterima'}).map(function(x){return '<option value="'+x[0]+'"'+(n.d===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></td>'+
     '<td class="c dnc dtg"'+W('eta')+'><input type="date" class="fnd'+(late?' late':'')+'" data-fn="e" data-fnk="'+key+'" value="'+esc(n.e||'')+'" aria-label="Estimasi pengiriman"'+(late?' title="Estimasi pengiriman sudah lewat"':'')+'></td>'+
