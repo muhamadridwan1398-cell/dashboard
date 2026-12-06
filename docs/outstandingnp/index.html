@@ -1109,6 +1109,7 @@ function sortVal(g,k){
   if(k==='late')return g.late==null?-1e9:g.late;
   if(k==='wa')return ((FN['NP:'+g.np]||{}).k||g.wph)?1:0;
   if(k==='stk')return g.stk||'';
+  if(k==='fis')return dnFis(g)||'~';
   if(k==='fup')return (FN['NP:'+g.np]||{}).f||'';
   if(k==='dst')return dnDst(g)||'~';
   if(k==='eta')return (FN['NP:'+g.np]||{}).e||'9999';
@@ -1653,9 +1654,9 @@ function followup(rows){
 /* ---------- Detail Delivery (gabungan Gudang + Supplier + Another Site/DC) ---------- */
 var DTL={ga:'Gudang · Amsen',gk:'Gudang · Kirim',vs:'Supplier',vd:'Another Site/DC'};
 var DTQ=[['ga','Delivery via Gudang · Amsen'],['gk','Delivery via Gudang · Kirim'],['vs','Delivery via Supplier'],['vd','Delivery via Another Site/DC']];
-var DTC=[['od','Order Date'],['pd','PDD'],['late','Telat'],['np','No. NP'],['rc','Receipt'],['cu','Customer Name'],['sp','Salesperson'],['ty','Tipe NP'],['ca','Category'],['dv','Delivery'],['wa','WA customer'],['stk','Stok inventory'],['fup','Status follow up CS'],['dst','Keterangan follow up'],['eta','Estimasi pengiriman'],['note','Note'],['flags','Perlu perhatian']];
-var DTG={fup:'dtg1',dst:'dtg2',eta:'dtg2',note:'dtg3'};
-var DTW={od:96,pd:92,late:100,np:172,rc:128,cu:186,sp:172,dv:134,n:66,qty:82,cons:72,ret:72,flags:214,ty:250,ca:200,wa:104,stk:118,fup:156,dst:168,eta:150,note:200};
+var DTC=[['od','Order Date'],['pd','PDD'],['late','Telat'],['np','No. NP'],['rc','Receipt'],['cu','Customer Name'],['sp','Salesperson'],['ty','Tipe NP'],['ca','Category'],['dv','Delivery'],['wa','WA customer'],['stk','Stok inventory'],['fis','Cek fisik barang'],['fup','Status follow up CS'],['dst','Keterangan follow up'],['eta','Estimasi pengiriman'],['note','Note'],['flags','Perlu perhatian']];
+var DTG={fis:'dtg1',fup:'dtg1',dst:'dtg2',eta:'dtg2',note:'dtg3'};
+var DTW={od:96,pd:92,late:100,np:172,rc:128,cu:186,sp:172,dv:134,n:66,qty:82,cons:72,ret:72,flags:214,ty:250,ca:200,wa:104,stk:118,fis:140,fup:156,dst:168,eta:150,note:200};
 var DTNUM={od:1,pd:1,late:-1,n:1,qty:1,cons:1,ret:1};
 function dtKey(r){var s=segOf(r);return s==='gd'?(catOf(r)==='Amsen'?'ga':'gk'):s}
 function dtSegOf(sec,cat){return sec==='gd'?(cat==='Kirim'?['gk']:cat==='Amsen'?['ga']:['ga','gk']):[sec]}
@@ -1722,6 +1723,8 @@ function dnStk(g){
   return rel.every(function(x){return x==='READY'})?'Ready':'Tidak ready';
 }
 function dnFu(g){var n=FN['NP:'+g.np];return n&&n.f?'Sudah':'Belum'}
+var FIS=[['ready','Ada'],['partial','Sebagian'],['kosong','Tidak ada']];
+function dnFis(g){var n=FN['NP:'+g.np],m=FIS.filter(function(x){return n&&x[0]===n.s})[0];return m?m[1]:''}
 var DST=[['siap','Siap kirim'],['belum_fb','Belum ada feedback'],['belum_siap','Belum siap kirim'],['diterima','Sudah diterima customer']];
 /* NP Cash&Delivery via Supplier yang berisi item consi: boleh diberi keterangan "Sudah diterima customer" */
 function dnSupCons(g){return g.rows.some(function(r){return segOf(r)==='vs'&&r.cons})}
@@ -1733,6 +1736,7 @@ function dnCells(g,W){
   var dif=g.wp&&Object.keys(g.wp).length>1&&!n.k,wa=(dif?'<span class="dnwarn" title="Nomor customer berbeda antar item di NP ini: +'+Object.keys(g.wp).join(', +')+'. Dipakai: +'+g.wph+'">⚠</span>':'')+'<button type="button" class="dnwa'+(ph?' on':'')+'" data-wac="'+esc(g.np)+'" title="'+(ph?'WhatsApp customer +'+ph+': follow up pengiriman':'Nomor customer tidak ada di laporan, isi manual')+'">'+WAI+(ph?'':' <span>Isi</span>')+'</button>'+(ph?'<button type="button" class="dnedit" data-wae="'+esc(g.np)+'" title="Ubah nomor WA customer">✎</button>':'');
   var sk=stk==='Ready'?'<span class="dnsk ok">Ready</span>':(stk==='Tidak ready'?'<span class="dnsk no">Tidak ready</span>':'<span class="dnsk">'+(stk||'–')+'</span>');
   return '<td class="c dnc"'+W('wa')+'>'+wa+'</td><td class="c dnc"'+W('stk')+'>'+sk+'</td>'+
+    '<td class="c dnc dtg dtg1"'+W('fis')+'><select class="fns '+(n.s||'')+'" data-fn="s" data-fnk="'+key+'" aria-label="Cek fisik barang"><option value="">–</option>'+FIS.map(function(x){return '<option value="'+x[0]+'"'+(n.s===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></td>'+
     '<td class="c dnc dtg dtg1"'+W('fup')+'><label class="fnchk'+(n.f?' on':'')+'"'+(n.by?' title="Diisi oleh '+esc(n.by)+'"':'')+'><input type="checkbox" data-fn="f" data-fnk="'+key+'"'+(n.f?' checked':'')+' aria-label="Sudah di-follow up customer"><span>'+(n.f?'Sudah · '+isoDisp(n.f):'Belum')+'</span></label></td>'+
     '<td class="c dnc dtg"'+W('dst')+'><select class="fns dst '+(n.d||'')+'" data-fn="d" data-fnk="'+key+'" aria-label="Keterangan follow up"><option value="">–</option>'+DST.filter(function(x){return x[0]!=='diterima'||dnSupCons(g)||n.d==='diterima'}).map(function(x){return '<option value="'+x[0]+'"'+(n.d===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></td>'+
     '<td class="c dnc dtg"'+W('eta')+'><input type="date" class="fnd'+(late?' late':'')+'" data-fn="e" data-fnk="'+key+'" value="'+esc(n.e||'')+'" aria-label="Estimasi pengiriman"'+(late?' title="Estimasi pengiriman sudah lewat"':'')+'></td>'+
@@ -1764,6 +1768,7 @@ function dtVals(g,k){
   else if(k==='wa')v=[((FN['NP:'+g.np]||{}).k||g.wph)?((g.wp&&Object.keys(g.wp).length>1&&!(FN['NP:'+g.np]||{}).k)?'Nomor berbeda antar item':'Ada nomor'):'Belum ada nomor'];
   else if(k==='stk')v=[g.stk||''];
   else if(k==='ca')v=g.cats&&g.cats.length?g.cats:[''];
+  else if(k==='fis')v=[dnFis(g)];
   else if(k==='fup')v=[dnFu(g)];
   else if(k==='dst')v=[dnDst(g)];
   else if(k==='eta')v=[dnEta(g)];
@@ -2000,7 +2005,7 @@ function exportDelivery(){
   if(!G.length){msg.className='err';msg.textContent='Tidak ada NP untuk diunduh.';return}
   var dt=function(day){return day==null?'':day+25569},iso=function(v){return v?dt(Math.round(Date.parse(v+'T00:00:00Z')/864e5)):''};
   /* t: s teks, n angka, d tanggal, k stok, f status follow up, w teks panjang; g: kolom follow up (header hijau) */
-  var cols=[['Order Date','d',11],['PDD','d',11],['Telat (hari)','n',10],['No. NP','s',21],['Receipt','s',16],['Customer Name','s',28],['Salesperson','s',24],['Tipe NP','s',34],['Category','s',26],['Delivery','s',18],['No. WA customer','s',16],['Stok inventory','k',14],['Qty stok tersedia','n',12],['Status follow up CS','f',16,1],['Tanggal follow up','d',14,1],['Keterangan follow up','s',20,1],['Estimasi pengiriman','d',16,1],['Note','w',32,1],['Diisi oleh','s',14,1],['Perlu perhatian','w',36],['Jumlah item','n',10],['Qty OTS','n',10]];
+  var cols=[['Order Date','d',11],['PDD','d',11],['Telat (hari)','n',10],['No. NP','s',21],['Receipt','s',16],['Customer Name','s',28],['Salesperson','s',24],['Tipe NP','s',34],['Category','s',26],['Delivery','s',18],['No. WA customer','s',16],['Stok inventory','k',14],['Qty stok tersedia','n',12],['Cek fisik barang','s',16,1],['Status follow up CS','f',16,1],['Tanggal follow up','d',14,1],['Keterangan follow up','s',20,1],['Estimasi pengiriman','d',16,1],['Note','w',32,1],['Diisi oleh','s',14,1],['Perlu perhatian','w',36],['Jumlah item','n',10],['Qty OTS','n',10]];
   var st=function(t,v,z,late){
     if(t==='d')return {v:v,s:z?9:4};if(t==='n')return {v:v,s:late?11:(z?8:3)};
     if(t==='k')return {v:v,s:v==='Ready'?10:(v==='Tidak ready'?11:(z?7:2))};
@@ -2009,7 +2014,7 @@ function exportDelivery(){
   var hdr=cols.map(function(c){return {v:c[0],s:c[3]?12:1}});
   var rowsX=G.map(function(g,ri){
     var n=FN['NP:'+g.np]||{},ph=n.k||g.wph||'',z=ri%2;
-    var vals=[dt(g.od),dt(g.pd),g.late==null?'':g.late,g.np,g.rc||'',g.cu,g.sp,g.ty,g.ca||'',g.dv,ph||'',g.stk||'',g.sa==null?'':g.sa,n.f?'Sudah':'Belum',iso(n.f),dnDst(g),iso(n.e),n.m||'',n.by||'',Object.keys(g.flags).join('; '),g.rows.length,g.qty];
+    var vals=[dt(g.od),dt(g.pd),g.late==null?'':g.late,g.np,g.rc||'',g.cu,g.sp,g.ty,g.ca||'',g.dv,ph||'',g.stk||'',g.sa==null?'':g.sa,dnFis(g),n.f?'Sudah':'Belum',iso(n.f),dnDst(g),iso(n.e),n.m||'',n.by||'',Object.keys(g.flags).join('; '),g.rows.length,g.qty];
     return vals.map(function(v,ci){return st(cols[ci][1],v,z,ci===2&&typeof v==='number'&&v>0)})
   });
   var main={name:'Detail Delivery',rows:[hdr].concat(rowsX),w:cols.map(function(c){return c[2]}),f:true};
