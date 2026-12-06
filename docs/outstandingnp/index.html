@@ -1078,7 +1078,8 @@ function groupNota(rows){
   var m=new Map();
   rows.forEach(function(r){
     var g=m.get(r.np);
-    if(!g){g={np:r.np,ty:r.ty,cons:0,ret:0,rows:[],pd:r.pdD,od:r.odD,late:null,cu:r.cu,sp:r.sp,qty:0,flags:{},res:{}};m.set(r.np,g)}
+    if(!g){g={np:r.np,ty:r.ty,cons:0,ret:0,rows:[],pd:r.pdD,od:r.odD,late:null,cu:r.cu,sp:r.sp,qty:0,flags:{},res:{},rcs:{}};m.set(r.np,g)}
+    var rc0=String(r.rc==null?'':r.rc).trim();if(rc0)g.rcs[rc0]=1;
     var wp0=waNorm(r.hp)||waNorm(r.ph);if(wp0){g.wp=g.wp||{};g.wp[wp0]=1;if(!g.wph)g.wph=wp0}
     g.rows.push(r);g.qty+=r.o;
     if(r.cons)g.cons++;else g.ret++;
@@ -1094,7 +1095,7 @@ function groupNota(rows){
     if(r.noNAV)g.flags['Tidak ada di NAV']=1;
     if(r.grp==='Delivery Gudang'&&r.res==='Cek')g.flags['Cek komentar']=1;
   });
-  return Array.from(m.values());
+  var A=Array.from(m.values());A.forEach(function(g){g.rc=Object.keys(g.rcs).join(', ')});return A;
 }
 function colsFor(id){
   var c=[['pd','PDD',0],['late','Telat',0],['np','No. NP',0],['cu','Customer Name',0],['sp','Salesperson',0]];
@@ -1652,9 +1653,9 @@ function followup(rows){
 /* ---------- Detail Delivery (gabungan Gudang + Supplier + Another Site/DC) ---------- */
 var DTL={ga:'Gudang · Amsen',gk:'Gudang · Kirim',vs:'Supplier',vd:'Another Site/DC'};
 var DTQ=[['ga','Delivery via Gudang · Amsen'],['gk','Delivery via Gudang · Kirim'],['vs','Delivery via Supplier'],['vd','Delivery via Another Site/DC']];
-var DTC=[['od','Order Date'],['pd','PDD'],['late','Telat'],['np','No. NP'],['cu','Customer Name'],['sp','Salesperson'],['ty','Tipe NP'],['ca','Category'],['dv','Delivery'],['wa','WA customer'],['stk','Stok inventory'],['fup','Status follow up'],['dst','Keterangan follow up'],['eta','Estimasi pengiriman'],['note','Note'],['flags','Perlu perhatian']];
+var DTC=[['od','Order Date'],['pd','PDD'],['late','Telat'],['np','No. NP'],['rc','Receipt'],['cu','Customer Name'],['sp','Salesperson'],['ty','Tipe NP'],['ca','Category'],['dv','Delivery'],['wa','WA customer'],['stk','Stok inventory'],['fup','Status follow up'],['dst','Keterangan follow up'],['eta','Estimasi pengiriman'],['note','Note'],['flags','Perlu perhatian']];
 var DTG={fup:'dtg1',dst:'dtg2',eta:'dtg2',note:'dtg3'};
-var DTW={od:96,pd:92,late:100,np:172,cu:186,sp:172,dv:134,n:66,qty:82,cons:72,ret:72,flags:214,ty:250,ca:200,wa:104,stk:118,fup:156,dst:168,eta:150,note:200};
+var DTW={od:96,pd:92,late:100,np:172,rc:128,cu:186,sp:172,dv:134,n:66,qty:82,cons:72,ret:72,flags:214,ty:250,ca:200,wa:104,stk:118,fup:156,dst:168,eta:150,note:200};
 var DTNUM={od:1,pd:1,late:-1,n:1,qty:1,cons:1,ret:1};
 function dtKey(r){var s=segOf(r);return s==='gd'?(catOf(r)==='Amsen'?'ga':'gk'):s}
 function dtSegOf(sec,cat){return sec==='gd'?(cat==='Kirim'?['gk']:cat==='Amsen'?['ga']:['ga','gk']):[sec]}
@@ -1771,6 +1772,7 @@ function dtVals(g,k){
   else if(k==='cons')v=[g.cons?String(g.cons):''];
   else if(k==='ret')v=[g.ret?String(g.ret):''];
   else if(k==='flags')v=Object.keys(g.flags);
+  else if(k==='rc')v=Object.keys(g.rcs||{});
   else v=[String(g[k]==null?'':g[k])];
   return v.length?v:[''];
 }
@@ -1839,7 +1841,7 @@ function detailAll(rows){
   vis.forEach(function(g,gi){
     var fl=Object.keys(g.flags).map(function(x){return '<span class="flag'+(x==='Tidak ada di NAV'||x==='Cek komentar'||x.indexOf('Belum ada')===0?' warn':'')+'">'+x+'</span>'}).join('');
     var W=function(c){return ' style="min-width:'+DTW[c]+'px;max-width:'+DTW[c]+'px"'};
-    h+='<tr class="nota'+(gi%2?' alt':'')+'" data-np="'+esc(g.np)+'"><td class="c num"'+W('od')+'>'+dstr(g.od)+'</td><td class="c num"'+W('pd')+'>'+dstr(g.pd)+'</td><td class="c"'+W('late')+'>'+latePill(g.late)+'</td><td class="c num id"'+W('np')+'>'+esc(g.np)+'</td><td class="c" title="'+esc(g.cu)+'"'+W('cu')+'>'+esc(g.cu)+'</td><td class="c" title="'+esc(g.sp)+'"'+W('sp')+'>'+esc(g.sp)+'</td><td class="c" title="'+esc(g.ty)+'"'+W('ty')+'>'+esc(g.ty)+'</td><td class="c" title="'+esc(g.ca)+'"'+W('ca')+'>'+esc(g.ca)+'</td><td class="c" title="'+esc(g.dv)+'"'+W('dv')+'>'+esc(g.dv)+'</td>'+dnCells(g,W)+'<td class="c" title="'+esc(Object.keys(g.flags).join(', '))+'"'+W('flags')+'>'+fl+'</td></tr>';
+    h+='<tr class="nota'+(gi%2?' alt':'')+'" data-np="'+esc(g.np)+'"><td class="c num"'+W('od')+'>'+dstr(g.od)+'</td><td class="c num"'+W('pd')+'>'+dstr(g.pd)+'</td><td class="c"'+W('late')+'>'+latePill(g.late)+'</td><td class="c num id"'+W('np')+'>'+esc(g.np)+'</td><td class="c num" title="'+esc(g.rc)+'"'+W('rc')+'>'+esc(g.rc)+'</td><td class="c" title="'+esc(g.cu)+'"'+W('cu')+'>'+esc(g.cu)+'</td><td class="c" title="'+esc(g.sp)+'"'+W('sp')+'>'+esc(g.sp)+'</td><td class="c" title="'+esc(g.ty)+'"'+W('ty')+'>'+esc(g.ty)+'</td><td class="c" title="'+esc(g.ca)+'"'+W('ca')+'>'+esc(g.ca)+'</td><td class="c" title="'+esc(g.dv)+'"'+W('dv')+'>'+esc(g.dv)+'</td>'+dnCells(g,W)+'<td class="c" title="'+esc(Object.keys(g.flags).join(', '))+'"'+W('flags')+'>'+fl+'</td></tr>';
     if(S.open[g.np])h+=dtNpItems(g,DTC.length);
   });
   if(!vis.length)h+='<tr><td colspan="'+DTC.length+'" class="empty">Tidak ada NP.</td></tr>';
@@ -1995,7 +1997,7 @@ function exportDelivery(){
   if(!G.length){msg.className='err';msg.textContent='Tidak ada NP untuk diunduh.';return}
   var dt=function(day){return day==null?'':day+25569},iso=function(v){return v?dt(Math.round(Date.parse(v+'T00:00:00Z')/864e5)):''};
   /* t: s teks, n angka, d tanggal, k stok, f status follow up, w teks panjang; g: kolom follow up (header hijau) */
-  var cols=[['Order Date','d',11],['PDD','d',11],['Telat (hari)','n',10],['No. NP','s',21],['Customer Name','s',28],['Salesperson','s',24],['Tipe NP','s',34],['Category','s',26],['Delivery','s',18],['No. WA customer','s',16],['Stok inventory','k',14],['Qty stok tersedia','n',12],['Status follow up','f',14,1],['Tanggal follow up','d',14,1],['Keterangan follow up','s',20,1],['Estimasi pengiriman','d',16,1],['Note','w',32,1],['Diisi oleh','s',14,1],['Perlu perhatian','w',36],['Jumlah item','n',10],['Qty OTS','n',10]];
+  var cols=[['Order Date','d',11],['PDD','d',11],['Telat (hari)','n',10],['No. NP','s',21],['Receipt','s',16],['Customer Name','s',28],['Salesperson','s',24],['Tipe NP','s',34],['Category','s',26],['Delivery','s',18],['No. WA customer','s',16],['Stok inventory','k',14],['Qty stok tersedia','n',12],['Status follow up','f',14,1],['Tanggal follow up','d',14,1],['Keterangan follow up','s',20,1],['Estimasi pengiriman','d',16,1],['Note','w',32,1],['Diisi oleh','s',14,1],['Perlu perhatian','w',36],['Jumlah item','n',10],['Qty OTS','n',10]];
   var st=function(t,v,z,late){
     if(t==='d')return {v:v,s:z?9:4};if(t==='n')return {v:v,s:late?11:(z?8:3)};
     if(t==='k')return {v:v,s:v==='Ready'?10:(v==='Tidak ready'?11:(z?7:2))};
@@ -2004,7 +2006,7 @@ function exportDelivery(){
   var hdr=cols.map(function(c){return {v:c[0],s:c[3]?12:1}});
   var rowsX=G.map(function(g,ri){
     var n=FN['NP:'+g.np]||{},ph=n.k||g.wph||'',z=ri%2;
-    var vals=[dt(g.od),dt(g.pd),g.late==null?'':g.late,g.np,g.cu,g.sp,g.ty,g.ca||'',g.dv,ph?'+'+ph:'',g.stk||'',g.sa==null?'':g.sa,n.f?'Sudah':'Belum',iso(n.f),dnDst(g),iso(n.e),n.m||'',n.by||'',Object.keys(g.flags).join('; '),g.rows.length,g.qty];
+    var vals=[dt(g.od),dt(g.pd),g.late==null?'':g.late,g.np,g.rc||'',g.cu,g.sp,g.ty,g.ca||'',g.dv,ph?'+'+ph:'',g.stk||'',g.sa==null?'':g.sa,n.f?'Sudah':'Belum',iso(n.f),dnDst(g),iso(n.e),n.m||'',n.by||'',Object.keys(g.flags).join('; '),g.rows.length,g.qty];
     return vals.map(function(v,ci){return st(cols[ci][1],v,z,ci===2&&typeof v==='number'&&v>0)})
   });
   var main={name:'Detail Delivery',rows:[hdr].concat(rowsX),w:cols.map(function(c){return c[2]}),f:true};
