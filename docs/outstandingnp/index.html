@@ -633,7 +633,7 @@ th,.dscroll th,.fu th,.ct th,.dtb>table>thead>tr>th,.pgt thead th{font-family:va
  .fuf>.fupdd{display:contents}
  .fuf>.fupdd.sgd{display:none}
  .fuf .pdb{padding:8px 4px;text-align:center;font-size:12.5px;min-width:0}
- .fuf .pdb[data-hd="0"]{grid-column:1/-1}
+ .fuf .pdb[data-hd="0"],.fuf .pdb[data-dhd="all"]{grid-column:1/-1}
  .fuf .pdb[data-ak]{grid-column:span 2}
  .fuf .sgm{grid-column:1/-1;display:block}.fuf .sgm .msb{width:100%;justify-content:space-between}
  .fuf .addf,.fuf>.msbtop{grid-column:span 2;width:100%;justify-content:center}
@@ -1821,7 +1821,6 @@ function detailAll(rows){
   f.mon.forEach(function(m){if(!ms[m])ms[m]=new Set()});
   TQ.push(['mon','Bulan PDD',Object.keys(ms).map(Number).sort(function(a,b){return a-b}).map(function(m){return {v:String(m),label:monLab(m),n:ms[m].size}})]);
   var hdN={};dtRows(rows,'hd').forEach(function(r){if(r.pdD!=null){var h0=hdOf(r);if(h0>=0&&h0<=7)(hdN[h0]=hdN[h0]||new Set()).add(r.np)}});
-  TQ.push(['hd','Hari PDD',[0,1,2,3,4,5,6,7].map(function(n){return {v:String(n),label:n?'H-'+n:'Hari H',n:hdN[n]?hdN[n].size:0}})]);
   var tqBtn=function(q){
     var sel=f[q[0]],n=sel.length,one=n===1?q[2].filter(function(o){return o.v===sel[0]})[0]:null;
     return '<button type="button" class="msb msbtop'+(n?' on':'')+'" data-ms="dq:'+q[0]+'" aria-haspopup="true" aria-expanded="'+(S.fopen==='dq:'+q[0])+'"><span>'+q[1]+': '+(n===0?'Semua':(one?esc(one.label):n+' dipilih'))+'</span><i>▾</i></button>';
@@ -1833,7 +1832,8 @@ function detailAll(rows){
   h+='<div class="fsw dsw"><div class="fsk"><span class="t">Follow up customer</span><span class="b ok">Sudah di-follow up <b>'+fmt(fs0)+'</b></span><span class="b no">Belum <b>'+fmt(G.length-fs0)+'</b></span><span class="b">dari '+fmt(G.length)+' NP</span></div>'+
     '<div class="fsk"><span class="t">Status kirim</span><span class="b ok">Siap kirim <b>'+fmt(ds0.siap)+'</b></span><span class="b pt">Belum ada feedback <b>'+fmt(ds0.belum_fb)+'</b></span><span class="b no">Belum siap kirim <b>'+fmt(ds0.belum_siap)+'</b></span><span class="b ok">Sudah diterima cust <b>'+fmt(ds0.diterima)+'</b></span><span class="b">Belum diisi <b>'+fmt(ds0[''])+'</b></span></div></div>';
   h+='<div class="dh"><h3>Detail no. NP</h3></div>';
-  h+='<div class="futool"><div class="fuf">'+TQ.map(tqBtn).join('')+'</div><div class="fusum"><span class="num">'+fmt(G.length)+' NP</span>'+fhMenu('dt')+'<button class="btn" type="button" data-dtx="1" title="Unduh daftar NP sesuai filter dan urutan yang sedang tampil">Unduh Excel</button>'+(anyF?'<button class="btn ghost" type="button" data-dtclear="1">Reset filter</button>':'')+'</div></div>';
+  var dhd='<div class="fupdd" role="group" aria-label="Filter hari PDD"><button type="button" class="pdb'+(f.hd.length?'':' on')+'" data-dhd="all">Semua PDD</button>'+[0,1,2,3,4,5,6,7].map(function(n){return '<button type="button" class="pdb'+(f.hd.indexOf(String(n))>-1?' on':'')+'" data-dhd="'+n+'" title="'+(n?'PDD '+n+' hari lagi (hari kalender)':'PDD hari ini (Hari H)')+'">'+(n?'H-'+n:'Hari H')+' <span class="num">'+fmt(hdN[n]?hdN[n].size:0)+'</span></button>'}).join('')+'</div>';
+  h+='<div class="futool"><div class="fuf">'+dhd+'<span class="fuvr"></span>'+TQ.map(tqBtn).join('')+'</div><div class="fusum"><span class="num">'+fmt(G.length)+' NP</span>'+fhMenu('dt')+'<button class="btn" type="button" data-dtx="1" title="Unduh daftar NP sesuai filter dan urutan yang sedang tampil">Unduh Excel</button>'+(anyF?'<button class="btn ghost" type="button" data-dtclear="1">Reset filter</button>':'')+'</div></div>';
   S.dtX=G;
   var lim=S.shown.dt||100,vis=G.slice(0,lim);
   h+='<div class="dscroll dtb" data-sec="dt"><table><thead><tr>'+DTC.map(function(c){
@@ -2114,6 +2114,7 @@ document.addEventListener('click',function(e){var pb=e.target.closest&&e.target.
   if(t.dataset.fxl){exportFollowup(t.dataset.fxl==='2',t.dataset.fxl==='3');return}
   if(t.dataset.dtx){exportDelivery();return}
   if(t.dataset.ak!==undefined){var av=t.dataset.ak,ai=S.fu.ak.indexOf(av);if(ai>-1)S.fu.ak.splice(ai,1);else S.fu.ak.push(av);S.shown.fu=100;S.fopen='';render();return}
+  if(t.dataset.dhd!==undefined){var dv=t.dataset.dhd;if(dv==='all')S.dt.hd=[];else{var di=S.dt.hd.indexOf(dv);if(di>-1)S.dt.hd.splice(di,1);else S.dt.hd.push(dv)}S.shown.dt=100;S.fopen='';render();return}
   if(t.dataset.hd!==undefined){var hn=t.dataset.hd==='H'?0:+t.dataset.hd;if(t.dataset.hd==='0'){S.fu.hd=[];S.fall=true}else{var hi=S.fu.hd.indexOf(hn);if(hi>-1)S.fu.hd.splice(hi,1);else S.fu.hd.push(hn)}S.shown.fu=100;S.fopen='';render();return}
   if(t.dataset.fall){S.fall=true;S.shown.fu=100;render();return}
   if(t.dataset.fclear){S.fcol={};S.fu=fuDef();S.fopen='';S.fmq='';S.mon.fu='';S.fall=false;S.shown.fu=100;render();return}
