@@ -423,6 +423,13 @@ body.dtwide .panel{padding-inline:10px}
 .dtb>table>thead>tr>th.r{text-align:right}
 .dtb>table>tbody>tr>td.c{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 10px;height:38px;vertical-align:middle}
 .dtb>table>tbody>tr>td.num{font-family:inherit;font-variant-numeric:tabular-nums}
+/* Freeze kolom No. NP (ke-5) dan Customer (ke-7) saat geser ke samping */
+.dtb>table>thead>tr>th:nth-child(5),.dtb>table>tbody>tr.nota>td:nth-child(5){position:sticky;left:0;z-index:3}
+.dtb>table>thead>tr>th:nth-child(7),.dtb>table>tbody>tr.nota>td:nth-child(7){position:sticky;left:var(--dtl,172px);z-index:3;box-shadow:2px 0 0 #c9d3e3}
+.dtb>table>thead>tr>th:nth-child(5),.dtb>table>thead>tr>th:nth-child(7){z-index:5}
+.dtb>table>tbody>tr.nota>td:nth-child(5),.dtb>table>tbody>tr.nota>td:nth-child(7){background:#fff}
+.dtb>table>tbody>tr.nota.alt>td:nth-child(5),.dtb>table>tbody>tr.nota.alt>td:nth-child(7){background:#f8fafc}
+.dtb>table>tbody>tr.nota:hover>td:nth-child(5),.dtb>table>tbody>tr.nota:hover>td:nth-child(7){background:#eef3fb}
 .dtb>table>tbody>tr>td.id{font-family:inherit;font-size:inherit}
 .dtb>table>tbody>tr>td.c select,.dtb>table>tbody>tr>td.c input,.dtb>table>tbody>tr>td.c .dnsk,.dtb>table>tbody>tr>td.c .fnchk{font-family:inherit}
 .dtb>table>tbody>tr.alt>td.c{background:#f8fafc}
@@ -1701,7 +1708,7 @@ function lateTxt(l){return l==null?'':(l>0?'+'+l+' hari':(l===0?'hari ini':'-'+(
 var FHK={fu:'qbig_fu_hide',dt:'qbig_dt_hide'};
 function fhCols(t){return t==='dt'?DTC:FUC}
 function fhGet(t){try{var v=JSON.parse(localStorage.getItem(FHK[t])||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
-function fhSet(t,a){try{localStorage.setItem(FHK[t],JSON.stringify(a))}catch(e){}fhApply()}
+function fhSet(t,a){try{localStorage.setItem(FHK[t],JSON.stringify(a))}catch(e){}fhApply();dtFreeze()}
 function fhApply(){
   [['fu','.fu th:nth-child(#),.fu td:not([colspan]):nth-child(#)'],['dt','.dtb>table>thead>tr>th:nth-child(#),.dtb>table>tbody>tr>td:not([colspan]):nth-child(#)']].forEach(function(z){
     var hid=fhGet(z[0]),css=fhCols(z[0]).map(function(c,i){return hid.indexOf(c[0])>-1?z[1].split('#').join(i+1):''}).filter(Boolean).join(',');
@@ -1709,6 +1716,7 @@ function fhApply(){
     st.textContent=css?css+'{display:none!important}':'';
   });
 }
+function dtFreeze(){var b=document.querySelector('.dtb');if(!b)return;var t=b.querySelector('thead th:nth-child(5)');b.style.setProperty('--dtl',(t&&t.offsetWidth?t.offsetWidth:0)+'px')}
 function dtFit(){return false}
 function dtFitApply(){document.body.classList.toggle('dtwide',S.tab==='dt');document.body.classList.toggle('dtfitw',S.tab==='dt'&&dtFit())}
 function fhLab(a,t){return 'Hide Kolom'+(a.length?' <b>('+a.length+')</b>':'')}
@@ -2075,7 +2083,7 @@ function exportDelivery(){
 /* ---------- render ---------- */
 function fixPop(){if(!S.fopen)return;var pp=document.querySelector('.mpop'),bt=document.querySelector('.msb[data-ms="'+S.fopen+'"]');if(!pp||!bt)return;var rc=bt.getBoundingClientRect();S.fpos={x:rc.left,y:rc.bottom+4};var vh=window.innerHeight,ml=pp.querySelector('.mlist');if(ml)ml.style.maxHeight=Math.max(110,Math.min(260,vh-170))+'px';var h=pp.offsetHeight,top=rc.bottom+4;if(top+h>vh-8){top=rc.top-h-4;if(top<8)top=Math.max(8,vh-h-8)}pp.style.left=Math.max(8,Math.min(rc.left,window.innerWidth-280))+'px';pp.style.top=top+'px'}
 function render(){
-  fhApply();dtFitApply();
+  fhApply();dtFitApply();dtFreeze();
   waModeBtn();
   var ml0=document.querySelector('.mlist'),mlt=ml0?ml0.scrollTop:0;
   var keep={};document.querySelectorAll('.dscroll').forEach(function(e){keep[e.dataset.sec]={t:e.scrollTop,l:e.scrollLeft}});
