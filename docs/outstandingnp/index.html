@@ -407,7 +407,8 @@ button.msbtop i{font-style:normal;color:#6b7a93}
 .dtb>table{width:max-content;min-width:100%;font-size:13px}
 /* Muat layar: lebar halaman penuh, semua kolom pas di layar, teks boleh turun baris */
 body.dtfitw .wrap{max-width:none}
-.dtb.dtfit{overflow-x:hidden}
+.dtb.dtfit{overflow-x:auto}
+.dtb.dtfit>table>tbody>tr>td.id{white-space:nowrap;overflow-wrap:normal;font-size:11px}
 .dtb.dtfit>table{width:100%;min-width:0;font-size:11.5px;table-layout:auto}
 .dtb.dtfit>table>thead>tr>th{white-space:normal;padding:6px 5px;font-size:9.5px;letter-spacing:.03em;min-width:0!important;max-width:none!important}
 .dtb.dtfit>table>tbody>tr>td.c{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;height:auto;padding:6px 5px;min-width:0!important;max-width:none!important}
@@ -1878,7 +1879,7 @@ function detailAll(rows){
   vis.forEach(function(g,gi){
     var fl=Object.keys(g.flags).map(function(x){return '<span class="flag'+(x==='Tidak ada di NAV'||x==='Cek komentar'||x.indexOf('Belum ada')===0?' warn':'')+'">'+x+'</span>'}).join('');
     var W=function(c){return ' style="min-width:'+DTW[c]+'px;max-width:'+DTW[c]+'px"'};
-    h+='<tr class="nota'+(gi%2?' alt':'')+'" data-np="'+esc(g.np)+'"><td class="c num"'+W('od')+'>'+dstr(g.od)+'</td><td class="c num"'+W('pd')+'>'+dstr(g.pd)+'</td><td class="c num"'+W('prc')+'>'+(g.prc!=null?'<span class="dnsk" title="PDD terbaru (reschedule): dari Estimasi pengiriman" style="font-weight:700;color:#a3231b">'+dstr(g.prc)+'</span>':'–')+'</td><td class="c"'+W('late')+'>'+latePill(g.late)+'</td><td class="c num id"'+W('np')+'>'+esc(g.np)+'</td><td class="c num" title="'+esc(g.rc)+'"'+W('rc')+'>'+esc(g.rc)+'</td><td class="c" title="'+esc(g.cu)+'"'+W('cu')+'>'+esc(g.cu)+'</td><td class="c" title="'+esc(g.sp)+'"'+W('sp')+'>'+esc(g.sp)+'</td><td class="c" title="'+esc(g.ty)+'"'+W('ty')+'>'+esc(g.ty)+'</td><td class="c" title="'+esc(g.ca)+'"'+W('ca')+'>'+esc(g.ca)+'</td><td class="c" title="'+esc(g.dv)+'"'+W('dv')+'>'+esc(g.dv)+'</td>'+dnCells(g,W)+'<td class="c" title="'+esc(Object.keys(g.flags).join(', '))+'"'+W('flags')+'>'+fl+'</td></tr>';
+    h+='<tr class="nota'+(gi%2?' alt':'')+'" data-np="'+esc(g.np)+'"><td class="c num"'+W('od')+'>'+dstr(g.od)+'</td><td class="c num"'+W('pd')+'>'+dstr(g.pd)+'</td><td class="c num"'+W('prc')+'>'+(g.prc!=null?'<span class="dnsk" title="PDD terbaru (reschedule): dari Estimasi pengiriman" style="font-weight:700;color:#a3231b">'+dstr(g.prc)+'</span>':'–')+'</td><td class="c"'+W('late')+'>'+latePill(g.late)+'</td><td class="c num id"'+W('np')+'>'+esc(g.np)+'</td><td class="c num id" title="'+esc(g.rc)+'"'+W('rc')+'>'+esc(g.rc)+'</td><td class="c" title="'+esc(g.cu)+'"'+W('cu')+'>'+esc(g.cu)+'</td><td class="c" title="'+esc(g.sp)+'"'+W('sp')+'>'+esc(g.sp)+'</td><td class="c" title="'+esc(g.ty)+'"'+W('ty')+'>'+esc(g.ty)+'</td><td class="c" title="'+esc(g.ca)+'"'+W('ca')+'>'+esc(g.ca)+'</td><td class="c" title="'+esc(g.dv)+'"'+W('dv')+'>'+esc(g.dv)+'</td>'+dnCells(g,W)+'<td class="c" title="'+esc(Object.keys(g.flags).join(', '))+'"'+W('flags')+'>'+fl+'</td></tr>';
     if(S.open[g.np])h+=dtNpItems(g,DTC.length);
   });
   if(!vis.length)h+='<tr><td colspan="'+DTC.length+'" class="empty">Tidak ada NP.</td></tr>';
