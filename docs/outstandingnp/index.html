@@ -406,7 +406,9 @@ button.msbtop i{font-style:normal;color:#6b7a93}
 /* Detail Delivery */
 .dtb>table{width:max-content;min-width:100%;font-size:13px}
 /* Muat layar: lebar halaman penuh, semua kolom pas di layar, teks boleh turun baris */
-body.dtfitw .wrap{max-width:none}
+body.dtwide .wrap,body.dtfitw .wrap{max-width:none}
+body.dtwide{padding-inline:6px}
+body.dtwide .panel{padding-inline:10px}
 .dtb.dtfit{overflow-x:auto}
 .dtb.dtfit>table>tbody>tr>td.id{white-space:nowrap;overflow-wrap:normal;font-size:11px}
 .dtb.dtfit>table{width:100%;min-width:0;font-size:11.5px;table-layout:auto}
@@ -1707,7 +1709,7 @@ function fhApply(){
   });
 }
 function dtFit(){try{return localStorage.getItem('qbig_dt_fit')==='1'}catch(e){return false}}
-function dtFitApply(){document.body.classList.toggle('dtfitw',S.tab==='dt'&&dtFit())}
+function dtFitApply(){document.body.classList.toggle('dtwide',S.tab==='dt');document.body.classList.toggle('dtfitw',S.tab==='dt'&&dtFit())}
 function fhLab(a,t){return (t==='fu'?'Kolom Hide':'Kolom')+(a.length?' <b>('+a.length+' disembunyikan)</b>':'')}
 function fhMenu(t){
   var hid=fhGet(t);
