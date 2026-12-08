@@ -405,6 +405,17 @@ button.msbtop i{font-style:normal;color:#6b7a93}
 @media(max-width:700px){.fuf .msbtop{flex:1 1 calc(50% - 8px);min-width:0}.fusum{width:100%;justify-content:flex-start;flex-wrap:wrap;margin-left:0}.fusum .num{flex:1 1 100%}}
 /* Detail Delivery */
 .dtb>table{width:max-content;min-width:100%;font-size:13px}
+/* Muat layar: lebar halaman penuh, semua kolom pas di layar, teks boleh turun baris */
+body.dtfitw .wrap{max-width:none}
+.dtb.dtfit{overflow-x:hidden}
+.dtb.dtfit>table{width:100%;min-width:0;font-size:11.5px;table-layout:auto}
+.dtb.dtfit>table>thead>tr>th{white-space:normal;padding:6px 5px;font-size:9.5px;letter-spacing:.03em;min-width:0!important;max-width:none!important}
+.dtb.dtfit>table>tbody>tr>td.c{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;height:auto;padding:6px 5px;min-width:0!important;max-width:none!important}
+.dtb.dtfit th .msb{min-width:0;font-size:10px;padding:2px 4px}
+.dtb.dtfit td select,.dtb.dtfit td input.fnd,.dtb.dtfit td input.fnn{width:100%;min-width:0;max-width:100%;box-sizing:border-box;font-size:11px;padding:3px 4px}
+.dtb.dtfit td input.fnd.fndc{width:calc(100% - 26px)!important}
+.dtb.dtfit .fnclr{padding:3px 5px;margin-left:2px}
+.dtb.dtfit td .dnsk,.dtb.dtfit td .fnchk{white-space:normal}
 .dtb>table>thead>tr>th{position:sticky;top:0;z-index:2;white-space:nowrap;text-align:left;vertical-align:middle;padding:8px 10px}
 .dtb>table>thead>tr>th.r{text-align:right}
 .dtb>table>tbody>tr>td.c{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 10px;height:38px;vertical-align:middle}
@@ -1694,6 +1705,8 @@ function fhApply(){
     st.textContent=css?css+'{display:none!important}':'';
   });
 }
+function dtFit(){try{return localStorage.getItem('qbig_dt_fit')==='1'}catch(e){return false}}
+function dtFitApply(){document.body.classList.toggle('dtfitw',S.tab==='dt'&&dtFit())}
 function fhLab(a,t){return (t==='fu'?'Kolom Hide':'Kolom')+(a.length?' <b>('+a.length+' disembunyikan)</b>':'')}
 function fhMenu(t){
   var hid=fhGet(t);
@@ -1854,10 +1867,10 @@ function detailAll(rows){
     '<div class="fsk"><span class="t">Status kirim</span><span class="b ok">Siap kirim <b>'+fmt(ds0.siap)+'</b></span><span class="b pt">Belum ada feedback <b>'+fmt(ds0.belum_fb)+'</b></span><span class="b no">RESCHEDULE <b>'+fmt(ds0.belum_siap)+'</b></span><span class="b ok">Sudah diterima cust <b>'+fmt(ds0.diterima)+'</b></span><span class="b">Belum diisi <b>'+fmt(ds0[''])+'</b></span></div></div>';
   h+='<div class="dh"><h3>Detail no. NP</h3></div>';
   var dhd='<div class="fupdd" role="group" aria-label="Filter hari PDD"><button type="button" class="pdb'+(f.hd.length?'':' on')+'" data-dhd="all">Semua PDD</button>'+[0,1,2,3,4,5,6,7].map(function(n){return '<button type="button" class="pdb'+(f.hd.indexOf(String(n))>-1?' on':'')+'" data-dhd="'+n+'" title="'+(n?'PDD '+n+' hari lagi (hari kalender)':'PDD hari ini (Hari H)')+'">'+(n?'H-'+n:'Hari H')+' <span class="num">'+fmt(hdN[n]?hdN[n].size:0)+'</span></button>'}).join('')+'<button type="button" class="pdb pdl'+(f.hd.indexOf('L')>-1?' on':'')+'" data-dhd="L" title="NP yang PDD-nya sudah lewat dari hari ini">Late <span class="num">'+fmt(hdN.L?hdN.L.size:0)+'</span></button></div>';
-  h+='<div class="futool"><div class="fuf">'+dhd+'<span class="fuvr"></span>'+TQ.map(tqBtn).join('')+'</div><div class="fusum"><span class="num">'+fmt(G.length)+' NP</span>'+fhMenu('dt')+'<button class="btn" type="button" data-dtx="1" title="Unduh daftar NP sesuai filter dan urutan yang sedang tampil">Unduh Excel</button>'+(anyF?'<button class="btn ghost" type="button" data-dtclear="1">Reset filter</button>':'')+'</div></div>';
+  h+='<div class="futool"><div class="fuf">'+dhd+'<span class="fuvr"></span>'+TQ.map(tqBtn).join('')+'</div><div class="fusum"><span class="num">'+fmt(G.length)+' NP</span><button class="btn ghost" type="button" data-dtfit="1" aria-pressed="'+(dtFit()?'true':'false')+'" title="Pas ke lebar layar: semua kolom terlihat tanpa geser ke samping">'+(dtFit()?'Mode geser':'Muat layar')+'</button>'+fhMenu('dt')+'<button class="btn" type="button" data-dtx="1" title="Unduh daftar NP sesuai filter dan urutan yang sedang tampil">Unduh Excel</button>'+(anyF?'<button class="btn ghost" type="button" data-dtclear="1">Reset filter</button>':'')+'</div></div>';
   S.dtX=G;
   var lim=S.shown.dt||100,vis=G.slice(0,lim);
-  h+='<div class="dscroll dtb" data-sec="dt"><table><thead><tr>'+DTC.map(function(c){
+  h+='<div class="dscroll dtb'+(dtFit()?' dtfit':'')+'" data-sec="dt"><table><thead><tr>'+DTC.map(function(c){
     var sel=S.dcol[c[0]]||[],n=sel.length;
     var ctl='<button type="button" class="msb'+(n?' on':'')+'" data-ms="dc:'+c[0]+'" aria-haspopup="true" aria-expanded="'+(S.fopen==='dc:'+c[0])+'" aria-label="Filter '+c[1]+'"><span>'+(n===0?'Semua':(n===1?(sel[0]==='__blank__'?'(kosong)':esc(sel[0])):n+' dipilih'))+'</span><i>▾</i></button>';
     return '<th class="'+(c[2]?'r':'')+(DTG[c[0]]?' dtg '+DTG[c[0]]:'')+'" style="min-width:'+DTW[c[0]]+'px" data-sort="'+c[0]+'"'+(k===c[0]?' aria-sort="'+(d>0?'ascending':'descending')+'"':'')+'><div>'+c[1]+(k===c[0]?(d>0?' ▲':' ▼'):'')+'</div>'+ctl+'</th>';
@@ -2058,7 +2071,7 @@ function exportDelivery(){
 /* ---------- render ---------- */
 function fixPop(){if(!S.fopen)return;var pp=document.querySelector('.mpop'),bt=document.querySelector('.msb[data-ms="'+S.fopen+'"]');if(!pp||!bt)return;var rc=bt.getBoundingClientRect();S.fpos={x:rc.left,y:rc.bottom+4};var vh=window.innerHeight,ml=pp.querySelector('.mlist');if(ml)ml.style.maxHeight=Math.max(110,Math.min(260,vh-170))+'px';var h=pp.offsetHeight,top=rc.bottom+4;if(top+h>vh-8){top=rc.top-h-4;if(top<8)top=Math.max(8,vh-h-8)}pp.style.left=Math.max(8,Math.min(rc.left,window.innerWidth-280))+'px';pp.style.top=top+'px'}
 function render(){
-  fhApply();
+  fhApply();dtFitApply();
   waModeBtn();
   var ml0=document.querySelector('.mlist'),mlt=ml0?ml0.scrollTop:0;
   var keep={};document.querySelectorAll('.dscroll').forEach(function(e){keep[e.dataset.sec]={t:e.scrollTop,l:e.scrollLeft}});
@@ -2136,6 +2149,7 @@ document.addEventListener('click',function(e){var pb=e.target.closest&&e.target.
   if(t.dataset.fxl){exportFollowup(t.dataset.fxl==='2',t.dataset.fxl==='3');return}
   if(t.dataset.dtx){exportDelivery();return}
   if(t.dataset.ak!==undefined){var av=t.dataset.ak,ai=S.fu.ak.indexOf(av);if(ai>-1)S.fu.ak.splice(ai,1);else S.fu.ak.push(av);S.shown.fu=100;S.fopen='';render();return}
+  if(t.dataset.dtfit){try{localStorage.setItem('qbig_dt_fit',dtFit()?'0':'1')}catch(e){}render();return}
   if(t.dataset.dhd!==undefined){var dv=t.dataset.dhd;if(dv==='all')S.dt.hd=[];else{var di=S.dt.hd.indexOf(dv);if(di>-1)S.dt.hd.splice(di,1);else S.dt.hd.push(dv)}S.shown.dt=100;S.fopen='';render();return}
   if(t.dataset.hd!==undefined){var hn=t.dataset.hd==='H'?0:(t.dataset.hd==='L'?'L':+t.dataset.hd);if(t.dataset.hd==='0'){S.fu.hd=[];S.fall=true}else{var hi=S.fu.hd.indexOf(hn);if(hi>-1)S.fu.hd.splice(hi,1);else S.fu.hd.push(hn)}S.shown.fu=100;S.fopen='';render();return}
   if(t.dataset.fall){S.fall=true;S.shown.fu=100;render();return}
