@@ -634,7 +634,7 @@ th,.dscroll th,.fu th,.ct th,.dtb>table>thead>tr>th,.pgt thead th{font-family:va
  .fuf>.fupdd{display:contents}
  .fuf>.fupdd.sgd{display:none}
  .fuf .pdb{padding:8px 4px;text-align:center;font-size:12.5px;min-width:0}
- .fuf .pdb[data-hd="0"],.fuf .pdb[data-dhd="all"]{grid-column:1/-1}
+ .fuf .pdb[data-hd="0"],.fuf .pdb[data-dhd="all"],.fuf .pdb.pdl{grid-column:1/-1}.pdb.pdl.on{background:#b42318;border-color:#b42318;color:#fff}.pdb.pdl{color:#b42318;border-color:#f0b4af}
  .fuf .pdb[data-ak]{grid-column:span 2}
  .fuf .sgm{grid-column:1/-1;display:block}.fuf .sgm .msb{width:100%;justify-content:space-between}
  .fuf .addf,.fuf>.msbtop{grid-column:span 2;width:100%;justify-content:center}
@@ -1221,6 +1221,8 @@ function stkNoteFull(){
 function hkBetween(a,b){if(a==null||b==null||a===b)return 0;var sg=b>a?1:-1,lo=Math.min(a,b),hi=Math.max(a,b),n=0;for(var d=lo+1;d<=hi;d++){var w=(d+4)%7;if(w>0&&w<6)n++}return sg*n}
 function todayWIB(){return Math.floor(Date.now()/864e5+7/24)}
 function hdOf(r){return r.pdD==null?-99:r.pdD-todayWIB()}
+function hdHit(arr,r){if(r.pdD==null)return false;var h=hdOf(r);return arr.some(function(a){return a==='L'?h<0:(+a===h)})}
+function hdLab(n){return n==='L'?'Late (lewat PDD)':(+n?'H-'+n:'Hari H')}
 function hkSel(r){return r.odD==null||r.pdD==null?null:hkBetween(r.odD,r.pdD)}
 function umurOf(r){return r.pdD==null?null:Math.floor(Date.now()/864e5+7/24)-r.pdD}
 var FN={},FNQ={},FNS='',fnT=null,FNURL='https://igkdetuufvcczmiluvqd.supabase.co/functions/v1/shared-data?name=fu';
@@ -1579,8 +1581,9 @@ function monthMulti(){
 }
 function followup(rows){
   var f=S.fu,base=fuFilter(rows),sel=S.mon.fu||'';
-  var L0=fuLines(base),Lb=L0.filter(function(x){return (!f.kb.length||f.kb.indexOf(kbOf(x))>-1)&&(!f.stk.length||f.stk.indexOf(stkOf(x.r).st)>-1)&&(!f.chk.length||f.chk.indexOf(stkOf(x.r).chk)>-1)}),L=Lb.filter(function(x){return !f.hd.length||f.hd.indexOf(hdOf(x.r))>-1}),k=S.fsort.k,dir=S.fsort.d;
+  var L0=fuLines(base),Lb=L0.filter(function(x){return (!f.kb.length||f.kb.indexOf(kbOf(x))>-1)&&(!f.stk.length||f.stk.indexOf(stkOf(x.r).st)>-1)&&(!f.chk.length||f.chk.indexOf(stkOf(x.r).chk)>-1)}),L=Lb.filter(function(x){return !f.hd.length||hdHit(f.hd,x.r)}),k=S.fsort.k,dir=S.fsort.d;
   var hdCnt={};[0,1,2,3,4,5,6,7].forEach(function(n){hdCnt[n]=new Set(Lb.filter(function(x){return hdOf(x.r)===n}).map(function(x){return x.r.np+'|'+x.r.ino})).size});
+  hdCnt.L=new Set(Lb.filter(function(x){return hdHit(['L'],x.r)}).map(function(x){return x.r.np+'|'+x.r.ino})).size;
   var akCnt={Amsen:0,Kirim:0};['Amsen','Kirim'].forEach(function(v){akCnt[v]=new Set(L.filter(function(x){return segOf(x.r)==='gd'&&catOf(x.r)===v}).map(function(x){return x.r.np+'|'+x.r.ino})).size});
   var L1=L;L=fuColFilter(L,'');
   var itemsN=new Set(L.map(function(x){return x.r.np+'|'+x.r.ino})).size;
@@ -1606,7 +1609,7 @@ function followup(rows){
   };
   h+=fuSum();
   h+='<div class="dh"><h3>Daftar item</h3></div>';
-  var pdd='<div class="fupdd" role="group" aria-label="Filter PDD"><button type="button" class="pdb'+((f.hd.length||!S.fall)?'':' on')+'" data-hd="0">Semua PDD</button>'+[0,1,2,3,4,5,6,7].map(function(n){return '<button type="button" class="pdb'+(f.hd.indexOf(n)>-1?' on':'')+'" data-hd="'+(n?n:'H')+'" title="'+(n?'PDD '+n+' hari lagi (hari kalender)':'PDD hari ini (Hari H)')+'">'+(n?'H-'+n:'Hari H')+' <span class="num">'+fmt(hdCnt[n])+'</span></button>'}).join('')+'</div>';
+  var pdd='<div class="fupdd" role="group" aria-label="Filter PDD"><button type="button" class="pdb'+((f.hd.length||!S.fall)?'':' on')+'" data-hd="0">Semua PDD</button>'+[0,1,2,3,4,5,6,7].map(function(n){return '<button type="button" class="pdb'+(f.hd.indexOf(n)>-1?' on':'')+'" data-hd="'+(n?n:'H')+'" title="'+(n?'PDD '+n+' hari lagi (hari kalender)':'PDD hari ini (Hari H)')+'">'+(n?'H-'+n:'Hari H')+' <span class="num">'+fmt(hdCnt[n])+'</span></button>'}).join('')+'<button type="button" class="pdb pdl'+(f.hd.indexOf('L')>-1?' on':'')+'" data-hd="L" title="MS yang PDD-nya sudah lewat dari hari ini">Late <span class="num">'+fmt(hdCnt.L)+'</span></button></div>';
   var ak='<div class="fupdd" role="group" aria-label="Filter Amsen / Kirim">'+['Amsen','Kirim'].map(function(v){return '<button type="button" class="pdb'+(f.ak.indexOf(v)>-1?' on':'')+'" data-ak="'+v+'" title="Hanya Delivery via Gudang. Dibaca dari komentar NP">'+v+' <span class="num">'+fmt(akCnt[v])+'</span></button>'}).join('')+'</div>';
   var sg='<span class="sgm">'+fqBtn(FQ[0])+'</span><div class="fupdd sgd" role="group" aria-label="Filter Tipe NP">'+FQ[0][2].map(function(o){return '<button type="button" class="pdb'+(f.seg.indexOf(o[0])>-1?' on':'')+'" data-fk="seg" data-fv="'+o[0]+'" title="Tipe NP: '+esc(o[1])+'">'+esc(o[1])+' <span class="num">'+fmt(fqCount(FQ[0],o))+'</span></button>'}).join('')+'</div>';
   var chips=FQ.filter(function(q){return q[0]!=='seg'&&(f[q[0]].length||S.fopen==='q:'+q[0])}).map(fqBtn).join('')+(((S.fcol.mon||[]).length||S.fopen==='mon')?monthMulti():'');
@@ -1670,7 +1673,7 @@ function dtRows(rows,skip){
     if(skip!=='doc'&&f.doc.length&&!(r.noDoc&&f.doc.indexOf(r.need)>-1))return false;
     if(skip!=='jns'&&f.jns.length&&f.jns.indexOf(r.cons?'consi':'retail')<0)return false;
     if(skip!=='mon'&&f.mon.length&&!(r.pdD!=null&&f.mon.indexOf(String(monIdx(r.pdD)))>-1))return false;
-    if(skip!=='hd'&&f.hd.length&&!(r.pdD!=null&&f.hd.indexOf(String(hdOf(r)))>-1))return false;
+    if(skip!=='hd'&&f.hd.length&&!(r.pdD!=null&&hdHit(f.hd,r)))return false;
     return true;
   });
 }
@@ -1833,7 +1836,7 @@ function detailAll(rows){
   var ms={};dtRows(rows,'mon').forEach(function(r){if(r.pdD!=null){var m=monIdx(r.pdD);(ms[m]=ms[m]||new Set()).add(r.np)}});
   f.mon.forEach(function(m){if(!ms[m])ms[m]=new Set()});
   TQ.push(['mon','Bulan PDD',Object.keys(ms).map(Number).sort(function(a,b){return a-b}).map(function(m){return {v:String(m),label:monLab(m),n:ms[m].size}})]);
-  var hdN={};dtRows(rows,'hd').forEach(function(r){if(r.pdD!=null){var h0=hdOf(r);if(h0>=0&&h0<=7)(hdN[h0]=hdN[h0]||new Set()).add(r.np)}});
+  var hdN={};dtRows(rows,'hd').forEach(function(r){if(r.pdD!=null){var h0=hdOf(r);if(h0>=0&&h0<=7)(hdN[h0]=hdN[h0]||new Set()).add(r.np);if(h0<0)(hdN.L=hdN.L||new Set()).add(r.np)}});
   var tqBtn=function(q){
     var sel=f[q[0]],n=sel.length,one=n===1?q[2].filter(function(o){return o.v===sel[0]})[0]:null;
     return '<button type="button" class="msb msbtop'+(n?' on':'')+'" data-ms="dq:'+q[0]+'" aria-haspopup="true" aria-expanded="'+(S.fopen==='dq:'+q[0])+'"><span>'+q[1]+': '+(n===0?'Semua':(one?esc(one.label):n+' dipilih'))+'</span><i>▾</i></button>';
@@ -1845,7 +1848,7 @@ function detailAll(rows){
   h+='<div class="fsw dsw"><div class="fsk"><span class="t">Follow up customer</span><span class="b ok">Sudah di-follow up <b>'+fmt(fs0)+'</b></span><span class="b no">Belum <b>'+fmt(G.length-fs0)+'</b></span><span class="b">dari '+fmt(G.length)+' NP</span></div>'+
     '<div class="fsk"><span class="t">Status kirim</span><span class="b ok">Siap kirim <b>'+fmt(ds0.siap)+'</b></span><span class="b pt">Belum ada feedback <b>'+fmt(ds0.belum_fb)+'</b></span><span class="b no">Belum siap kirim <b>'+fmt(ds0.belum_siap)+'</b></span><span class="b ok">Sudah diterima cust <b>'+fmt(ds0.diterima)+'</b></span><span class="b">Belum diisi <b>'+fmt(ds0[''])+'</b></span></div></div>';
   h+='<div class="dh"><h3>Detail no. NP</h3></div>';
-  var dhd='<div class="fupdd" role="group" aria-label="Filter hari PDD"><button type="button" class="pdb'+(f.hd.length?'':' on')+'" data-dhd="all">Semua PDD</button>'+[0,1,2,3,4,5,6,7].map(function(n){return '<button type="button" class="pdb'+(f.hd.indexOf(String(n))>-1?' on':'')+'" data-dhd="'+n+'" title="'+(n?'PDD '+n+' hari lagi (hari kalender)':'PDD hari ini (Hari H)')+'">'+(n?'H-'+n:'Hari H')+' <span class="num">'+fmt(hdN[n]?hdN[n].size:0)+'</span></button>'}).join('')+'</div>';
+  var dhd='<div class="fupdd" role="group" aria-label="Filter hari PDD"><button type="button" class="pdb'+(f.hd.length?'':' on')+'" data-dhd="all">Semua PDD</button>'+[0,1,2,3,4,5,6,7].map(function(n){return '<button type="button" class="pdb'+(f.hd.indexOf(String(n))>-1?' on':'')+'" data-dhd="'+n+'" title="'+(n?'PDD '+n+' hari lagi (hari kalender)':'PDD hari ini (Hari H)')+'">'+(n?'H-'+n:'Hari H')+' <span class="num">'+fmt(hdN[n]?hdN[n].size:0)+'</span></button>'}).join('')+'<button type="button" class="pdb pdl'+(f.hd.indexOf('L')>-1?' on':'')+'" data-dhd="L" title="NP yang PDD-nya sudah lewat dari hari ini">Late <span class="num">'+fmt(hdN.L?hdN.L.size:0)+'</span></button></div>';
   h+='<div class="futool"><div class="fuf">'+dhd+'<span class="fuvr"></span>'+TQ.map(tqBtn).join('')+'</div><div class="fusum"><span class="num">'+fmt(G.length)+' NP</span>'+fhMenu('dt')+'<button class="btn" type="button" data-dtx="1" title="Unduh daftar NP sesuai filter dan urutan yang sedang tampil">Unduh Excel</button>'+(anyF?'<button class="btn ghost" type="button" data-dtclear="1">Reset filter</button>':'')+'</div></div>';
   S.dtX=G;
   var lim=S.shown.dt||100,vis=G.slice(0,lim);
@@ -1912,7 +1915,7 @@ function fuFilterDesc(){
   var segL={};NPTY.forEach(function(t){segL[t[0]]=t[1]});
   var lab={seg:segL,jns:{retail:'Retail',consi:'Consi'},doc:{none:'Belum ada PO/TR',has:'Sudah ada PO/TR'},kb:{ok:'Sudah datang',pt:'Partial',no:'Belum datang'},stk:{},chk:{}};
   var nm={seg:'Tipe NP',jns:'Jenis item',doc:'Status PO/TR',kb:'Keterangan barang (tombol)',stk:'Status stok',chk:'Cek silang stok'};
-  if(f.hd.length)out.push('PDD: '+f.hd.slice().sort().map(function(n){return n?'H-'+n:'Hari H'}).join(', '));
+  if(f.hd.length)out.push('PDD: '+f.hd.slice().sort().map(hdLab).join(', '));
   if(f.ak.length)out.push('Pengiriman: '+f.ak.join(', '));
   Object.keys(nm).forEach(function(q){if(f[q].length)out.push(nm[q]+': '+f[q].map(function(v){return lab[q][v]||v}).join(', '))});
   Object.keys(S.fcol).forEach(function(c){var v=S.fcol[c];if(!hasF(v))return;out.push(FUCM_L(c)+': '+(Array.isArray(v)?v.map(function(z){return z==='__blank__'?'(kosong)':z}).join(', '):v))});
@@ -2036,7 +2039,7 @@ function exportDelivery(){
   if(f.doc.length)fd.push('Status PO/TR: '+f.doc.join(', '));
   if(f.jns.length)fd.push('Jenis item: '+f.jns.join(', '));
   if(f.mon.length)fd.push('Bulan PDD: '+f.mon.map(function(m){return monLab(+m)}).join(', '));
-  if(f.hd.length)fd.push('Hari PDD: '+f.hd.slice().sort().map(function(n){return +n?'H-'+n:'Hari H'}).join(', '));
+  if(f.hd.length)fd.push('Hari PDD: '+f.hd.slice().sort().map(hdLab).join(', '));
   Object.keys(S.dcol).forEach(function(q){var v=S.dcol[q];if(v&&v.length){var c=DTC.filter(function(z){return z[0]===q})[0];fd.push((c?c[1]:q)+': '+v.map(function(z){return z==='__blank__'?'(kosong)':z}).join(', '))}});
   var L=function(t){return {v:t,s:13}},T=function(t){return {v:t,s:0}};
   var sudah=G.filter(function(g){return (FN['NP:'+g.np]||{}).f}).length;
@@ -2129,7 +2132,7 @@ document.addEventListener('click',function(e){var pb=e.target.closest&&e.target.
   if(t.dataset.dtx){exportDelivery();return}
   if(t.dataset.ak!==undefined){var av=t.dataset.ak,ai=S.fu.ak.indexOf(av);if(ai>-1)S.fu.ak.splice(ai,1);else S.fu.ak.push(av);S.shown.fu=100;S.fopen='';render();return}
   if(t.dataset.dhd!==undefined){var dv=t.dataset.dhd;if(dv==='all')S.dt.hd=[];else{var di=S.dt.hd.indexOf(dv);if(di>-1)S.dt.hd.splice(di,1);else S.dt.hd.push(dv)}S.shown.dt=100;S.fopen='';render();return}
-  if(t.dataset.hd!==undefined){var hn=t.dataset.hd==='H'?0:+t.dataset.hd;if(t.dataset.hd==='0'){S.fu.hd=[];S.fall=true}else{var hi=S.fu.hd.indexOf(hn);if(hi>-1)S.fu.hd.splice(hi,1);else S.fu.hd.push(hn)}S.shown.fu=100;S.fopen='';render();return}
+  if(t.dataset.hd!==undefined){var hn=t.dataset.hd==='H'?0:(t.dataset.hd==='L'?'L':+t.dataset.hd);if(t.dataset.hd==='0'){S.fu.hd=[];S.fall=true}else{var hi=S.fu.hd.indexOf(hn);if(hi>-1)S.fu.hd.splice(hi,1);else S.fu.hd.push(hn)}S.shown.fu=100;S.fopen='';render();return}
   if(t.dataset.fall){S.fall=true;S.shown.fu=100;render();return}
   if(t.dataset.fclear){S.fcol={};S.fu=fuDef();S.fopen='';S.fmq='';S.mon.fu='';S.fall=false;S.shown.fu=100;render();return}
   if(t.classList.contains('mcell')){dtOpen({seg:dtSegOf(t.dataset.sec,t.dataset.cat),jns:dtJnsOf(t.dataset.sec,t.dataset.cat),mon:[String(t.dataset.mon)]});return}
