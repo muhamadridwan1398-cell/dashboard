@@ -423,16 +423,17 @@ body.dtwide .panel{padding-inline:10px}
 .dtb>table>thead>tr>th.r{text-align:right}
 .dtb>table>tbody>tr>td.c{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 10px;height:38px;vertical-align:middle}
 .dtb>table>tbody>tr>td.num{font-family:inherit;font-variant-numeric:tabular-nums}
-/* Freeze kolom No. NP (ke-5) dan Customer (ke-7) saat geser ke samping */
+/* Freeze kolom No. NP (5), Receipt (6) dan Customer (7) saat geser ke samping */
 .dtb>table>thead>tr>th:nth-child(5),.dtb>table>tbody>tr.nota>td:nth-child(5){position:sticky;left:0;z-index:3}
-.dtb>table>thead>tr>th:nth-child(7),.dtb>table>tbody>tr.nota>td:nth-child(7){position:sticky;left:var(--dtl,172px);z-index:3;box-shadow:2px 0 0 #c9d3e3}
-.dtb>table>thead>tr>th:nth-child(5),.dtb>table>thead>tr>th:nth-child(7){z-index:5}
-.dtb>table>tbody>tr.nota>td:nth-child(5),.dtb>table>tbody>tr.nota>td:nth-child(7){background:#e8f0fb}
-.dtb>table>tbody>tr.nota.alt>td:nth-child(5),.dtb>table>tbody>tr.nota.alt>td:nth-child(7){background:#dce8f8}
-.dtb>table>tbody>tr.nota:hover>td:nth-child(5),.dtb>table>tbody>tr.nota:hover>td:nth-child(7){background:#cfe0f7}
-.dtb>table>tbody>tr.nota>td:nth-child(7){border-right:3px solid #1f3a68;box-shadow:4px 0 6px -2px rgba(15,30,60,.25);font-weight:600;color:#14284b}.dtb>table>tbody>tr.nota>td:nth-child(5){font-weight:600;color:#14284b}
-.dtb>table>thead>tr>th:nth-child(5),.dtb>table>thead>tr>th:nth-child(7){background:#0e2347!important}.dtb>table>thead>tr>th:nth-child(7){border-right:3px solid #f5b942}
-@media(max-width:760px){.dtb>table>thead>tr>th:nth-child(5),.dtb>table>tbody>tr.nota>td:nth-child(5),.dtb>table>thead>tr>th:nth-child(7),.dtb>table>tbody>tr.nota>td:nth-child(7){position:static;box-shadow:none}.dtb>table>thead>tr>th:nth-child(5),.dtb>table>thead>tr>th:nth-child(7){position:sticky;top:0;left:auto;z-index:2}}
+.dtb>table>thead>tr>th:nth-child(6),.dtb>table>tbody>tr.nota>td:nth-child(6){position:sticky;left:var(--dtl1,172px);z-index:3}
+.dtb>table>thead>tr>th:nth-child(7),.dtb>table>tbody>tr.nota>td:nth-child(7){position:sticky;left:var(--dtl,300px);z-index:3}
+.dtb>table>thead>tr>th:nth-child(5),.dtb>table>thead>tr>th:nth-child(6),.dtb>table>thead>tr>th:nth-child(7){z-index:5;background:#0e2347!important}
+.dtb>table>tbody>tr.nota>td:nth-child(5),.dtb>table>tbody>tr.nota>td:nth-child(6),.dtb>table>tbody>tr.nota>td:nth-child(7){background:#e8f0fb;font-weight:600;color:#14284b}
+.dtb>table>tbody>tr.nota.alt>td:nth-child(5),.dtb>table>tbody>tr.nota.alt>td:nth-child(6),.dtb>table>tbody>tr.nota.alt>td:nth-child(7){background:#dce8f8}
+.dtb>table>tbody>tr.nota:hover>td:nth-child(5),.dtb>table>tbody>tr.nota:hover>td:nth-child(6),.dtb>table>tbody>tr.nota:hover>td:nth-child(7){background:#cfe0f7}
+.dtb>table>tbody>tr.nota>td:nth-child(7){border-right:3px solid #1f3a68;box-shadow:4px 0 6px -2px rgba(15,30,60,.25)}
+.dtb>table>thead>tr>th:nth-child(7){border-right:3px solid #f5b942}
+@media(max-width:760px){.dtb>table>tbody>tr.nota>td:nth-child(5),.dtb>table>tbody>tr.nota>td:nth-child(6),.dtb>table>tbody>tr.nota>td:nth-child(7){position:static;box-shadow:none}.dtb>table>thead>tr>th:nth-child(5),.dtb>table>thead>tr>th:nth-child(6),.dtb>table>thead>tr>th:nth-child(7){position:sticky;top:0;left:auto;z-index:2}}
 .dtb>table>tbody>tr>td.id{font-family:inherit;font-size:inherit}
 .dtb>table>tbody>tr>td.c select,.dtb>table>tbody>tr>td.c input,.dtb>table>tbody>tr>td.c .dnsk,.dtb>table>tbody>tr>td.c .fnchk{font-family:inherit}
 .dtb>table>tbody>tr.alt>td.c{background:#f8fafc}
@@ -1719,7 +1720,7 @@ function fhApply(){
     st.textContent=css?css+'{display:none!important}':'';
   });
 }
-function dtFreeze(){var b=document.querySelector('.dtb');if(!b)return;var t=b.querySelector('thead th:nth-child(5)');b.style.setProperty('--dtl',(t&&t.offsetWidth?t.offsetWidth:0)+'px')}
+function dtFreeze(){var b=document.querySelector('.dtb');if(!b)return;var w=function(n){var t=b.querySelector('thead th:nth-child('+n+')');return t&&t.offsetWidth?t.offsetWidth:0};b.style.setProperty('--dtl1',w(5)+'px');b.style.setProperty('--dtl',(w(5)+w(6))+'px')}
 function dtFit(){return false}
 function dtFitApply(){document.body.classList.toggle('dtwide',S.tab==='dt');document.body.classList.toggle('dtfitw',S.tab==='dt'&&dtFit())}
 function fhLab(a,t){return 'Hide Kolom'+(a.length?' <b>('+a.length+')</b>':'')}
