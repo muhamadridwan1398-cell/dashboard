@@ -1710,9 +1710,9 @@ function fhApply(){
     st.textContent=css?css+'{display:none!important}':'';
   });
 }
-function dtFit(){try{return localStorage.getItem('qbig_dt_fit')==='1'}catch(e){return false}}
+function dtFit(){return false}
 function dtFitApply(){document.body.classList.toggle('dtwide',S.tab==='dt');document.body.classList.toggle('dtfitw',S.tab==='dt'&&dtFit())}
-function fhLab(a,t){return (t==='fu'?'Kolom Hide':'Kolom')+(a.length?' <b>('+a.length+' disembunyikan)</b>':'')}
+function fhLab(a,t){return 'Hide Kolom'+(a.length?' <b>('+a.length+')</b>':'')}
 function fhMenu(t){
   var hid=fhGet(t);
   return '<details class="fhm" data-fht="'+t+'"'+(S.fhOpen===t?' open':'')+'><summary class="btn ghost">'+fhLab(hid,t)+'</summary><div class="fhp"><div class="fhn">Pilihan ini hanya berlaku di browser kamu.</div>'+
@@ -1872,7 +1872,7 @@ function detailAll(rows){
     '<div class="fsk"><span class="t">Status kirim</span><span class="b ok">Siap kirim <b>'+fmt(ds0.siap)+'</b></span><span class="b pt">Belum ada feedback <b>'+fmt(ds0.belum_fb)+'</b></span><span class="b no">RESCHEDULE <b>'+fmt(ds0.belum_siap)+'</b></span><span class="b ok">Sudah diterima cust <b>'+fmt(ds0.diterima)+'</b></span><span class="b">Belum diisi <b>'+fmt(ds0[''])+'</b></span></div></div>';
   h+='<div class="dh"><h3>Detail no. NP</h3></div>';
   var dhd='<div class="fupdd" role="group" aria-label="Filter hari PDD"><button type="button" class="pdb'+(f.hd.length?'':' on')+'" data-dhd="all">Semua PDD</button>'+[0,1,2,3,4,5,6,7].map(function(n){return '<button type="button" class="pdb'+(f.hd.indexOf(String(n))>-1?' on':'')+'" data-dhd="'+n+'" title="'+(n?'PDD '+n+' hari lagi (hari kalender)':'PDD hari ini (Hari H)')+'">'+(n?'H-'+n:'Hari H')+' <span class="num">'+fmt(hdN[n]?hdN[n].size:0)+'</span></button>'}).join('')+'<button type="button" class="pdb pdl'+(f.hd.indexOf('L')>-1?' on':'')+'" data-dhd="L" title="NP yang PDD-nya sudah lewat dari hari ini">Late <span class="num">'+fmt(hdN.L?hdN.L.size:0)+'</span></button></div>';
-  h+='<div class="futool"><div class="fuf">'+dhd+'<span class="fuvr"></span>'+TQ.map(tqBtn).join('')+'</div><div class="fusum"><span class="num">'+fmt(G.length)+' NP</span><button class="btn ghost" type="button" data-dtfit="1" aria-pressed="'+(dtFit()?'true':'false')+'" title="Pas ke lebar layar: semua kolom terlihat tanpa geser ke samping">'+(dtFit()?'Mode geser':'Muat layar')+'</button>'+fhMenu('dt')+'<button class="btn" type="button" data-dtx="1" title="Unduh daftar NP sesuai filter dan urutan yang sedang tampil">Unduh Excel</button>'+(anyF?'<button class="btn ghost" type="button" data-dtclear="1">Reset filter</button>':'')+'</div></div>';
+  h+='<div class="futool"><div class="fuf">'+dhd+'<span class="fuvr"></span>'+TQ.map(tqBtn).join('')+'</div><div class="fusum"><span class="num">'+fmt(G.length)+' NP</span>'+fhMenu('dt')+'<button class="btn" type="button" data-dtx="1" title="Unduh daftar NP sesuai filter dan urutan yang sedang tampil">Unduh Excel</button>'+(anyF?'<button class="btn ghost" type="button" data-dtclear="1">Reset filter</button>':'')+'</div></div>';
   S.dtX=G;
   var lim=S.shown.dt||100,vis=G.slice(0,lim);
   h+='<div class="dscroll dtb'+(dtFit()?' dtfit':'')+'" data-sec="dt"><table><thead><tr>'+DTC.map(function(c){
