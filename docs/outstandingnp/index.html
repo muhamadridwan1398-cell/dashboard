@@ -817,11 +817,16 @@ function applyDocs(){
   var poAll=new Set(),trAll=new Set();S.po.forEach(function(a){poAll.add(a[0])});S.tr.forEach(function(a){trAll.add(a[0])});
   S.rows.forEach(function(r){
     var k=r.np+'|'+r.ino;
+    var rcSeen={};
     (pm.get(k)||[]).forEach(function(e){
       var a=e[0],p=r.pos.filter(function(x){return x.pon===a[0]})[0];
       if(!p){p={pon:a[0],vn:a[3],poo:0};r.pos.push(p)}
+      /* Laporan PO memuat satu baris per penerimaan (receiving date). Qty diterima dijumlahkan, bukan ditimpa baris terakhir. */
+      var rk=a[0]+'|'+a[7]+'|'+a[8],first=!rcSeen[a[0]];
+      if(first){p.rec=0;rcSeen[a[0]]={}}
+      if(!rcSeen[a[0]][rk]){rcSeen[a[0]][rk]=1;p.rec+=(+a[7]||0)}
       p.ok=true;
-      p.vn=a[3]||p.vn;p.st=a[4];p.ord=+a[5];p.poo=+a[6];p.rec=+a[7];p.rd=a[8];if(e[1]&&!p.viaC&&!r.pos.some(function(x){return x!==p&&x.pon===a[0]}))p.viaC=true;
+      p.vn=a[3]||p.vn;p.st=a[4];p.ord=+a[5];p.poo=+a[6];p.rd=a[8];if(e[1]&&!p.viaC&&!r.pos.some(function(x){return x!==p&&x.pon===a[0]}))p.viaC=true;
     });
     (tm.get(k)||[]).forEach(function(e){
       var a=e[0],t=r.trs.filter(function(x){return x.trn===a[0]})[0];
