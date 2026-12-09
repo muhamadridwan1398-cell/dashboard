@@ -23,6 +23,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);f
 .sgr{cursor:pointer}.sgr.on td{background:#fff4cc!important}
 .sgh{margin:16px 0 6px;font:700 17px/1.2 var(--cond);color:var(--navy)}
 .sgp{border-top-color:var(--sig);margin-top:14px}
+label.sgup{display:inline-block;background:var(--navy);color:#fff;border-radius:3px;padding:11px 18px;font:600 14px var(--body);cursor:pointer}label.sgup:hover{background:var(--navy2)}
 a.sgwa{display:inline-block;background:#1fa855;color:#fff;border-radius:3px;padding:4px 12px;font-weight:700;font-size:12.5px;text-decoration:none}
 a.sgwa:hover{background:#178a45}a.sgwa.big{padding:10px 16px;font-size:14px}
 
@@ -450,8 +451,8 @@ function onFiles(files){
   say('Membaca '+list.length+' file...');
   var chain=Promise.resolve(),done=[];
   list.forEach(function(f){chain=chain.then(function(){return f.arrayBuffer()}).then(function(b){return new Promise(function(res,rej){setTimeout(function(){try{res(ingest(f.name,b))}catch(e){rej(new Error(f.name+': '+((e&&e.message)||String(e))))}},20)})}).then(function(k){done.push(k)})});
-  chain.then(function(){labelFiles();if(!$('#tab-moving').classList.contains('hide'))renderMv();if(!$('#tab-dc').classList.contains('hide'))renderDc();if(!$('#tab-min').classList.contains('hide'))renderMn();if(!$('#tab-ots').classList.contains('hide'))renderOts();if(S.plano&&S.stk&&S.rep){build();persist();say('✔ Data dihitung: '+nf(R.length)+' baris plano.');$('#dataBox').open=false;shSave()}else say('Tersimpan. Masih menunggu: '+[!S.plano?'ITEM PLANO':'',!S.stk?'SQV':'',!S.rep?'Replenishment':''].filter(Boolean).join(', ')+'.')})
-   .catch(function(e){say(e.message||String(e),1)});
+  chain.then(function(){SG.busy=false;labelFiles();if(!$('#tab-sug').classList.contains('hide'))renderSug();if(!$('#tab-moving').classList.contains('hide'))renderMv();if(!$('#tab-dc').classList.contains('hide'))renderDc();if(!$('#tab-min').classList.contains('hide'))renderMn();if(!$('#tab-ots').classList.contains('hide'))renderOts();if(S.plano&&S.stk&&S.rep){build();persist();say('✔ Data dihitung: '+nf(R.length)+' baris plano.');$('#dataBox').open=false;shSave()}else say('Tersimpan. Masih menunggu: '+[!S.plano?'ITEM PLANO':'',!S.stk?'SQV':'',!S.rep?'Replenishment':''].filter(Boolean).join(', ')+'.')})
+   .catch(function(e){SG.busy=false;if(!$('#tab-sug').classList.contains('hide'))renderSug();say(e.message||String(e),1)});
 }
 var PEND=[];
 function markPend(){document.querySelectorAll('.up').forEach(function(u){u.classList.remove('pend');var e=u.querySelector('.pn');if(e)e.textContent=''});PEND.forEach(function(f){var u=f._slot&&document.getElementById('u-'+f._slot);if(!u)return;u.classList.add('pend');var e=u.querySelector('.pn');if(!e){e=document.createElement('em');e.className='pn';u.insertBefore(e,u.querySelector('input'))}e.textContent=(e.textContent?e.textContent+', ':'⏳ Belum di-Generate: ')+f.name})}
@@ -1305,9 +1306,9 @@ function memIndex(){
 }
 function sgFnOf(t){var D=S.mem;return D.I.f[t]||D.I.c[t]||'(tanpa function)'}
 function sgStock(){
-  var out=[];
-  var mc=SG._mc;if(mc&&mc.items){mc.items.forEach(function(i){if(i.st>0)out.push({k:i.k,d:i.d,c:i.c,st:i.st,sv:i.sv||0,t:i.t||''})});return out}
-  if(S.stk)Object.keys(S.stk).forEach(function(k){var st=S.stk[k];if(st>0)out.push({k:k,d:(S.nm&&S.nm[k])||(S.inm&&S.inm[k])||'',c:(S.icat&&S.icat[k])||'',st:st,sv:0,t:''})});
+  var out=[],X=S.mem?memIndex():null,fc=function(k,c){if(c&&!/^\(tanpa/i.test(c))return c;var t=X&&X.ik[k];return t!==undefined&&t!==null?(S.mem.I.c[t]||c||''):(c||'')};
+  var mc=SG._mc;if(mc&&mc.items){mc.items.forEach(function(i){if(i.st>0)out.push({k:i.k,d:i.d,c:fc(i.k,i.c),st:i.st,sv:i.sv||0,t:i.t||''})});return out}
+  if(S.stk)Object.keys(S.stk).forEach(function(k){var st=S.stk[k];if(st>0)out.push({k:k,d:(S.nm&&S.nm[k])||(S.inm&&S.inm[k])||'',c:fc(k,(S.icat&&S.icat[k])||''),st:st,sv:0,t:''})});
   return out;
 }
 function sgWaLink(ph,msg){var n=phWA(ph);return n?'https://wa.me/'+n+'?text='+encodeURIComponent(msg):''}
@@ -1384,8 +1385,8 @@ function sgMemPanel(){
 }
 function renderSug(){
   var B=$('#sugBody'),M=$('#sugMsg');
-  if(!S.mem){M.innerHTML='Belum ada file <b>Data Member by Item</b>. Unggah lewat kotak Data di atas (kolom Member No, Item Code, Item Function, Base Sales Qty, Sales Exclude Tax POS). Tab ini mencocokkan stok toko dengan member yang sering belanja.';B.innerHTML='';return}
-  if(!S.stk){M.innerHTML='Data stok (SQV) belum dimuat. Unggah file <b>Stock Qty and Value</b> lewat kotak Data.';B.innerHTML='';return}
+  if(!S.mem){M.innerHTML='Belum ada file <b>Data Member by Item</b> (kolom Member No, Item Code, Item Function, Base Sales Qty, Sales Exclude Tax POS). Tab ini mencocokkan stok toko dengan member yang sering belanja.';B.innerHTML=SG.busy?'<div class="note"><b>Membaca file member...</b> File besar, tunggu sekitar 10 sampai 30 detik.</div>':'<div class="btns"><label class="sgup">Pilih file Data Member by Item<input type="file" id="sgfile" accept=".xlsx,.xls" hidden></label></div><div class="note">Data member hanya tersimpan di browser ini, tidak ikut tersimpan online.</div>';return}
+  if(!S.stk){M.innerHTML='Data stok (SQV) belum dimuat. Unggah file <b>Stock Qty and Value</b> lewat kotak Data di atas.';B.innerHTML='';return}
   SG._mc=null;try{SG._mc=mvCalc()}catch(e){}
   var D=S.mem,X=memIndex();
   M.innerHTML='Data member: <b>'+nf(X.ord.length)+'</b> member aktif, <b>'+nf(X.nI)+'</b> item, <b>'+nf(D.LM.length)+'</b> baris belanja. <b>Skor aktif</b> (0-100) dari rangking total belanja dan jumlah item berbeda, karena file ini tidak memuat tanggal transaksi. Data member hanya tersimpan di browser ini, tidak ikut tersimpan online.';
@@ -1412,7 +1413,7 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('input',function(e){var t=e.target;if(t.id==='sgq'){SG.q=t.value;SG.sel=null;clearTimeout(SG._tm);SG._tm=setTimeout(function(){renderSug();var i=$('#sgq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}
   if(t.id==='sgmq'){SG.mq=t.value;SG.selM=null;clearTimeout(SG._tm);SG._tm=setTimeout(function(){renderSug();var i=$('#sgmq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}});
-document.addEventListener('change',function(e){var t=e.target;if(t.id==='sgmin'){SG.minI=+t.value;renderSug()}if(t.id==='sgst'){SG.st=t.value;SG.sel=null;renderSug()}if(t.id==='sgcat'){SG.cat=t.value;SG.sel=null;renderSug()}});
+document.addEventListener('change',function(e){var t=e.target;if(t.id==='sgfile'&&t.files&&t.files.length){var fl=t.files;SG.busy=true;renderSug();setTimeout(function(){onFiles(fl)},50);return}if(t.id==='sgmin'){SG.minI=+t.value;renderSug()}if(t.id==='sgst'){SG.st=t.value;SG.sel=null;renderSug()}if(t.id==='sgcat'){SG.cat=t.value;SG.sel=null;renderSug()}});
 
 function loadH2C(){return new Promise(function(res,rej){if(window.html2canvas)return res();var sc=document.createElement('script');sc.integrity='sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H';sc.crossOrigin='anonymous';sc.src=H2C_URL;sc.onload=function(){window.html2canvas?res():rej(new Error('Pustaka gambar tidak tersedia.'))};sc.onerror=function(){rej(new Error('Pustaka gambar belum termuat. Periksa koneksi internet lalu coba lagi.'))};document.head.appendChild(sc)})}
 function capClose(){var o=document.getElementById('cpov');if(o){(o._urls||[]).forEach(function(u){try{URL.revokeObjectURL(u)}catch(e){}});o.remove()}document.removeEventListener('keydown',capKey)}
