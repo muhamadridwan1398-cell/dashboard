@@ -24,6 +24,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);f
 .sgh{margin:16px 0 6px;font:700 17px/1.2 var(--cond);color:var(--navy)}
 .sgp{border-top-color:var(--sig);margin-top:14px}
 label.sgup{display:inline-block;background:var(--navy);color:#fff;border-radius:3px;padding:11px 18px;font:600 14px var(--body);cursor:pointer}label.sgup:hover{background:var(--navy2)}
+.sgc{display:inline-block;background:#e8eef5;color:var(--navy);border-radius:10px;padding:2px 9px;font-size:12px;margin:1px 2px 1px 0}.sgc.b{background:#dff3e6;color:#17663f;font-weight:600}
 a.sgwa{display:inline-block;background:#1fa855;color:#fff;border-radius:3px;padding:4px 12px;font-weight:700;font-size:12.5px;text-decoration:none}
 a.sgwa:hover{background:#178a45}a.sgwa.big{padding:10px 16px;font-size:14px}
 
@@ -1273,7 +1274,7 @@ $('#bx').onclick=exportExcel;$('#bx2').onclick=exportExcel;
 /* ---------- capture ---------- */
 
 /* ---------- Suggest jual ke member ---------- */
-var MEMKEY='mem',SG={mode:'item',q:'',st:'sd',cat:'',mq:'',minI:3,sel:null,selM:null,lim:150},MI=null;
+var MEMKEY='mem',SG={mode:'item',q:'',st:'sd',cat:'',mq:'',minI:3,n:5,sel:null,selM:null,lim:150},MI=null;
 function memFrom(a,h){
   var cols=a[h].map(function(c){return String(c).trim()}),ci=function(n){return cols.indexOf(n)};
   var cNo=ci('Member No'),cNm=ci('Member Name'),cPh=ci('Phone'),cIk=ci('Item Code'),cIn=ci('Item Name'),cIf=ci('Item Function'),cIc=ci('Item Category'),cQ=ci('Base Sales Qty'),cS=ci('Sales Exclude Tax POS');
@@ -1325,17 +1326,38 @@ function sgItemList(){
   var pr={dead:0,slow:1,norm:2,newd:3,fast:4,'':5};
   L.sort(function(a,b){return (pr[a.t]-pr[b.t])||(b.sv-a.sv)||(b.st-a.st)});return L;
 }
+function sgTopCell(s){
+  if(s.ti<0)return '<span style="color:var(--mut)">tidak ada riwayat member</span>';
+  var D=S.mem,T=sgItemTargets(s,3),n=T.rep.slice(0,3).map(function(r){return {m:r.m,t:'beli'}});
+  T.cross.forEach(function(r){if(n.length<3)n.push({m:r.m,t:'sejenis'})});
+  if(!n.length)return '<span style="color:var(--mut)">belum ada yang cocok</span>';
+  return n.map(function(x){return '<span class="sgc'+(x.t==='beli'?' b':'')+'" title="'+(x.t==='beli'?'Pernah beli item ini':'Beli produk sejenis')+'">'+esc(D.M.nm[x.m]||D.M.no[x.m])+'</span>'}).join(' ')+' <span class="sgs">'+nf(T.rep.length)+' pernah beli · '+nf(T.nCross)+' sejenis</span>';
+}
+function sgExportAll(){
+  var D=S.mem,X=memIndex(),L=sgItemList(),N=+($('#sgn')||{}).value||5,rows=[['Item','Nama item','Kategori','Status','Stok toko','Jenis sasaran','Member No','Nama member','Telepon','Total belanja (Rp)','Item berbeda','Skor aktif','Qty item ini','Belanja function (Rp)','Link WA']],cnt=0;
+  L.slice(0,5000).forEach(function(s){if(s.ti<0)return;var T=sgItemTargets(s,N);
+    T.rep.slice(0,N).forEach(function(r){cnt++;rows.push([s.k,s.d,s.c,s.t,s.st,'Pernah beli item ini',D.M.no[r.m],D.M.nm[r.m],D.M.ph[r.m],Math.round(X.ms[r.m]),X.mn[r.m],X.act[r.m],Math.round(r.q),'',sgWaLink(D.M.ph[r.m],sgMsgItem(r.m,D.M.nm[r.m],s))])});
+    T.cross.slice(0,N).forEach(function(r){cnt++;rows.push([s.k,s.d,s.c,s.t,s.st,'Beli produk sejenis',D.M.no[r.m],D.M.nm[r.m],D.M.ph[r.m],Math.round(X.ms[r.m]),X.mn[r.m],X.act[r.m],'',Math.round(r.s),sgWaLink(D.M.ph[r.m],sgMsgItem(r.m,D.M.nm[r.m],s))])})});
+  var ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();ws['!cols']=[{wch:12},{wch:44},{wch:22},{wch:8},{wch:9},{wch:20},{wch:15},{wch:26},{wch:15},{wch:16},{wch:10},{wch:9},{wch:10},{wch:18},{wch:40}];
+  XLSX.utils.book_append_sheet(wb,ws,'Sasaran per item');XLSX.writeFile(wb,'Sasaran_item_stok_toko.xlsx');say('Excel dibuat: '+nf(cnt)+' baris sasaran dari '+nf(Math.min(L.length,5000))+' item.');
+}
 function sgMsgItem(m,name,s){return 'Halo Kak '+(name||'')+', kami dari QBig TGR. Saat ini tersedia '+s.d+' (stok ada di toko). Kalau Kakak berminat, kami bantu siapkan ya.'}
-function sgItemTargets(s){
+function sgFnRank(fn){
+  var X=memIndex(),D=S.mem;X.fr=X.fr||{};if(X.fr[fn])return X.fr[fn];
+  var a={};(X.fl[fn]||[]).forEach(function(x){var m=D.LM[x],e=a[m]||(a[m]=[0,0]);e[0]++;e[1]+=D.LS[x]});
+  var L=Object.keys(a).map(function(m){m=+m;return {m:m,n:a[m][0],s:a[m][1],sc:a[m][1]*(0.5+X.act[m]/100)}});
+  L.sort(function(p,q){return q.sc-p.sc});return (X.fr[fn]=L);
+}
+function sgItemTargets(s,top){
   var D=S.mem,X=memIndex(),minI=SG.minI,t=s.ti,rep=[],seen={},cross=[];
-  if(t>=0){var agg={};X.bi[t].forEach(function(x){var m=D.LM[x];if(!agg[m])agg[m]=[0,0];agg[m][0]+=D.LQ[x];agg[m][1]+=D.LS[x]});
-    Object.keys(agg).forEach(function(m){m=+m;seen[m]=1;if(X.mn[m]>=minI)rep.push({m:m,q:agg[m][0],s:agg[m][1]})});
+  if(t>=0){var agg={};X.bi[t].forEach(function(x){var m=D.LM[x];if(!agg[m])agg[m]=[0,0];agg[m][0]+=D.LQ[x];agg[m][1]+=D.LS[x];seen[m]=1});
+    Object.keys(agg).forEach(function(m){m=+m;if(X.mn[m]>=minI)rep.push({m:m,q:agg[m][0],s:agg[m][1]})});
     rep.sort(function(a,b){return (b.s-a.s)});
-    var fn=sgFnOf(t),fa={};(X.fl[fn]||[]).forEach(function(x){var m=D.LM[x];if(seen[m]||X.mn[m]<minI)return;var e=fa[m]||(fa[m]=[0,0]);e[0]++;e[1]+=D.LS[x]});
-    Object.keys(fa).forEach(function(m){m=+m;cross.push({m:m,n:fa[m][0],s:fa[m][1],sc:fa[m][1]*(0.5+X.act[m]/100)})});
-    cross.sort(function(a,b){return b.sc-a.sc});
+    var R=sgFnRank(sgFnOf(t)),nc=0;
+    for(var k=0;k<R.length;k++){var r=R[k];if(seen[r.m]||X.mn[r.m]<minI)continue;nc++;if(!top||cross.length<top)cross.push(r)}
+    return {rep:rep,cross:cross,nCross:nc};
   }
-  return {rep:rep,cross:cross};
+  return {rep:rep,cross:cross,nCross:0};
 }
 function sgMemRow(m,ph,extra,msg){var D=S.mem,X=memIndex();return '<tr><td>'+esc(D.M.nm[m]||'-')+'<div class="sgs">'+esc(D.M.no[m])+'</div></td><td>'+esc(D.M.ph[m]||'-')+'</td><td class="n">'+sgRp(X.ms[m])+'</td><td class="n">'+X.mn[m]+'</td><td class="n">'+X.act[m]+'</td>'+extra+'<td>'+sgBtn(D.M.ph[m],msg)+'</td></tr>'}
 function sgExportItem(s,T){
@@ -1347,13 +1369,13 @@ function sgExportItem(s,T){
 function sgItemPanel(){
   var s=SG.sel,X=memIndex(),L=sgStock().filter(function(x){return x.k===s});if(!L.length)return '';
   var it=L[0],t=X.ik[it.k];it.ti=t===undefined?-1:t;if(!it.d&&t!==undefined)it.d=S.mem.I.nm[t];
-  var T=sgItemTargets(it),h='<div class="card sgp"><h2>Sasaran untuk '+esc(it.k)+' · '+esc(it.d)+'</h2><div class="note" style="margin-top:0">Stok toko <b>'+nf(it.st)+'</b>'+(it.t?' · status '+sgBadge(it.t):'')+(t>=0?' · function <b>'+esc(sgFnOf(t))+'</b>':'')+' · pernah dibeli oleh <b>'+nf(t>=0?X.bi[t].length:0)+'</b> member (yang ditampilkan hanya yang memenuhi syarat aktif)</div>';
+  var T=sgItemTargets(it,50),h='<div class="card sgp"><h2>Sasaran untuk '+esc(it.k)+' · '+esc(it.d)+'</h2><div class="note" style="margin-top:0">Stok toko <b>'+nf(it.st)+'</b>'+(it.t?' · status '+sgBadge(it.t):'')+(t>=0?' · function <b>'+esc(sgFnOf(t))+'</b>':'')+' · pernah dibeli oleh <b>'+nf(t>=0?X.bi[t].length:0)+'</b> member (yang ditampilkan hanya yang memenuhi syarat aktif)</div>';
   if(t<0){return h+'<div class="note"><b>Item ini belum pernah terjual ke member</b> di file Data Member by Item, jadi belum ada dasar untuk menyarankan member. Pilih item lain.</div></div>'}
   h+='<div class="btns" style="margin:10px 0"><button type="button" class="g" data-sgexp="1">Unduh Excel sasaran</button><button type="button" class="x" data-sgclose="1">Tutup</button></div>';
   var head='<th>Member</th><th>Telepon</th><th class="n">Total belanja</th><th class="n">Item berbeda</th><th class="n">Skor aktif</th>';
   h+='<h3 class="sgh">Pernah beli item ini ('+nf(T.rep.length)+' member)</h3>';
   h+=T.rep.length?'<div class="dt"><table class="dd"><thead><tr>'+head+'<th class="n">Qty item ini</th><th>Hubungi</th></tr></thead><tbody>'+T.rep.slice(0,50).map(function(r){return sgMemRow(r.m,0,'<td class="n">'+nf(Math.round(r.q))+'</td>',sgMsgItem(r.m,S.mem.M.nm[r.m],it))}).join('')+'</tbody></table></div>':'<div class="note">Tidak ada member aktif yang pernah membeli item ini (dengan syarat item berbeda minimal '+SG.minI+').</div>';
-  h+='<h3 class="sgh">Beli produk sejenis, belum pernah beli item ini ('+nf(T.cross.length)+' member, tampil 50 teratas)</h3>';
+  h+='<h3 class="sgh">Beli produk sejenis, belum pernah beli item ini ('+nf(T.nCross)+' member, tampil 50 teratas)</h3>';
   h+=T.cross.length?'<div class="dt"><table class="dd"><thead><tr>'+head+'<th class="n">Belanja function ini</th><th class="n">Item function sama</th><th>Hubungi</th></tr></thead><tbody>'+T.cross.slice(0,50).map(function(r){return sgMemRow(r.m,0,'<td class="n">'+sgRp(r.s)+'</td><td class="n">'+r.n+'</td>',sgMsgItem(r.m,S.mem.M.nm[r.m],it))}).join('')+'</tbody></table></div>':'<div class="note">Tidak ada member lain yang membeli function ini.</div>';
   SG._T=T;SG._it=it;return h+'</div>';
 }
@@ -1393,8 +1415,8 @@ function renderSug(){
   var h='<div class="flt"><button type="button" class="'+(SG.mode==='item'?'g':'x')+'" data-sgmode="item">Per item</button><button type="button" class="'+(SG.mode==='mem'?'g':'x')+'" data-sgmode="mem">Per member</button><label style="font-size:13.5px">Member aktif minimal <select id="sgmin">'+[1,3,5,10,20].map(function(n){return '<option value="'+n+'"'+(SG.minI===n?' selected':'')+'>'+n+' item berbeda</option>'}).join('')+'</select></label></div>';
   if(SG.mode==='item'){
     var L=sgItemList(),cats={};sgStock().forEach(function(s){if(s.c)cats[s.c]=1});
-    h+='<div class="flt"><input id="sgq" type="search" placeholder="Cari kode atau nama item" value="'+esc(SG.q)+'" style="min-width:240px"><select id="sgst">'+[['sd','Slow dan dead moving'],['dead','Dead moving'],['slow','Slow moving'],['norm','Normal'],['fast','Fast moving'],['all','Semua yang ada stok']].map(function(o){return '<option value="'+o[0]+'"'+(SG.st===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select><select id="sgcat"><option value="">Semua kategori</option>'+Object.keys(cats).sort().map(function(c){return '<option'+(SG.cat===c?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select><span style="font-size:13.5px;color:var(--mut)">'+nf(L.length)+' item ber-stok'+(SG._mc?'':' · status moving muncul setelah file Penjualan dan periodenya diisi')+'</span></div>';
-    h+='<div class="dt"><table class="dd"><thead><tr><th>Item</th><th>Nama</th><th>Kategori</th><th>Status</th><th class="n">Stok toko</th><th class="n">Nilai stok</th><th class="n">Pembeli member</th></tr></thead><tbody>'+L.slice(0,SG.lim).map(function(s){return '<tr class="sgr'+(SG.sel===s.k?' on':'')+'" data-sgitem="'+esc(s.k)+'"><td>'+esc(s.k)+'</td><td>'+esc(s.d)+'</td><td>'+esc(s.c)+'</td><td>'+sgBadge(s.t)+'</td><td class="n">'+nf(s.st)+'</td><td class="n">'+(s.sv?sgRp(s.sv):'-')+'</td><td class="n">'+(s.ti<0?'<span style="color:var(--mut)">belum ada</span>':nf(s.nb))+'</td></tr>'}).join('')+'</tbody></table></div>'+(L.length>SG.lim?'<div class="note">Tampil '+SG.lim+' teratas dari '+nf(L.length)+'. Persempit dengan pencarian atau filter.</div>':'')+'<div class="note">Klik satu item untuk melihat member yang pantas ditawari.</div>';
+    h+='<div class="flt"><input id="sgq" type="search" placeholder="Cari kode atau nama item" value="'+esc(SG.q)+'" style="min-width:240px"><select id="sgst">'+[['sd','Slow dan dead moving'],['dead','Dead moving'],['slow','Slow moving'],['norm','Normal'],['fast','Fast moving'],['all','Semua yang ada stok']].map(function(o){return '<option value="'+o[0]+'"'+(SG.st===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select><select id="sgcat"><option value="">Semua kategori</option>'+Object.keys(cats).sort().map(function(c){return '<option'+(SG.cat===c?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select><label style="font-size:13.5px">Sasaran per item <select id="sgn">'+[3,5,10,20].map(function(n){return '<option'+(SG.n===n?' selected':'')+'>'+n+'</option>'}).join('')+'</select></label><button type="button" class="g" data-sgexpall="1">Unduh Excel semua item</button><span style="font-size:13.5px;color:var(--mut)">'+nf(L.length)+' item ber-stok'+(SG._mc?'':' · status moving muncul setelah file Penjualan dan periodenya diisi')+'</span></div>';
+    h+='<div class="dt"><table class="dd"><thead><tr><th>Item</th><th>Nama</th><th>Kategori</th><th>Status</th><th class="n">Stok toko</th><th class="n">Nilai stok</th><th class="n">Pembeli member</th><th>Sasaran teratas</th></tr></thead><tbody>'+L.slice(0,SG.lim).map(function(s){return '<tr class="sgr'+(SG.sel===s.k?' on':'')+'" data-sgitem="'+esc(s.k)+'"><td>'+esc(s.k)+'</td><td>'+esc(s.d)+'</td><td>'+esc(s.c)+'</td><td>'+sgBadge(s.t)+'</td><td class="n">'+nf(s.st)+'</td><td class="n">'+(s.sv?sgRp(s.sv):'-')+'</td><td class="n">'+(s.ti<0?'<span style="color:var(--mut)">belum ada</span>':nf(s.nb))+'</td><td>'+sgTopCell(s)+'</td></tr>'}).join('')+'</tbody></table></div>'+(L.length>SG.lim?'<div class="note">Tampil '+SG.lim+' teratas dari '+nf(L.length)+'. Persempit dengan pencarian atau filter.</div>':'')+'<div class="note">Klik satu item untuk melihat member yang pantas ditawari.</div>';
     h+='<div id="sgpanel">'+(SG.sel?sgItemPanel():'')+'</div>';
   }else{
     var ML=sgMemList();
@@ -1409,11 +1431,12 @@ document.addEventListener('click',function(e){
   b=t.closest('[data-sgitem]');if(b){SG.sel=SG.sel===b.dataset.sgitem?null:b.dataset.sgitem;renderSug();var p=$('#sgpanel');if(p&&SG.sel)p.scrollIntoView({behavior:'smooth',block:'nearest'});return}
   b=t.closest('[data-sgmem]');if(b){var m=+b.dataset.sgmem;SG.selM=SG.selM===m?null:m;renderSug();var p2=$('#sgpanel');if(p2&&SG.selM!=null)p2.scrollIntoView({behavior:'smooth',block:'nearest'});return}
   if(t.closest('[data-sgclose]')){SG.sel=null;SG.selM=null;renderSug();return}
+  if(t.closest('[data-sgexpall]')){sgExportAll();return}
   if(t.closest('[data-sgexp]')&&SG._T&&SG._it){sgExportItem(SG._it,SG._T)}
 });
 document.addEventListener('input',function(e){var t=e.target;if(t.id==='sgq'){SG.q=t.value;SG.sel=null;clearTimeout(SG._tm);SG._tm=setTimeout(function(){renderSug();var i=$('#sgq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}
   if(t.id==='sgmq'){SG.mq=t.value;SG.selM=null;clearTimeout(SG._tm);SG._tm=setTimeout(function(){renderSug();var i=$('#sgmq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}});
-document.addEventListener('change',function(e){var t=e.target;if(t.id==='sgfile'&&t.files&&t.files.length){var fl=t.files;SG.busy=true;renderSug();setTimeout(function(){onFiles(fl)},50);return}if(t.id==='sgmin'){SG.minI=+t.value;renderSug()}if(t.id==='sgst'){SG.st=t.value;SG.sel=null;renderSug()}if(t.id==='sgcat'){SG.cat=t.value;SG.sel=null;renderSug()}});
+document.addEventListener('change',function(e){var t=e.target;if(t.id==='sgfile'&&t.files&&t.files.length){var fl=t.files;SG.busy=true;renderSug();setTimeout(function(){onFiles(fl)},50);return}if(t.id==='sgmin'){SG.minI=+t.value;renderSug()}if(t.id==='sgst'){SG.st=t.value;SG.sel=null;renderSug()}if(t.id==='sgcat'){SG.cat=t.value;SG.sel=null;renderSug()}if(t.id==='sgn'){SG.n=+t.value}});
 
 function loadH2C(){return new Promise(function(res,rej){if(window.html2canvas)return res();var sc=document.createElement('script');sc.integrity='sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H';sc.crossOrigin='anonymous';sc.src=H2C_URL;sc.onload=function(){window.html2canvas?res():rej(new Error('Pustaka gambar tidak tersedia.'))};sc.onerror=function(){rej(new Error('Pustaka gambar belum termuat. Periksa koneksi internet lalu coba lagi.'))};document.head.appendChild(sc)})}
 function capClose(){var o=document.getElementById('cpov');if(o){(o._urls||[]).forEach(function(u){try{URL.revokeObjectURL(u)}catch(e){}});o.remove()}document.removeEventListener('keydown',capKey)}
