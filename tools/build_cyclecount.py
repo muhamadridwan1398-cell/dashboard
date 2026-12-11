@@ -9,6 +9,8 @@ kdstyle=re.search(r'<style id="kd-style">.*?</style>',src,re.S).group(0)
 i=src.index('<script>(function(){\nvar $=function(i){return document.getElementById(i)};\nvar API=')
 j=src.index('</script>',i)+9
 kdscript=src[i:j]
+kdui2=re.search(r'<style id="kd-ui2">.*?</style>',src,re.S).group(0)
+inst=(root/'tools/kd_install.html').read_text(encoding='utf-8')
 panel=re.search(r'<section class="panel" id="kdPanel".*?</section>',src,re.S).group(0).replace('id="kdPanel" hidden','id="kdPanel"')
 page=f'''<!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -19,6 +21,7 @@ page=f'''<!doctype html>
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cycle Count"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>{base}</style>
 {kdstyle}
+{kdui2}
 <style>.top{{margin-bottom:14px}}.wrap{{padding:14px;max-width:900px}}.top h1{{font-size:20px;margin:0}}.top .sub{{display:none}}</style>
 </head><body><div class="wrap">
 <button id="tabKD" type="button" hidden></button>
@@ -26,8 +29,10 @@ page=f'''<!doctype html>
 </div>
 <script>window.__KDAPP=1;window.switchPage=function(){{}};</script>
 {kdscript}
-<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',function(){{navigator.serviceWorker.register('../sw.js',{{scope:'./'}}).catch(function(){{}})}});</script>
+{inst}<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',function(){{navigator.serviceWorker.register('../sw.js',{{scope:'./'}}).catch(function(){{}})}});</script>
 </body></html>
 '''
-(root/'docs/cyclecount/index.html').write_text(page,encoding='utf-8')
+import sys
+out=pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else root/'docs/cyclecount/index.html'
+out.write_text(page,encoding='utf-8')
 print('ok',len(page))

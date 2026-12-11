@@ -1,0 +1,33 @@
+<script>
+/* ---------- pintasan pasang aplikasi (hanya halaman Cycle Count mandiri) ---------- */
+(function(){
+if(!window.__KDAPP)return;
+var DP=null,standalone=function(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+if(standalone())return;
+var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1),
+    android=/Android/i.test(ua),safari=/Safari/i.test(ua)&&!/CriOS|FxiOS|EdgiOS|Chrome/i.test(ua);
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();DP=e;mount()});
+window.addEventListener('appinstalled',function(){DP=null;var b=document.getElementById('kdInst');if(b)b.remove();var d=document.getElementById('kdInstDlg');if(d)d.remove()});
+function steps(){
+  if(ios)return safari?['Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas) di bawah layar.','Gulir lalu pilih <b>Tambah ke Layar Utama</b>.','Ketuk <b>Tambah</b>. Ikon Cycle Count muncul di layar utama.']:['Buka halaman ini di <b>Safari</b> (bukan Chrome). Salin alamat halaman ini lalu tempel di Safari.','Ketuk tombol <b>Bagikan</b>, pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b>.'];
+  if(android)return ['Ketuk menu <b>⋮</b> di pojok kanan atas Chrome.','Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.','Ketuk <b>Instal</b>. Ikon Cycle Count muncul di layar utama.'];
+  return ['Klik ikon <b>instal</b> (monitor dengan panah) di ujung kanan kolom alamat Chrome atau Edge.','Atau buka menu <b>⋮</b> lalu pilih <b>Instal Cycle Count</b>.','Aplikasi terbuka di jendela sendiri dan bisa dipin ke taskbar.']}
+function dialog(){
+  var old=document.getElementById('kdInstDlg');if(old)old.remove();
+  var d=document.createElement('div');d.id='kdInstDlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Pasang aplikasi');
+  d.innerHTML='<div class="kdi-box"><div class="kdi-ic"><img src="icons/icon-192.png" alt="" width="56" height="56"></div><h3>Pasang aplikasi Cycle Count</h3><p>Buka lebih cepat dari layar utama, tampil layar penuh.</p><ol>'+steps().map(function(s){return '<li>'+s+'</li>'}).join('')+'</ol><button type="button" id="kdInstX">Mengerti</button></div>';
+  d.addEventListener('click',function(e){if(e.target===d||e.target.id==='kdInstX')d.remove()});
+  document.addEventListener('keydown',function esc(e){if(e.key==='Escape'){d.remove();document.removeEventListener('keydown',esc)}});
+  document.body.appendChild(d);var x=document.getElementById('kdInstX');if(x)x.focus()}
+function go(){if(DP){var p=DP;DP=null;p.prompt();p.userChoice.then(function(){mount()}).catch(function(){})}else dialog()}
+function mount(){
+  var b=document.getElementById('kdInst');
+  if(!b){b=document.createElement('button');b.id='kdInst';b.type='button';b.innerHTML='<span aria-hidden="true">⤓</span> Pasang aplikasi';b.addEventListener('click',go)}
+  var c=document.querySelector('#kdPanel>.sectionhead .controls');
+  if(c&&b.parentNode!==c)c.insertBefore(b,c.firstChild)}
+document.addEventListener('DOMContentLoaded',mount);if(document.readyState!=='loading')mount();
+new MutationObserver(function(){if(!document.getElementById('kdInst'))mount()}).observe(document.documentElement,{childList:true,subtree:true});
+var st=document.createElement('style');st.textContent='#kdInst{background:#e0a53a!important;color:#14284b!important;border:0!important;border-radius:10px;padding:7px 13px;font-weight:700;cursor:pointer;display:inline-flex;gap:6px;align-items:center}#kdInstDlg{position:fixed;inset:0;z-index:300;background:rgba(15,23,42,.6);display:flex;align-items:flex-end;justify-content:center;padding:12px}.kdi-box{background:#fff;color:#1f2937;border-radius:18px;width:min(420px,100%);padding:22px 20px 18px;box-shadow:0 20px 50px rgba(0,0,0,.35)}.kdi-ic{display:flex;justify-content:center;margin-bottom:6px}.kdi-ic img{border-radius:14px}.kdi-box h3{margin:6px 0 2px;font-size:18px;text-align:center;color:#14284b}.kdi-box p{margin:0 0 10px;text-align:center;color:#5a6b7d;font-size:13.5px}.kdi-box ol{margin:0 0 14px;padding-left:22px;display:grid;gap:8px;font-size:14.5px;line-height:1.45}#kdInstX{width:100%;padding:13px;border:0;border-radius:12px;background:#14284b;color:#fff;font-size:15px;font-weight:700;cursor:pointer}@media(min-width:600px){#kdInstDlg{align-items:center}}';
+document.head.appendChild(st);
+})();
+</script>
