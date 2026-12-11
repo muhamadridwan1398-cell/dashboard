@@ -67,7 +67,20 @@ input[type=password]{font:inherit;border:1px solid #c8d1da;border-radius:5px;bac
 #ccRecap .dd{cursor:pointer}#ccDet td.salc{cursor:pointer;color:#0a5aa8;font-weight:700;text-decoration:underline dotted}#ccDet td.salc:hover{background:#eaf3ff}#ccSalM{border:0;padding:0;background:transparent;max-width:none;max-height:none;overflow:visible;color:inherit}#ccSalM::backdrop{background:rgba(15,25,40,.45);overflow:hidden;overscroll-behavior:contain}#ccSalM:modal{overscroll-behavior:contain}#ccSalM[open]{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;padding:16px;box-sizing:border-box}#ccSalM .bx{background:#fff;border-radius:10px;max-width:640px;width:100%;max-height:82vh;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.3)}#ccSalM .hd{padding:12px 16px;border-bottom:1px solid #e1e7ef;display:flex;gap:10px;align-items:flex-start}#ccSalM .hd div{flex:1;min-width:0}#ccSalM .hd small{display:block;color:#5b6577}#ccSalM .bd{overflow:auto}#ccSalM table{width:100%;border-collapse:collapse;font-size:13px}#ccSalM th{position:sticky;top:0;background:#183153;color:#fff;padding:6px 10px;text-align:left}#ccSalM td{padding:6px 10px;border-bottom:1px solid #eef2f6}#ccSalM td.n{text-align:right}#ccSalM tfoot td{font-weight:700;background:#f4f6f9}#ccRecap td.dd:hover,#ccRecap span.dd:hover{background:#e8f0fb;text-decoration:underline}
 </style>
 <style id="kd-style">
-#kdPanel .kdlogin{max-width:380px;margin:18px auto;padding:18px;border:1px solid var(--line);border-radius:12px;background:#fff;display:grid;gap:10px}
+#kdPanel .kdlogin{max-width:380px;margin:22px auto;padding:26px 22px 22px;border:1px solid var(--line);border-radius:16px;background:#fff;display:grid;gap:12px;box-shadow:0 8px 28px rgba(20,40,75,.10)}
+#kdPanel .kdlg-ico{width:54px;height:54px;border-radius:14px;background:#14284b;color:#fff;display:grid;place-items:center;margin:0 auto 2px}
+#kdPanel .kdlg-t{font-size:20px;text-align:center;color:var(--navy)}#kdPanel .kdlg-s{text-align:center;font-size:13px;margin-top:-6px}
+#kdPanel .kdlg-f{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--navy)}
+#kdPanel .kdlg-pw{position:relative}#kdPanel .kdlg-pw input{padding-right:78px}
+#kdPanel .kdlg-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:6px 10px;border:0;background:#eef2f7;color:var(--navy);border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+#kdPanel .kdlogin input:focus{outline:2px solid #14284b33;border-color:#14284b}
+#kdPanel .kdlogin input.bad{border-color:#c0392b;background:#fff7f6}
+#kdPanel .kdlg-err{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:#fdeceb;border:1px solid #f0b8b3;color:#8e1f14;font-size:14px;font-weight:600;line-height:1.35}
+#kdPanel .kdlg-err[hidden]{display:none}#kdPanel .kdlg-err:before{content:"!";flex:none;width:20px;height:20px;border-radius:50%;background:#c0392b;color:#fff;display:grid;place-items:center;font-size:13px}
+#kdPanel .kdlg-go{padding:13px 14px;font-size:16px;font-weight:700;border-radius:10px}
+#kdPanel .kdlogin.shake{animation:kdshake .4s}
+@keyframes kdshake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media(prefers-reduced-motion:reduce){#kdPanel .kdlogin.shake{animation:none}}
 #kdPanel .kdlogin input,#kdPanel .kdadm input,#kdPanel .kdadm select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:16px}
 #kdPanel .kdlogin button,#kdPanel .kdadm button{padding:11px 14px}
 #kdPanel .kdchips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
@@ -115,6 +128,9 @@ body.kdonly .page-tabs,body.kdonly #uploadPanel,body.kdonly .snapshot,body.kdonl
 #kdPanel .kdrs{margin-top:8px;font-size:13.5px;color:#3b4656}#kdPanel .kdsh{margin:14px 0 8px;font-size:15px}.kdsh.miss{color:#a94c4c}.kdsh.hit{color:#2f6b45}
 .kdcard.smp{margin-bottom:10px}.kdcard.smp.miss{border-left:5px solid #c46b6b}.kdcard.smp.hit{border-left:5px solid #3e7f58}.kdcard.smp.vv{opacity:.55}
 .kdvl{margin-left:auto;font-size:13px;display:flex;gap:6px;align-items:center}.kdsmpt{width:100%;margin-top:6px}.kdsmpt td,.kdsmpt th{padding:6px 8px;font-size:13px}
+#kdPanel .kdhn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:6px 10px;background:#f1f5f9;border-radius:8px;font-size:13px;color:var(--muted)}#kdPanel .kdhn button{padding:4px 10px;font-size:12px}
+#kdPanel .kdk{box-shadow:0 1px 2px rgba(20,40,75,.06)}#kdPanel .kdk span{font-size:12px}
+#kdPanel .cpg{min-width:130px}@media(max-width:600px){#kdPanel .cpg{min-width:70px}#kdPanel .kdk{flex:1 1 calc(50% - 10px)}#kdPanel .cst,#kdPanel .clast{display:none}#kdPanel .kdt th,#kdPanel .kdt td{padding:8px 6px}}
 .kdform{margin-top:10px;display:grid;gap:8px}.kdhm{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kdhm label{display:grid;gap:4px;font-size:13px;font-weight:700;color:#46566b}#kdPanel .kdhm input{font-size:22px;font-weight:700;text-align:center;padding:12px 8px;border:1px solid var(--line,#cdd6e0);border-radius:12px;width:100%;box-sizing:border-box}#kdPanel .kdhm label:first-child input{border-color:#3e7f58;background:#f3faf5}#kdPanel .kdhm label:last-child input{border-color:#c46b6b;background:#fdf5f5}#kdPanel .kdft{font-weight:700;font-size:13px;color:#3b4656}#kdPanel .kdform select,#kdPanel .kdform input{width:100%;box-sizing:border-box;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:#fff}
 @media(max-width:420px){#kdPanel .kdseg{grid-template-columns:1fr 1fr}#kdPanel .kdseg button:first-child{grid-column:1/3}}
 </style>
@@ -122,7 +138,7 @@ body.kdonly .page-tabs,body.kdonly #uploadPanel,body.kdonly .snapshot,body.kdonl
 </head><body><div class="wrap">
 <button id="tabKD" type="button" hidden></button>
 <section class="panel" id="kdPanel">
-<div class="sectionhead"><div><h2>CYCLECOUNT DAILY GUDANG</h2><div class="small" id="kdSub">Status akurasi setiap lokasi per PIC. TL dan Manager memantau progres.</div></div><div class="controls"><span id="kdWho" class="small"></span><button id="kdOut" class="secondary" type="button" hidden>Keluar</button><button id="kdAdmBtn" class="secondary" type="button">Pengaturan PIC</button></div></div>
+<div class="sectionhead"><div><h2>CYCLECOUNT DAILY GUDANG</h2><div class="small" id="kdSub" style="display:none"></div></div><div class="controls"><span id="kdWho" class="small"></span><button id="kdOut" class="secondary" type="button" hidden>Keluar</button><button id="kdAdmBtn" class="secondary" type="button">Pengaturan PIC</button></div></div>
 <div id="kdMsg" class="small" style="margin:6px 0"></div>
 <div id="kdAdm" hidden></div>
 <div id="kdBody"></div>
@@ -157,10 +173,26 @@ function shortD(d){if(!d)return '';var m=String(d).match(/^\d{4}-(\d{2})-(\d{2})
 function saveAuth(){try{sessionStorage.setItem(AUTHK,JSON.stringify(A))}catch(e){}}
 function restoreAuth(){try{var a=JSON.parse(sessionStorage.getItem(AUTHK)||'null');if(a&&a.name&&a.pin&&a.role)A=a}catch(e){}}
 function loginView(){
-  $('kdBody').innerHTML='<div class="kdlogin"><b>Masuk</b><div class="small">Pakai nama dan PIN dari tim akurasi.</div><input id="kdN" placeholder="Nama (mis. HASBI)" autocomplete="username"><input id="kdP" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password"><button id="kdLg" type="button">Masuk</button></div>';
-  var go=function(){var n=$('kdN').value.trim(),p=$('kdP').value.trim();if(!n||!p){say('Isi nama dan PIN.',1);return}
-    $('kdLg').disabled=true;say('Memeriksa…');call('login',{name:n,pin:p}).then(function(j){A={name:j.name,pin:p,role:j.role};saveAuth();say('');start()}).catch(function(e){say(e.message,1)}).finally(function(){var b=$('kdLg');if(b)b.disabled=false})};
-  $('kdLg').addEventListener('click',go);$('kdP').addEventListener('keydown',function(e){if(e.key==='Enter')go()});$('kdN').addEventListener('keydown',function(e){if(e.key==='Enter')$('kdP').focus()})}
+  $('kdBody').innerHTML='<div class="kdlogin"><div class="kdlg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></div><b class="kdlg-t">Masuk</b><div class="small kdlg-s">Pakai nama dan PIN dari tim akurasi.</div>'+
+    '<div id="kdLgErr" class="kdlg-err" role="alert" hidden></div>'+
+    '<label class="kdlg-f"><span>Nama</span><input id="kdN" placeholder="mis. HASBI" autocomplete="username" autocapitalize="characters"></label>'+
+    '<label class="kdlg-f"><span>PIN</span><div class="kdlg-pw"><input id="kdP" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password"><button type="button" id="kdEye" class="kdlg-eye" aria-label="Tampilkan PIN">Lihat</button></div></label>'+
+    '<button id="kdLg" type="button" class="kdlg-go">Masuk</button></div>';
+  var box=function(){return document.querySelector('#kdPanel .kdlogin')},
+  err=function(t){var e=$('kdLgErr');if(!e)return;e.textContent=t||'';e.hidden=!t;var b=box();if(b&&t){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
+    ['kdN','kdP'].forEach(function(id){var x=$(id);if(x)x.classList.toggle('bad',!!t)})};
+  var go=function(){var n=$('kdN').value.trim(),p=$('kdP').value.trim();if(!n||!p){err(!n?'Isi nama Anda.':'Isi PIN Anda.');(!n?$('kdN'):$('kdP')).focus();return}
+    err('');$('kdLg').disabled=true;$('kdLg').textContent='Memeriksa…';
+    call('login',{name:n,pin:p}).then(function(j){A={name:j.name,pin:p,role:j.role};saveAuth();say('');start()}).catch(function(e){
+      var m=(e&&e.message)||'',net=(e&&e.name==='TypeError')||/failed to fetch|network|load failed/i.test(m);
+      var nameBad=/nama/i.test(m)&&!/pin salah/i.test(m);
+      var t=net?'Tidak bisa terhubung ke server. Periksa internet Anda, lalu coba lagi.':(/nama tidak terdaftar|pin salah|pin harus|isi nama|terlalu banyak/i.test(m)?m:'Nama atau PIN salah. Periksa lagi dan coba ulang.');
+      err(t);if(!net){if(nameBad){['kdP'].forEach(function(id){$(id).classList.remove('bad')});var q0=$('kdN');if(q0){q0.focus();q0.select()}}else{$('kdN').classList.remove('bad');var q=$('kdP');if(q){q.value='';q.focus()}}}
+    }).finally(function(){var b=$('kdLg');if(b){b.disabled=false;b.textContent='Masuk'}})};
+  $('kdLg').addEventListener('click',go);$('kdP').addEventListener('keydown',function(e){if(e.key==='Enter')go()});$('kdN').addEventListener('keydown',function(e){if(e.key==='Enter')$('kdP').focus()});
+  ['kdN','kdP'].forEach(function(id){$(id).addEventListener('input',function(){if(!$('kdLgErr').hidden)err('')})});
+  $('kdEye').addEventListener('click',function(){var q=$('kdP'),h=q.type==='password';q.type=h?'text':'password';this.textContent=h?'Sembunyi':'Lihat';this.setAttribute('aria-label',h?'Sembunyikan PIN':'Tampilkan PIN')});
+  $('kdN').focus()}
 var KDAPP=!!window.__KDAPP,URLONLY=KDAPP||/[?&]kd(=|&|$)/.test(location.search);
 function onlyMode(){var on=URLONLY||!!(A&&(A.role==='pic'||A.role==='security'));document.body.classList.toggle('kdonly',on);return on}
 function topbar(){onlyMode();$('kdAdmBtn').hidden=KDAPP||!!(A&&(A.role==='pic'||A.role==='security'));var w=$('kdWho'),o=$('kdOut');if(A){w.textContent=A.name+' · '+({pic:'PIC',tl:'Tim Leader',manager:'Manager',security:'Satpam'}[A.role]||A.role);o.hidden=false}else{w.textContent='';o.hidden=true}}
@@ -177,18 +209,18 @@ function refresh(quiet){
 
 /* ---------- tampilan ---------- */
 function bar(p){return '<div class="kdbar '+(p>=100?'':(p>=60?'mid':'lo'))+'"><i style="width:'+Math.min(100,p)+'%"></i></div>'}
-function sinceBox(){return '<div class="kdtools"><label class="small">Hitung sejak tanggal <input type="date" id="kdSince" value="'+esc(SINCE)+'" style="padding:6px 8px;border:1px solid var(--line);border-radius:8px"></label><span class="small">'+(SINCE?'Hanya hasil Cycle Count sejak tanggal ini yang dihitung.':'Semua hasil Cycle Count di laporan dihitung.')+'</span></div>'}
-function realNote(){return REAL?'<div class="small" style="margin:0 0 8px">Sumber: laporan Cycle Count WMS periode '+esc(REAL.meta.from_d||'?')+' s.d. '+esc(REAL.meta.to_d||'?')+', diperbarui '+esc(hhmm(REAL.meta.at))+'. Lokasi dianggap sudah akurasi bila ada item berstatus DONE dengan Qty Counted terisi.</div>':'<div class="small" style="margin:0 0 8px">Laporan Cycle Count WMS belum diupload (Pengaturan PIC, bagian 3). Sementara progres memakai laporan PIC saja.</div>'}
+function sinceBox(){return '<div class="kdtools"><label class="small">Hitung sejak <input type="date" id="kdSince" value="'+esc(SINCE)+'" style="padding:6px 8px;border:1px solid var(--line);border-radius:8px"></label></div>'}
+function realNote(){return ''}
 function locStat(loc){var r=REAL&&REAL.byLoc[loc],d=DONE[loc];return {r:r||null,d:d||null,real:!!r,rep:!!d&&d.st!=='tdk'}}
 var OPENF={},SELR=['Salah taruh lokasi','Belum di-input di sistem','Barang rusak','Salah ambil / salah kirim','Belum diketahui','Lainnya'],TDKR=['Lokasi tertutup barang masuk','Ada kegiatan lain','Akses terkunci','Tidak ada barang','Lainnya'],STL={ok:'Sudah dicek',sel:'Ada selisih',tdk:'Tidak bisa dicek'};
 function wmsBadge(st){if(!REAL)return '';return st.real?'<span class="kdw w2" title="Hasil Cycle Count terakhir di WMS">Sudah akurasi · '+esc(shortD(st.r.last))+' · '+st.r.n+' item'+(st.r.n?' · '+st.r.mt+' cocok':'')+'</span>':'<span class="kdw w0">Belum ada di laporan WMS</span>'}
 function render(){
   topbar();if(!A){loginView();return}
-  if(A.role==='security'){var fs=document.activeElement&&document.activeElement.id==='kdGq';$('kdBody').innerHTML=gateView();$('kdSub').textContent='Cek status akurasi PIC sebelum pulang.';if(fs){var q=$('kdGq');q.focus();q.setSelectionRange(q.value.length,q.value.length)}return}
+  if(A.role==='security'){var fs=document.activeElement&&document.activeElement.id==='kdGq';$('kdBody').innerHTML=gateView();$('kdSub').textContent='';if(fs){var q=$('kdGq');q.focus();q.setSelectionRange(q.value.length,q.value.length)}return}
   if(!Object.keys(MAP).length){$('kdBody').innerHTML='<div class="small" style="padding:14px">Belum ada lokasi untuk Anda. Daftar PIC per lokasi belum diupload (Pengaturan PIC, bagian 1).</div>';return}
   var fo=document.activeElement&&document.activeElement.id==='kdSince';
   var fq=document.activeElement&&document.activeElement.id==='kdGq';$('kdBody').innerHTML=hideNote()+(A.role==='pic'?picView():gateTabs()+(GV==='gate'?gateView():(GV==='smp'?smpView():leadView())))+'';if(fq){var q2=$('kdGq');if(q2){q2.focus();q2.setSelectionRange(q2.value.length,q2.value.length)}}
-  $('kdSub').textContent=A.role==='pic'?'Lokasi tanggung jawab Anda dan status akurasinya.':'Progres akurasi semua lokasi per PIC.'}
+  $('kdSub').textContent=''}
 /* lokasi kosong (tidak ada stok di SWBL) disembunyikan dari daftar PIC */
 function nloc(x){return String(x==null?'':x).trim().toUpperCase()}
 var LOCI={},DESC={};
@@ -212,7 +244,7 @@ function applyHide(){
     if(hit/ks.length>=0.2){ks.forEach(function(k){if(STK[nloc(k)])MAP[k]=MAPALL[k];else HIDDEN++});return}}
   ks.forEach(function(k){MAP[k]=MAPALL[k]})}
 function hideNote(){if(!STK||!Object.keys(MAPALL).length)return '';var tot=Object.keys(MAPALL).length,emp=0;Object.keys(MAPALL).forEach(function(k){if(!STK[nloc(k)])emp++});if(!emp||emp/tot>0.8)return '';
-  return '<div class="small" style="margin:0 0 8px;padding:8px 10px;background:#f1f5f9;border-radius:8px">'+(HIDE?'<b>'+HIDDEN+' lokasi kosong</b> (tidak ada barang di data stok lokasi'+(STKAT?' per '+esc(hhmm(STKAT)):'')+') tidak ditampilkan. ':'Menampilkan semua lokasi, termasuk <b>'+emp+'</b> yang kosong. ')+'<button type="button" class="secondary" id="kdHideBtn" style="padding:3px 10px;margin-left:6px">'+(HIDE?'Tampilkan lokasi kosong':'Sembunyikan lokasi kosong')+'</button></div>'}
+  return '<div class="kdhn"><span>'+(HIDE?'<b>'+HIDDEN+'</b> lokasi kosong disembunyikan':'<b>'+emp+'</b> lokasi kosong ikut tampil')+'</span><button type="button" class="secondary" id="kdHideBtn">'+(HIDE?'Tampilkan':'Sembunyikan')+'</button></div>'}
 
 /* ---------- sampling TL/MOD: fokus Miss dulu, lalu sampel item untuk lokasi Hit ---------- */
 var SMPN=3,SMPF='todo',SMPP='',SEED=0,SMPALL={};
@@ -222,17 +254,16 @@ function rng(seed){return function(){seed=(seed+0x6D2B79F5)|0;var t=Math.imul(se
 function pickSample(loc,n){var L=(LOCI[nloc(loc)]||[]).slice(),r=rng(hsh(new Date().toISOString().slice(0,10)+'|'+loc+'|'+SEED));
   for(var i=L.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),x=L[i];L[i]=L[j];L[j]=x}return L.slice(0,n)}
 function itemTable(L,total){if(!L.length)return '<div class="small">Data item di lokasi ini belum tersedia (upload stok lokasi di dashboard Akurasi).</div>';
-  return '<table class="kdt kdsmpt"><thead><tr><th>Item</th><th>Nama</th><th class="n">Qty sistem</th></tr></thead><tbody>'+L.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+esc(DESC[x[0]]||'')+'</td><td class="n">'+fmt(x[1])+'</td></tr>'}).join('')+'</tbody></table>'+(total>L.length?'<div class="small">Tampil '+L.length+' dari '+total+' item di lokasi ini.</div>':'')}
+  return '<table class="kdt kdsmpt"><thead><tr><th>Item</th><th>Nama</th><th class="n">Qty sistem</th></tr></thead><tbody>'+L.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+esc(DESC[x[0]]||'')+'</td><td class="n">'+fmt(x[1])+'</td></tr>'}).join('')+'</tbody></table>'}
 function smpCard(k,d,kind){var v=VER[k],all=LOCI[nloc(k)]||[],L=kind==='miss'?all.slice().sort(function(a,b){return b[1]-a[1]}).slice(0,12):pickSample(k,SMPN);
   return '<div class="kdcard smp '+kind+(v?' vv':'')+'"><div class="kdh"><b>'+esc(k)+'</b><span class="small">'+esc(MAP[k]||'')+'</span><span class="kdw '+(kind==='miss'?'w0':'w2')+'">Hit '+(d.hit==null?'–':d.hit)+' · Miss '+(d.miss==null?'–':d.miss)+'</span>'+(kind==='miss'&&d.rsn?'<span class="kdst2 t-sel">'+esc(d.rsn)+'</span>':'')+'<label class="kdvl"><input type="checkbox" data-ver="'+esc(k)+'"'+(v?' checked':'')+'> Sudah dicek TL/MOD</label></div>'+
-    (kind==='miss'?'<div class="small">Fokus: cek ulang item di lokasi ini'+(d.note?' · catatan PIC: '+esc(d.note):'')+'</div>':'<div class="small">Cek '+L.length+' item sampel (hitung fisik, bandingkan dengan qty sistem)</div>')+itemTable(L,kind==='miss'?all.length:all.length)+'</div>'}
+    (kind==='miss'&&d.note?'<div class="small">Catatan PIC: '+esc(d.note)+'</div>':'')+itemTable(L,kind==='miss'?all.length:all.length)+'</div>'}
 function smpView(){
   var arr=[],pics={};locList().forEach(function(k){var st=locStat(k),d=st.d;if(!d||d.st==='tdk')return;pics[MAP[k]]=1;if(SMPP&&MAP[k]!==SMPP)return;if(SMPF==='todo'&&VER[k])return;arr.push({k:k,d:d})});
   var miss=arr.filter(function(x){return x.d.st==='sel'||(x.d.miss||0)>0}).sort(function(a,b){return (b.d.miss||0)-(a.d.miss||0)||a.k.localeCompare(b.k)}),
       hit=arr.filter(function(x){return !(x.d.st==='sel'||(x.d.miss||0)>0)}).sort(function(a,b){return String(MAP[a.k]).localeCompare(String(MAP[b.k]))||a.k.localeCompare(b.k)}),LIM=SMPALL.all?9999:40;
   var h='<div class="kdtools"><label class="small">PIC <select id="kdSmpP"><option value="">Semua PIC</option>'+Object.keys(pics).sort().map(function(p){return '<option'+(SMPP===p?' selected':'')+'>'+esc(p)+'</option>'}).join('')+'</select></label><label class="small">Sampel per lokasi <select id="kdSmpN">'+[1,2,3,5,8,10].map(function(n){return '<option'+(SMPN===n?' selected':'')+'>'+n+'</option>'}).join('')+'</select></label>'+
     '<button type="button" class="secondary'+(SMPF==='todo'?' on':'')+'" data-smpf="todo">Belum dicek</button><button type="button" class="secondary'+(SMPF==='all'?' on':'')+'" data-smpf="all">Semua</button><button type="button" class="secondary" data-seed="1">Acak ulang sampel</button></div>';
-  h+='<div class="small" style="margin:0 0 8px">Urutan kerja: <b>lokasi Miss dulu</b>, lalu <b>sampel item di lokasi Hit</b>. Item diambil dari stok lokasi'+(STKAT?' per '+esc(hhmm(STKAT)):'')+'. Centang bila sudah Anda cek.</div>';
   h+='<h3 class="kdsh miss">1. Fokus Miss ('+miss.length+' lokasi)</h3>'+(miss.length?miss.slice(0,LIM).map(function(x){return smpCard(x.k,x.d,'miss')}).join(''):'<div class="small">Tidak ada lokasi Miss yang menunggu pengecekan.</div>');
   h+='<h3 class="kdsh hit">2. Sampel Hit ('+hit.length+' lokasi)</h3>'+(hit.length?hit.slice(0,LIM).map(function(x){return smpCard(x.k,x.d,'hit')}).join(''):'<div class="small">Tidak ada lokasi Hit yang menunggu pengecekan.</div>');
   if(Math.max(miss.length,hit.length)>LIM)h+='<div class="kdtools"><button type="button" class="secondary" data-smpall="1">Tampilkan semua lokasi</button></div>';
@@ -240,7 +271,7 @@ function smpView(){
 function locList(){return Object.keys(MAP).sort(numSort)}
 function hmBadge(d){return d&&d.hit!=null?'<span class="kdw w2" title="Jumlah item cocok dan selisih di lokasi ini">Hit '+d.hit+' · Miss '+d.miss+'</span>':''}
 function hmForm(d){var h=d&&d.hit!=null?d.hit:'',m=d&&d.miss!=null?d.miss:'';
-  return '<div class="kdform"><div class="kdft">Hasil cek lokasi</div><div class="kdhm"><label>Hit<input class="kdhit" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="'+esc(h)+'"></label><label>Miss<input class="kdmiss" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="'+esc(m)+'"></label></div><div class="small">Hit = jumlah item yang cocok. Miss = jumlah item yang selisih.</div><select class="kdfr" aria-label="Alasan selisih"><option value="">Alasan (wajib jika Miss > 0)</option>'+SELR.map(function(x){return '<option'+(d&&d.rsn===x?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select><input class="kdfn" type="text" maxlength="120" placeholder="Catatan (opsional)" value="'+esc(d&&d.st!=='tdk'?d.note:'')+'"><div class="kdseg2"><button type="button" class="kdgo" data-fsave="hm">Simpan</button><button type="button" class="secondary" data-fcancel="1">Batal</button></div></div>'}
+  return '<div class="kdform"><div class="kdft">Hasil cek lokasi</div><div class="kdhm"><label>Hit (cocok)<input class="kdhit" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="'+esc(h)+'"></label><label>Miss (selisih)<input class="kdmiss" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="'+esc(m)+'"></label></div><select class="kdfr" aria-label="Alasan selisih"><option value="">Alasan (wajib jika Miss > 0)</option>'+SELR.map(function(x){return '<option'+(d&&d.rsn===x?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select><input class="kdfn" type="text" maxlength="120" placeholder="Catatan (opsional)" value="'+esc(d&&d.st!=='tdk'?d.note:'')+'"><div class="kdseg2"><button type="button" class="kdgo" data-fsave="hm">Simpan</button><button type="button" class="secondary" data-fcancel="1">Batal</button></div></div>'}
 function picView(){
   var ks=locList().filter(function(k){return MAP[k]===A.name}),S={};ks.forEach(function(k){S[k]=locStat(k)});
   var dn=ks.filter(function(k){return REAL?S[k].real:S[k].rep}).length,pc=ks.length?Math.round(dn/ks.length*100):0;
@@ -268,13 +299,13 @@ function leadStats(){
 function leadView(){
   var arr=leadStats(),tot=0,dn=0,full=0,gap=0,rp=0,it=0,mt=0;arr.forEach(function(p){tot+=p.n;dn+=p.done;rp+=p.rep;gap+=p.gap;it+=p.items;mt+=p.mt;if(p.s===2)full++});
   var pc=tot?Math.round(dn/tot*100):0,stl=['Belum mulai','Sedang jalan','Selesai'],src=REAL?'Real WMS':'Laporan PIC';
-  var h='<div class="kdkpi"><div class="kdk"><b>'+pc+'%</b><span>lokasi sudah akurasi · '+src+'</span>'+bar(pc)+'</div><div class="kdk"><b>'+dn+' / '+tot+'</b><span>lokasi sudah akurasi</span></div><div class="kdk"><b>'+full+' / '+arr.length+'</b><span>PIC selesai 100%</span></div>'+(REAL?'<div class="kdk"><b>'+(it?Math.round(mt/it*100):0)+'%</b><span>item cocok ('+mt+' dari '+it+')</span></div>':'<div class="kdk"><b>'+arr.filter(function(p){return p.s===0}).length+'</b><span>PIC belum mulai</span></div>')+'</div>';
-  h+=realNote()+sinceBox()+'<div class="kdtools"><button class="secondary" id="kdCopy" type="button">Salin ringkasan WA</button>'+(REAL&&gap?'<span class="small">'+gap+' lokasi dilaporkan PIC tapi belum ada di WMS.</span>':'')+'<span class="small">Klik baris PIC untuk melihat lokasi dan mencentang verifikasi TL/MOD. Diperbarui tiap 45 detik.</span></div>';
-  h+='<div class="ccwrap" style="overflow-x:auto"><table class="kdt"><thead><tr><th>PIC</th><th>Lokasi</th>'+(REAL?'<th>Sudah akurasi</th><th>Cocok</th>':'')+'<th>Lapor PIC</th><th>Hit / Miss</th><th>Progres</th><th>Status</th><th>Verifikasi TL/MOD</th><th>Terakhir</th></tr></thead><tbody>'+arr.map(function(p){
-    var row='<tr class="pr" data-pic="'+esc(p.pic)+'"><td><b>'+esc(p.pic)+'</b></td><td>'+p.n+'</td>'+(REAL?'<td>'+p.real+'</td><td>'+(p.mp==null?'–':p.mp+'%')+'</td>':'')+'<td>'+p.rep+(p.sel?' <span class="kdgap" title="Dilaporkan ada selisih">('+p.sel+' selisih)</span>':'')+(p.tdk?' <span class="kdgap" title="Tidak bisa dicek">('+p.tdk+' tdk bisa dicek)</span>':'')+(REAL&&p.gap?' <span class="kdgap" title="Dilaporkan PIC tetapi belum ada di laporan WMS">('+p.gap+' belum di WMS)</span>':'')+'</td><td>'+((p.hit||0)+(p.miss||0)>0?p.hit+' / '+p.miss+' <span class="small">('+Math.round(p.hit/(p.hit+p.miss)*100)+'% hit)</span>':'–')+'</td><td style="min-width:130px">'+bar(p.pc)+'<span class="small">'+p.pc+'%</span></td><td><span class="kdst s'+p.s+'">'+stl[p.s]+'</span></td><td>'+p.vf+' / '+p.n+'</td><td class="small">'+(p.last?esc(p.last.length>10?hhmm(p.last):shortD(p.last)):'–')+'</td></tr>';
+  var h='<div class="kdkpi"><div class="kdk"><b>'+pc+'%</b><span>progres</span>'+bar(pc)+'</div><div class="kdk"><b>'+dn+' / '+tot+'</b><span>lokasi sudah akurasi</span></div><div class="kdk"><b>'+full+' / '+arr.length+'</b><span>PIC selesai 100%</span></div>'+(REAL?'<div class="kdk"><b>'+(it?Math.round(mt/it*100):0)+'%</b><span>item cocok ('+mt+' dari '+it+')</span></div>':'<div class="kdk"><b>'+arr.filter(function(p){return p.s===0}).length+'</b><span>PIC belum mulai</span></div>')+'</div>';
+  h+=realNote()+sinceBox()+'<div class="kdtools"><button class="secondary" id="kdCopy" type="button">Salin ringkasan WA</button>'+(REAL&&gap?'<span class="small">'+gap+' lokasi belum ada di WMS</span>':'')+'</div>';
+  h+='<div class="ccwrap" style="overflow-x:auto"><table class="kdt"><thead><tr><th>PIC</th><th>Lokasi</th>'+(REAL?'<th>Sudah akurasi</th><th>Cocok</th>':'')+'<th>Lapor PIC</th><th>Hit / Miss</th><th>Progres</th><th class="cst">Status</th><th>Verifikasi</th><th class="clast">Terakhir</th></tr></thead><tbody>'+arr.map(function(p){
+    var row='<tr class="pr" data-pic="'+esc(p.pic)+'"><td><b>'+esc(p.pic)+'</b></td><td>'+p.n+'</td>'+(REAL?'<td>'+p.real+'</td><td>'+(p.mp==null?'–':p.mp+'%')+'</td>':'')+'<td>'+p.rep+(p.sel?' <span class="kdgap" title="Dilaporkan ada selisih">('+p.sel+' selisih)</span>':'')+(p.tdk?' <span class="kdgap" title="Tidak bisa dicek">('+p.tdk+' tdk bisa dicek)</span>':'')+(REAL&&p.gap?' <span class="kdgap" title="Dilaporkan PIC tetapi belum ada di laporan WMS">('+p.gap+' belum di WMS)</span>':'')+'</td><td>'+((p.hit||0)+(p.miss||0)>0?p.hit+' / '+p.miss+' <span class="small">('+Math.round(p.hit/(p.hit+p.miss)*100)+'% hit)</span>':'–')+'</td><td class="cpg">'+bar(p.pc)+'<span class="small">'+p.pc+'%</span></td><td class="cst"><span class="kdst s'+p.s+'">'+stl[p.s]+'</span></td><td>'+p.vf+' / '+p.n+'</td><td class="small clast">'+(p.last?esc(p.last.length>10?hhmm(p.last):shortD(p.last)):'–')+'</td></tr>';
     if(!OPEN['p:'+p.pic])return row;
     var ls=p.locs.filter(function(l){var x=REAL?l.st.real:l.st.rep;return LF==='all'||(LF==='done'?x:!x)}),nd=p.locs.filter(function(l){return REAL?l.st.real:l.st.rep}).length;
-    return row+'<tr><td colspan="'+(REAL?10:8)+'"><div class="kdtools"><button class="secondary'+(LF==='todo'?' on':'')+'" data-lf="todo" type="button">Belum ('+(p.n-nd)+')</button><button class="secondary'+(LF==='done'?' on':'')+'" data-lf="done" type="button">Sudah ('+nd+')</button><button class="secondary'+(LF==='all'?' on':'')+'" data-lf="all" type="button">Semua ('+p.n+')</button><button class="secondary" type="button" data-verall="'+esc(p.pic)+'">Centang semua yang sudah akurasi</button><span class="small">Centang = lokasi sudah Anda verifikasi.</span></div>'+
+    return row+'<tr><td colspan="'+(REAL?10:8)+'"><div class="kdtools"><button class="secondary'+(LF==='todo'?' on':'')+'" data-lf="todo" type="button">Belum ('+(p.n-nd)+')</button><button class="secondary'+(LF==='done'?' on':'')+'" data-lf="done" type="button">Sudah ('+nd+')</button><button class="secondary'+(LF==='all'?' on':'')+'" data-lf="all" type="button">Semua ('+p.n+')</button><button class="secondary" type="button" data-verall="'+esc(p.pic)+'">Centang semua yang sudah akurasi</button></div>'+
       '<div class="kdlocs">'+ls.map(function(l){var st=l.st,c=st.real?'d':(st.rep?'r':''),t=st.real?'Sudah akurasi '+shortD(st.r.last)+' · '+st.r.n+' item, '+st.r.mt+' cocok'+(st.rep?' · dilaporkan PIC':''):(st.rep?'Dilaporkan PIC, belum ada di WMS':'Belum akurasi');
         var v=VER[l.loc];if(st.d&&st.d.hit!=null)t+=' · Hit '+st.d.hit+' / Miss '+st.d.miss;if(st.d&&st.d.st!=='ok')t+=' · '+STL[st.d.st]+': '+st.d.rsn+(st.d.note?' ('+st.d.note+')':'');return '<label class="'+c+(v?' v':'')+'" title="'+esc(t+(v?' · diverifikasi '+v.by+' '+hhmm(v.t):''))+'"><input type="checkbox" data-ver="'+esc(l.loc)+'"'+(v?' checked':'')+'> '+esc(l.loc)+(st.real?' ✓ '+esc(shortD(st.r.last)):(st.rep?' ●':''))+(st.d&&st.d.st!=='ok'?' ⚠':'')+'</label>'}).join('')+(ls.length?'':'<span class="small" style="border:0">Tidak ada lokasi di filter ini.</span>')+'</div></td></tr>'}).join('')+'</tbody></table></div>';
   return h}
@@ -287,7 +318,7 @@ function gateView(){
   var lead=A.role!=='security',t=G.target,L=G.list.map(function(p){return Object.assign({s:gSt(p,t)},p)}),c={no:0,wait:0,ok:0,ex:0};L.forEach(function(p){c[p.s]++});
   var stale=!G.realAt||new Date(G.realAt).getTime()+7*36e5<new Date(G.today+'T00:00:00Z').getTime();
   var h='<div class="kdkpi"><div class="kdk"><b style="color:#a94c4c">'+c.no+'</b><span>belum boleh pulang</span></div><div class="kdk"><b style="color:#8a6414">'+c.wait+'</b><span>lapor PIC, menunggu WMS</span></div><div class="kdk"><b style="color:#2f6b49">'+(c.ok+c.ex)+'</b><span>boleh pulang</span></div><div class="kdk"><b>'+t+'</b><span>target lokasi hari ini'+'</span></div></div>';
-  h+='<div class="small" style="margin:0 0 8px">Tanggal '+esc(G.today)+'. Laporan WMS terakhir: '+(G.realAt?esc(hhmm(G.realAt)):'belum ada')+'.'+(stale?' <b style="color:#a94c4c">Laporan WMS belum diperbarui hari ini, hasil hijau bisa belum muncul.</b>':'')+'</div>';
+  if(stale)h+='<div class="small" style="margin:0 0 8px"><b style="color:#a94c4c">Laporan WMS belum diperbarui hari ini, hasil hijau bisa belum muncul.</b></div>';
   if(lead)h+='<div class="kdtools"><label class="small">Target lokasi per PIC <input id="kdGt" type="number" min="1" max="50" value="'+t+'" style="width:70px;padding:6px 8px;border:1px solid var(--line);border-radius:8px"></label><button class="secondary" id="kdGts" type="button">Simpan target</button></div>';
   h+='<div class="kdtools"><input id="kdGq" placeholder="Cari nama PIC" value="'+esc(GQ)+'" style="flex:1 1 180px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:16px">'+
    [['no','Belum ('+c.no+')'],['wait','Menunggu WMS ('+c.wait+')'],['ok','Boleh ('+(c.ok+c.ex)+')'],['all','Semua ('+L.length+')']].map(function(x){return '<button type="button" class="secondary'+(GF===x[0]?' on':'')+'" data-gf="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
