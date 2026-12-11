@@ -30,6 +30,38 @@ label.sgup{display:inline-block;background:var(--navy);color:#fff;border-radius:
 a.sgwa{display:inline-block;background:#1fa855;color:#fff;border-radius:3px;padding:4px 12px;font-weight:700;font-size:12.5px;text-decoration:none}
 a.sgwa:hover{background:#178a45}a.sgwa.big{padding:10px 16px;font-size:14px}
 
+/* Suggest Jual: tampilan */
+#tab-sug .sgkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px}
+#tab-sug .sgk1{background:#fff;border:1px solid var(--line);border-left:4px solid var(--sig);border-radius:8px;padding:10px 14px;box-shadow:0 1px 2px rgba(15,43,70,.06)}
+#tab-sug .sgk1 b{display:block;font:700 24px/1.1 var(--cond);color:var(--navy)}#tab-sug .sgk1 span{font-size:12.5px;color:var(--mut)}
+#tab-sug .sgk1:nth-child(2){border-left-color:#2f6fb0}#tab-sug .sgk1:nth-child(3){border-left-color:#1e7a4a}#tab-sug .sgk1:nth-child(4){border-left-color:#8a5cc2}
+#tab-sug .flt{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;gap:10px;box-shadow:0 1px 2px rgba(15,43,70,.05);align-items:center}
+#tab-sug .flt input[type=search],#tab-sug .flt select{border:1px solid #c3ccd6;border-radius:6px;padding:8px 10px;background:#fff}
+#tab-sug .flt input:focus,#tab-sug .flt select:focus{outline:2px solid var(--sig);outline-offset:0}
+#tab-sug .flt>button{border-radius:999px;padding:8px 18px}
+#tab-sug .sgcat{border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(15,43,70,.08);margin:0 0 10px;transition:box-shadow .15s}
+#tab-sug .sgcat:hover{box-shadow:0 3px 10px rgba(15,43,70,.13)}
+#tab-sug .sgch{padding:13px 16px;gap:12px;flex-wrap:wrap;border-left:5px solid var(--sig)}
+#tab-sug .sgcat.open>.sgch{border-left-color:var(--sig)}
+#tab-sug .sgch b{font-size:18px}
+#tab-sug .sgs2{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#tab-sug .sgk{display:inline-block;background:#fff;border:1px solid var(--line);color:var(--navy);border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:600}
+#tab-sug .sgcat.open>.sgch .sgk{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
+#tab-sug table.dd th{font-size:12.5px;letter-spacing:.2px}
+#tab-sug table.dd tbody tr:hover td{background:#fff9e0}
+#tab-sug tr.sgr:hover{cursor:pointer}
+#tab-sug .sgpr>td{background:#f1f5f9;padding:12px}
+#tab-sug .sgp{border:1px solid var(--line);border-top:4px solid var(--sig);border-radius:10px;box-shadow:0 2px 8px rgba(15,43,70,.1);background:#fff}
+#tab-sug .sgp h2{font-size:21px}
+#tab-sug .sgp .dt{border-radius:8px;border:1px solid var(--line);overflow:auto}
+#tab-sug .sgh{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:6px;background:#eaf3ee;border-left:4px solid #1e7a4a;font-size:16px}
+#tab-sug .sgh~.sgh{background:#e9f0f8;border-left-color:#2f6fb0}
+#tab-sug .sgpic{display:inline-block;background:#eef1f8;color:#2d3f7a;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600}
+#tab-sug .sgpic i{font-style:normal;font-weight:400;color:var(--mut);margin-left:4px}
+#tab-sug a.sgwa{border-radius:999px;padding:5px 14px}
+#tab-sug .note{border-radius:6px}
+@media(max-width:760px){#tab-sug .sgs2{margin-left:0;justify-content:flex-start}#tab-sug .flt>*{flex:1 1 100%}}
+
 /* header */
 .bar{background:var(--navy);color:#fff;border-bottom:4px solid var(--sig)}
 .bar-in{max-width:1320px;margin:0 auto;padding:14px 20px 0;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -1378,7 +1410,7 @@ function sgItemTargets(s,top){
   }
   return {rep:rep,cross:cross,nCross:0};
 }
-function sgPicTd(m){if(!S.pic)return '';var p=sgPic(m);return '<td>'+(p?esc(p[1]||p[0])+(p[2]?' <span class="sgs">zona '+esc(p[2])+'</span>':''):'<span style="color:var(--mut)">-</span>')+'</td>'}
+function sgPicTd(m){if(!S.pic)return '';var p=sgPic(m);return '<td>'+(p?'<span class="sgpic">'+esc(p[1]||p[0])+(p[2]?'<i>zona '+esc(p[2])+'</i>':'')+'</span>':'<span style="color:var(--mut)">-</span>')+'</td>'}
 function sgPicTh(sc){return S.pic?sgTh('PIC','pic',sc):''}
 function sgMemRow(m,ph,extra,msg){var D=S.mem,X=memIndex();return '<tr><td>'+esc(D.M.nm[m]||'-')+'<div class="sgs">'+esc(D.M.no[m])+'</div></td><td>'+esc(D.M.ph[m]||'-')+'</td>'+sgPicTd(m)+'<td class="n">'+sgRp(X.ms[m])+'</td><td class="n">'+X.mn[m]+'</td>'+extra+'<td>'+sgBtn(D.M.ph[m],msg)+'</td></tr>'}
 function sgExportItem(s,T){
@@ -1434,7 +1466,7 @@ function renderSug(){
   if(!S.stk){M.innerHTML='Data stok (SQV) belum dimuat. Unggah file <b>Stock Qty and Value</b> lewat kotak Data di atas.';B.innerHTML='';return}
   SG._mc=null;try{SG._mc=mvCalc()}catch(e){}
   var D=S.mem,X=memIndex();
-  M.innerHTML='Data member: <b>'+nf(X.ord.length)+'</b> member aktif, <b>'+nf(X.nI)+'</b> item, <b>'+nf(D.LM.length)+'</b> baris belanja. Urutan member aktif memakai rangking total belanja dan jumlah item berbeda, karena file ini tidak memuat tanggal transaksi. Data member hanya tersimpan di browser ini, tidak ikut tersimpan online.';
+  M.innerHTML='<div class="sgkpi"><div class="sgk1"><b>'+nf(X.ord.length)+'</b><span>member aktif</span></div><div class="sgk1"><b>'+nf(X.nI)+'</b><span>item pernah dibeli</span></div><div class="sgk1"><b>'+nf(D.LM.length)+'</b><span>baris belanja</span></div><div class="sgk1"><b>'+(S.pic?nf(S.pic.ids.length):'-')+'</b><span>PIC'+(S.pic?'':' (belum ada file)')+'</span></div></div><span style="font-size:12.5px;color:var(--mut)">Urutan member aktif memakai rangking total belanja dan jumlah item berbeda, karena file ini tidak memuat tanggal transaksi. Data member hanya tersimpan di browser ini, tidak ikut tersimpan online.</span>';
   var h='<div class="flt"><button type="button" class="'+(SG.mode==='item'?'g':'x')+'" data-sgmode="item">Per item</button><button type="button" class="'+(SG.mode==='mem'?'g':'x')+'" data-sgmode="mem">Per member</button><label style="font-size:13.5px">Member aktif minimal <select id="sgmin">'+[1,3,5,10,20].map(function(n){return '<option value="'+n+'"'+(SG.minI===n?' selected':'')+'>'+n+' item berbeda</option>'}).join('')+'</select></label>'+(S.pic?'<label style="font-size:13.5px">PIC <input id="sgpic" list="sgpicl" type="search" placeholder="Cari / pilih PIC" autocomplete="off" value="'+esc(SG.pic)+'" style="min-width:200px"><datalist id="sgpicl"><option value="Tanpa PIC">'+S.pic.ids.map(function(o){return '<option value="'+esc(o[1])+'">'}).join('')+'</datalist></label>':'<label class="sgup">Pilih file PIC Member<input type="file" id="sgfile2" accept=".xlsx,.xls" hidden></label>')+'</div>';
   if(SG.mode==='item'){
     var L=sgItemList(),G={},keys=[];
@@ -1444,7 +1476,7 @@ function renderSug(){
     h+='<div class="flt"><input id="sgq" type="search" placeholder="Cari kode atau nama item" value="'+esc(SG.q)+'" style="min-width:240px"><select id="sgst">'+[['sd','Slow dan dead moving'],['dead','Dead moving'],['slow','Slow moving'],['norm','Normal'],['fast','Fast moving'],['all','Semua yang ada stok']].map(function(o){return '<option value="'+o[0]+'"'+(SG.st===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select><label style="font-size:13.5px">Sasaran per item <select id="sgn">'+[3,5,10,20].map(function(n){return '<option'+(SG.n===n?' selected':'')+'>'+n+'</option>'}).join('')+'</select></label><button type="button" class="g" data-sgexpall="1">Unduh Excel semua item</button><span style="font-size:13.5px;color:var(--mut)">'+nf(keys.length)+' kategori · '+nf(L.length)+' item ber-stok'+(SG._mc?'':' · status moving muncul setelah file Penjualan dan periodenya diisi')+'</span></div>';
     h+='<div class="note" style="margin:0 0 10px">Klik kategori untuk melihat itemnya, lalu klik item untuk melihat customer yang pantas ditawari.</div>';
     keys.forEach(function(c){var g=G[c],op=SG.q?true:!!SG.oc[c];
-      h+='<div class="sgcat'+(op?' open':'')+'"><div class="sgch" data-sgcat="'+esc(c)+'" role="button" tabindex="0" aria-expanded="'+op+'"><span class="sgcar">'+(op?'▾':'▸')+'</span><b>'+esc(c)+'</b><span class="sgs2">'+nf(g.n)+' item · stok '+nf(g.st)+(g.sv?' · nilai '+sgRp(g.sv):'')+' · '+nf(g.rw)+' item punya riwayat member</span></div>';
+      h+='<div class="sgcat'+(op?' open':'')+'"><div class="sgch" data-sgcat="'+esc(c)+'" role="button" tabindex="0" aria-expanded="'+op+'"><span class="sgcar">'+(op?'▾':'▸')+'</span><b>'+esc(c)+'</b><span class="sgs2"><span class="sgk">'+nf(g.n)+' item</span><span class="sgk">stok '+nf(g.st)+'</span>'+(g.sv?'<span class="sgk">nilai '+sgRp(g.sv)+'</span>':'')+'<span class="sgk">'+nf(g.rw)+' ada riwayat member</span></span></div>';
       if(op){h+='<div class="dt"><table class="dd"><thead><tr>'+sgTh('Item','k','i')+sgTh('Nama','d','i')+sgTh('Status','t','i')+sgTh('Stok toko (qty)','st','i','n')+sgTh('Nilai stok','sv','i','n')+sgTh('Pembeli member','nb','i','n')+'<th>Sasaran teratas</th></tr></thead><tbody>'+g.L.slice(0,SG.lim).map(function(s){return '<tr class="sgr'+(SG.sel===s.k?' on':'')+'" data-sgitem="'+esc(s.k)+'"><td>'+esc(s.k)+'</td><td>'+esc(s.d)+'</td><td>'+sgBadge(s.t)+'</td><td class="n">'+nf(s.st)+'</td><td class="n">'+(s.sv?sgRp(s.sv):'-')+'</td><td class="n">'+(s.ti<0?'<span style="color:var(--mut)">belum ada</span>':nf(s.nb))+'</td><td>'+sgTopCell(s)+'</td></tr>'+(SG.sel===s.k?'<tr class="sgpr"><td colspan="7">'+sgItemPanel()+'</td></tr>':'')}).join('')+'</tbody></table></div>'+(g.L.length>SG.lim?'<div class="note">Tampil '+SG.lim+' teratas dari '+nf(g.L.length)+' item. Persempit dengan pencarian atau filter.</div>':'')}
       h+='</div>'});
     if(!keys.length)h+='<div class="note">Tidak ada item yang cocok dengan filter.</div>';
