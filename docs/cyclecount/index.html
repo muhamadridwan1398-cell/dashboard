@@ -129,7 +129,7 @@ body.kdonly .page-tabs,body.kdonly #uploadPanel,body.kdonly .snapshot,body.kdonl
 <script>(function(){
 var $=function(i){return document.getElementById(i)};
 var API='https://igkdetuufvcczmiluvqd.supabase.co/functions/v1/pic-daily',CCKEY='qbig_cc_v1',AUTHK='qbig_kd_auth',XLU='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
-var A=null,MAP={},DONE={},RAW=null,REAL=null,FIL='todo',LF='todo',SINCE='',TMR=null,OPEN={},BUSY=false,ADM=false,DK='ALL',VER={},G=null,GV='prog',GQ='',GF='no',GX=null;
+var A=null,MAP={},MAPALL={},HIDE=true,HIDDEN=0,STK=null,STKAT='',STKSRC=null,DONE={},RAW=null,REAL=null,FIL='todo',LF='todo',SINCE='',TMR=null,OPEN={},BUSY=false,ADM=false,DK='ALL',VER={},G=null,GV='prog',GQ='',GF='no',GX=null;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function say(t,err){var m=$('kdMsg');if(!m)return;m.textContent=t||'';m.style.color=err?'#a94c4c':'#46566b'}
 function call(op,body,tok){var h={'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;
@@ -167,7 +167,7 @@ function refresh(quiet){
   if(!A||BUSY)return Promise.resolve();BUSY=true;
   if(A.role==='security')return ucall('gate_get').then(function(j){G=j;render()}).catch(function(e){if(/Nama atau PIN/.test(e.message)){A=null;try{sessionStorage.removeItem(AUTHK)}catch(x){}topbar();loginView()}say(e.message,1)}).finally(function(){BUSY=false});
   return Promise.all([ucall('map'),ucall('real_get').catch(function(){return null}),ucall('done_get',{days:[DK]}),GV==='gate'?ucall('gate_get').catch(function(){return null}):Promise.resolve(G),ucall('verify_get').catch(function(){return null})]).then(function(r){G=r[3];if(r[4]){VER={};(r[4].ver||[]).forEach(function(x){VER[x[0]]={by:x[1],t:x[2]}})}
-    MAP={};(r[0].map||[]).forEach(function(x){MAP[x[0]]=x[1]});RAW=r[1];buildReal();
+    MAPALL={};(r[0].map||[]).forEach(function(x){MAPALL[x[0]]=x[1]});stkLoad().then(function(){if(A&&A.role!=='security'){applyHide();render()}});applyHide();RAW=r[1];buildReal();
     DONE={};(r[2].done||[]).forEach(function(x){DONE[x[1]]={pic:x[2],note:x[3],t:x[4],st:x[5]||'ok',rsn:x[6]||''}});render()}).catch(function(e){
     if(/Nama atau PIN/.test(e.message)){A=null;try{sessionStorage.removeItem(AUTHK)}catch(x){}topbar();loginView()}
     say(quiet?'Gagal memuat ulang: '+e.message:e.message,1)}).finally(function(){BUSY=false})}
@@ -184,8 +184,23 @@ function render(){
   if(A.role==='security'){var fs=document.activeElement&&document.activeElement.id==='kdGq';$('kdBody').innerHTML=gateView();$('kdSub').textContent='Cek status akurasi PIC sebelum pulang.';if(fs){var q=$('kdGq');q.focus();q.setSelectionRange(q.value.length,q.value.length)}return}
   if(!Object.keys(MAP).length){$('kdBody').innerHTML='<div class="small" style="padding:14px">Belum ada lokasi untuk Anda. Daftar PIC per lokasi belum diupload (Pengaturan PIC, bagian 1).</div>';return}
   var fo=document.activeElement&&document.activeElement.id==='kdSince';
-  var fq=document.activeElement&&document.activeElement.id==='kdGq';$('kdBody').innerHTML=(A.role==='pic'?picView():gateTabs()+(GV==='gate'?gateView():leadView()))+'';if(fq){var q2=$('kdGq');if(q2){q2.focus();q2.setSelectionRange(q2.value.length,q2.value.length)}}
+  var fq=document.activeElement&&document.activeElement.id==='kdGq';$('kdBody').innerHTML=hideNote()+(A.role==='pic'?picView():gateTabs()+(GV==='gate'?gateView():leadView()))+'';if(fq){var q2=$('kdGq');if(q2){q2.focus();q2.setSelectionRange(q2.value.length,q2.value.length)}}
   $('kdSub').textContent=A.role==='pic'?'Lokasi tanggung jawab Anda dan status akurasinya.':'Progres akurasi semua lokasi per PIC.'}
+/* lokasi kosong (tidak ada stok di SWBL) disembunyikan dari daftar PIC */
+function nloc(x){return String(x==null?'':x).trim().toUpperCase()}
+function stkFrom(sw,at){var st={};for(var i=0;i<sw.length;i++){var r=sw[i];if((+r.available||0)>0)st[nloc(r.location)]=1}STK=st;STKAT=at||''}
+function stkLoad(){
+  try{if(typeof DATA!=='undefined'&&DATA&&Array.isArray(DATA.swbl)&&DATA.swbl.length){if(STKSRC!==DATA.swbl){STKSRC=DATA.swbl;stkFrom(DATA.swbl,'')}return Promise.resolve()}}catch(e){}
+  if(STK||location.protocol==='file:')return Promise.resolve();
+  return fetch('https://igkdetuufvcczmiluvqd.supabase.co/functions/v1/shared-data?name=akurasi',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.data&&Array.isArray(j.data.swbl))stkFrom(j.data.swbl,j.savedAt||'')}).catch(function(){})
+}
+function applyHide(){
+  MAP={};HIDDEN=0;var ks=Object.keys(MAPALL);
+  if(HIDE&&STK&&ks.length){var hit=0;ks.forEach(function(k){if(STK[nloc(k)])hit++});
+    if(hit/ks.length>=0.2){ks.forEach(function(k){if(STK[nloc(k)])MAP[k]=MAPALL[k];else HIDDEN++});return}}
+  ks.forEach(function(k){MAP[k]=MAPALL[k]})}
+function hideNote(){if(!STK||!Object.keys(MAPALL).length)return '';var tot=Object.keys(MAPALL).length,emp=0;Object.keys(MAPALL).forEach(function(k){if(!STK[nloc(k)])emp++});if(!emp||emp/tot>0.8)return '';
+  return '<div class="small" style="margin:0 0 8px;padding:8px 10px;background:#f1f5f9;border-radius:8px">'+(HIDE?'<b>'+HIDDEN+' lokasi kosong</b> (tidak ada barang di data stok lokasi'+(STKAT?' per '+esc(hhmm(STKAT)):'')+') tidak ditampilkan. ':'Menampilkan semua lokasi, termasuk <b>'+emp+'</b> yang kosong. ')+'<button type="button" class="secondary" id="kdHideBtn" style="padding:3px 10px;margin-left:6px">'+(HIDE?'Tampilkan lokasi kosong':'Sembunyikan lokasi kosong')+'</button></div>'}
 function locList(){return Object.keys(MAP).sort(numSort)}
 function picView(){
   var ks=locList().filter(function(k){return MAP[k]===A.name}),S={};ks.forEach(function(k){S[k]=locStat(k)});
@@ -311,6 +326,7 @@ $('kdAdm').addEventListener('change',function(e){if(e.target.id!=='kdReal')retur
     for(var j=hi+1;j<rows.length;j++){var r=rows[j]||[],loc=String(g(r,'storage location')||'').trim();if(!loc)continue;
       out.push([String(g(r,'task order no.')||''),String(g(r,'task status')||''),ymd(g(r,'planning date')),loc,String(g(r,'item number')||'').trim(),nn(g(r,'qty system')),nn(g(r,'qty counted')),String(g(r,'matched/not matched')||''),String(g(r,'assigned user')||''),String(g(r,'remarks')||''),String(g(r,'ext. document no.')||'')])}
     if(!out.length)throw new Error('Tidak ada baris data.');say('Menyimpan '+out.length+' baris…');return adm('real_put',{rows:out,from:fm?fm[1]:'',to:tm?tm[1]:''}).then(function(j){return {n:j.n,from:fm?fm[1]:'',to:tm?tm[1]:''}})}).then(function(j){say('Tersimpan: '+j.n+' baris laporan Cycle Count ('+(j.from||'?')+' s.d. '+(j.to||'?')+'). Progres riil diperbarui.');e.target.value='';refresh(1)}).catch(function(x){say(x.message,1)})});
+$('kdBody').addEventListener('click',function(e){if(e.target.id==='kdHideBtn'){HIDE=!HIDE;applyHide();render()}});
 $('kdAdm').addEventListener('click',function(e){var t=e.target;
   if(t.id==='kdGen'){t.disabled=true;adm('users_gen').then(function(j){$('kdPins').innerHTML=pinTable(j.created||[]);say((j.created||[]).length+' akun PIC dibuat.');t.disabled=false}).catch(function(x){say(x.message,1);t.disabled=false})}
   else if(t.id==='kdUs'){var n=$('kdUn').value.trim();if(!n){say('Isi nama.',1);return}adm('users_set',{name:n,role:$('kdUr').value,pin:$('kdUp').value.trim()}).then(function(j){$('kdPins').innerHTML=pinTable([j]);say('Akun tersimpan.');$('kdUn').value='';$('kdUp').value=''}).catch(function(x){say(x.message,1)})}
