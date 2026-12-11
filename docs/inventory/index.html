@@ -93,6 +93,9 @@ a.sgwa:hover{background:#0f6130}a.sgwa.big{padding:10px 16px;font-size:14px}
 .tab.on{background:var(--paper);color:var(--navy)}
 .tab.on:hover{background:var(--paper)}
 .tab{font-size:18px}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:999px;width:fit-content;max-width:100%;box-shadow:0 1px 2px rgba(15,43,70,.06);overflow-x:auto}
+.stab{font:600 14.5px/1 var(--body);background:transparent;color:var(--navy);border:0;border-radius:999px;padding:9px 16px;cursor:pointer;white-space:nowrap}
+.stab:hover{background:#eaf0f6}.stab.on{background:var(--navy);color:#fff}.stab:focus-visible{outline:2px solid var(--sig);outline-offset:1px}
 .wrap{max-width:1320px;margin:0 auto;padding:20px}
 /* panels */
 .card{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--navy);border-radius:2px;padding:16px 18px 18px;margin:0 0 18px}
@@ -217,7 +220,7 @@ table.dd td.n{text-align:right}
     <div class="brand"><h1>Inventory</h1><p>MITRA10 Q-BIG · Toko 10038</p></div>
     <div class="bar-r"><div id="sbpill"></div><a class="back" href="../">Menu dashboard</a></div>
   </div>
-  <div class="tabs" role="tablist"><button class="tab on" role="tab" aria-selected="true" data-tab="plano">Dashboard Stock</button><button class="tab" role="tab" aria-selected="false" data-tab="detail">Detail Item</button><button class="tab" role="tab" aria-selected="false" data-tab="capacity">Capacity</button><button class="tab" role="tab" aria-selected="false" data-tab="moving">Moving</button><button class="tab" role="tab" aria-selected="false" data-tab="dc">Cek Stock</button><button class="tab" role="tab" aria-selected="false" data-tab="min">Kontrol Min</button><button class="tab" role="tab" aria-selected="false" data-tab="ots">Kontrol OTS</button><button class="tab" role="tab" aria-selected="false" data-tab="sug">Suggest Jual</button></div>
+  <div class="tabs" role="tablist"><button class="tab on" role="tab" aria-selected="true" data-tab="plano" data-grp="1">Dashboard Stock</button><button class="tab" role="tab" aria-selected="false" data-tab="sug">Suggest Jual</button></div>
 </header>
 <div class="wrap">
   <details class="data" id="dataBox" open>
@@ -239,6 +242,8 @@ table.dd td.n{text-align:right}
       <div class="msg" id="msg">Pilih semua file sekaligus. File Penjualan per item (kolom Item Code dan Base Sales Qty) dipakai untuk tab Moving. Jenis file dikenali dari kolomnya. Plano, SQV, dan Replenishment wajib; Report ABCD Class dipakai untuk class.</div>
     </div>
   </details>
+
+  <div class="subtabs" id="subtabs" role="tablist" aria-label="Menu Dashboard Stock"><button class="stab on" role="tab" aria-selected="true" data-tab="plano">Ringkasan</button><button class="stab" role="tab" aria-selected="false" data-tab="detail">Detail Item</button><button class="stab" role="tab" aria-selected="false" data-tab="capacity">Capacity</button><button class="stab" role="tab" aria-selected="false" data-tab="moving">Moving</button><button class="stab" role="tab" aria-selected="false" data-tab="dc">Cek Stock</button><button class="stab" role="tab" aria-selected="false" data-tab="min">Kontrol Min</button><button class="stab" role="tab" aria-selected="false" data-tab="ots">Kontrol OTS</button></div>
 
   <div id="tab-plano">
   <div class="kpi hide" id="kpi" aria-label="Ringkasan stock out plano"></div>
@@ -631,13 +636,16 @@ function fitTables(){
   });
 }
 var _fitT;window.addEventListener('resize',function(){clearTimeout(_fitT);_fitT=setTimeout(fitTables,120)});
-function showTab(t){
-  document.querySelectorAll('.tab').forEach(function(b){var on=b.getAttribute('data-tab')===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false')});
+var SUBLAST='plano';
+function showTab(t){if(t!=='sug')SUBLAST=t;
+  document.querySelectorAll('.tab').forEach(function(b){var on=t==='sug'?b.getAttribute('data-tab')==='sug':!!b.getAttribute('data-grp');b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false')});
+  document.querySelectorAll('.stab').forEach(function(b){var on=b.getAttribute('data-tab')===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false')});$('#subtabs').classList.toggle('hide',t==='sug');
   $('#tab-plano').classList.toggle('hide',t!=='plano');$('#tab-detail').classList.toggle('hide',t!=='detail');$('#tab-capacity').classList.toggle('hide',t!=='capacity');$('#tab-moving').classList.toggle('hide',t!=='moving');$('#tab-dc').classList.toggle('hide',t!=='dc');$('#tab-min').classList.toggle('hide',t!=='min');$('#tab-ots').classList.toggle('hide',t!=='ots');$('#tab-sug').classList.toggle('hide',t!=='sug');if(t==='sug')renderSug();if(t==='dc')renderDc();if(t==='min')renderMn();if(t==='ots')renderOts();if(t==='capacity')renderCap();if(t==='moving')renderMv();
   try{sessionStorage.setItem('qbig_inv_tab',t)}catch(e){}
   if(t==='plano')fitTables();
 }
-document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click',function(){showTab(b.getAttribute('data-tab'))})});
+document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click',function(){var g=b.getAttribute('data-grp');if(g){var cur=document.querySelector('.stab.on');showTab(cur&&document.querySelector('#subtabs').classList.contains('hide')===false?cur.getAttribute('data-tab'):(SUBLAST||'plano'))}else showTab(b.getAttribute('data-tab'))})});
+document.querySelectorAll('.stab').forEach(function(b){b.addEventListener('click',function(){showTab(b.getAttribute('data-tab'))})});
 /* ---------- detail ---------- */
 function syncF(){$('#fc').value=F.c;$('#fl').value=F.l||'';$('#ft').value=F.t;$('#fs').value=F.s;$('#fq').value=F.q}
 function filtered(){
@@ -897,7 +905,7 @@ function dcStamp(){
   if(!$('#tab-dc').classList.contains('hide'))try{localStorage.setItem('qbig_dc_seen',at)}catch(e){}
   dcDot();
 }
-function dcDot(){var b=document.querySelector('.tab[data-tab=dc]');if(!b)return;var at=S.meta&&S.meta.dcAt,nw=at&&at>dcSeen()&&$('#tab-dc').classList.contains('hide');b.innerHTML='Cek Stock'+(nw?' <span class="dcdot" title="Data stok DC diperbarui"></span>':'')}
+function dcDot(){var b=document.querySelector('.stab[data-tab=dc]');if(!b)return;var at=S.meta&&S.meta.dcAt,nw=at&&at>dcSeen()&&$('#tab-dc').classList.contains('hide');b.innerHTML='Cek Stock'+(nw?' <span class="dcdot" title="Data stok DC diperbarui"></span>':'')}
 function dcMs(id,lbl,key,opts){
   var el=$('#'+id),sel=DF[key],o=el.open;
   el.innerHTML='<summary>'+lbl+(sel.length?' <b>('+sel.length+')</b>':'')+'</summary><div class="dmsb">'+opts.map(function(x){return '<label><input type="checkbox" data-mf="'+key+'" value="'+esc(x[0])+'"'+(sel.indexOf(x[0])>=0?' checked':'')+'> '+esc(x[1])+'</label>'}).join('')+(sel.length?'<button type="button" data-mclr="'+key+'">Hapus pilihan</button>':'')+'</div>';
