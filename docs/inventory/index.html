@@ -386,7 +386,7 @@ table.dd td.n{text-align:right}
     <details class="ket"><summary><b>Keterangan</b><span class="dtog"></span></summary><div class="kbody"><div class="note" id="on"></div></div></details>
   </div>
   </div>
-  <div id="tab-sug" class="hide"><div class="card"><h2>Suggest jual ke member <span style="font-weight:400;color:var(--mut)">· cocokkan stok toko dengan member yang sering belanja</span></h2><div class="note" id="sugMsg" style="margin:0 0 12px"></div><div id="sugBody"></div></div></div>
+  <div id="tab-sug" class="hide"><div class="card"><h2>Suggest Jual Member <span style="font-weight:400;color:var(--mut)">· cocokkan stok toko dengan member yang sering belanja</span></h2><div class="note" id="sugMsg" style="margin:0 0 12px"></div><div id="sugBody"></div></div></div>
   <div class="foot">Created Ridwan</div>
 </div>
 
@@ -637,7 +637,7 @@ function fitTables(){
 }
 var _fitT;window.addEventListener('resize',function(){clearTimeout(_fitT);_fitT=setTimeout(fitTables,120)});
 var SUBLAST='plano';
-function showTab(t){if(t!=='sug')SUBLAST=t;
+function showTab(t){if(t!=='sug')SUBLAST=t;document.title='Inventory - '+(t==='sug'?'Suggest Jual Member':'Dashboard Stock');
   document.querySelectorAll('.tab').forEach(function(b){var on=t==='sug'?b.getAttribute('data-tab')==='sug':!!b.getAttribute('data-grp');b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false')});
   document.querySelectorAll('.stab').forEach(function(b){var on=b.getAttribute('data-tab')===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false')});$('#subtabs').classList.toggle('hide',t==='sug');
   $('#tab-plano').classList.toggle('hide',t!=='plano');$('#tab-detail').classList.toggle('hide',t!=='detail');$('#tab-capacity').classList.toggle('hide',t!=='capacity');$('#tab-moving').classList.toggle('hide',t!=='moving');$('#tab-dc').classList.toggle('hide',t!=='dc');$('#tab-min').classList.toggle('hide',t!=='min');$('#tab-ots').classList.toggle('hide',t!=='ots');$('#tab-sug').classList.toggle('hide',t!=='sug');if(t==='sug')renderSug();if(t==='dc')renderDc();if(t==='min')renderMn();if(t==='ots')renderOts();if(t==='capacity')renderCap();if(t==='moving')renderMv();
