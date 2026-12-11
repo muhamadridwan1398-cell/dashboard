@@ -27,8 +27,8 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);f
 label.sgup{display:inline-block;background:var(--navy);color:#fff;border-radius:3px;padding:11px 18px;font:600 14px var(--body);cursor:pointer}label.sgup:hover{background:var(--navy2)}
 .sgc{display:inline-block;background:#e8eef5;color:var(--navy);border-radius:10px;padding:2px 9px;font-size:12px;margin:1px 2px 1px 0}.sgc.b{background:#dff3e6;color:#17663f;font-weight:600}
 .sgcat{border:1px solid var(--line);border-radius:3px;margin:0 0 8px;background:#fff}.sgch{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;background:#f4f7fa}.sgch:hover{background:#eaf0f6}.sgcat.open>.sgch{background:var(--navy);color:#fff}.sgcat.open>.sgch b{color:#fff}.sgch b{font:700 17px/1.2 var(--cond);color:var(--navy)}.sgcar{width:14px;font-size:13px}.sgs2{font-size:13px;color:var(--mut);margin-left:auto;text-align:right}.sgcat.open>.sgch .sgs2{color:#cfe0f0}.sgcat>.dt{border:0;border-top:1px solid var(--line);max-height:none;overflow-x:auto;overflow-y:visible}.sgcat>.dt>table.dd th{position:static}.sgpr .dt{max-height:420px}.sgcat>.dt>table.dd>tbody>tr.sgr>td{white-space:normal}.sgcat>.dt>table.dd>tbody>tr.sgr>td:nth-child(1),.sgcat>.dt>table.dd>tbody>tr.sgr>td:nth-child(n+3):nth-child(-n+6){white-space:nowrap}.sgpr .sgs2{display:none}.sgpr>td{background:#fffaf0!important;padding:10px 12px!important;white-space:normal!important}.sgpr .card{margin:0;border-top-color:var(--sig)}
-a.sgwa{display:inline-block;background:#1fa855;color:#fff;border-radius:3px;padding:4px 12px;font-weight:700;font-size:12.5px;text-decoration:none}
-a.sgwa:hover{background:#178a45}a.sgwa.big{padding:10px 16px;font-size:14px}
+a.sgwa{display:inline-block;background:#14793d;color:#fff;border-radius:3px;padding:4px 12px;font-weight:700;font-size:12.5px;text-decoration:none}
+a.sgwa:hover{background:#0f6130}a.sgwa.big{padding:10px 16px;font-size:14px}
 
 /* Suggest Jual: tampilan */
 #tab-sug .sgkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px}
@@ -54,7 +54,7 @@ a.sgwa:hover{background:#178a45}a.sgwa.big{padding:10px 16px;font-size:14px}
 #tab-sug .sgp{border:1px solid var(--line);border-top:4px solid var(--sig);border-radius:10px;box-shadow:0 2px 8px rgba(15,43,70,.1);background:#fff}
 #tab-sug .sgp h2{font-size:21px}
 #tab-sug .sgp .dt{border-radius:8px;border:1px solid var(--line);overflow:auto}
-.sgstat{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 10px}.sgst1{background:#f4f7fa;border:1px solid var(--line);border-radius:8px;padding:8px 16px;min-width:120px}.sgst1 span{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}.sgst1 b{font:700 24px/1.15 var(--cond);color:var(--navy)}.sgst1 b.sm{font-size:17px}.sgst1 b small{font:500 13px var(--body);color:var(--mut)}.sgst1 .sgb{font-size:14px;padding:3px 12px;border-radius:999px}
+.sgstat{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 10px}.sgst1{background:#f4f7fa;border:1px solid var(--line);border-radius:8px;padding:8px 16px;min-width:120px}.sgst1 span{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}.sgst1 b{font:700 24px/1.15 var(--cond);color:var(--navy)}.sgst1 b.sm{font-size:17px}.sgst1 b small{font:500 13px var(--body);color:var(--mut)}.sgst1 b .sgb,.sgst1 .sgb{color:#fff;font:700 14px/1.2 var(--body);padding:4px 14px;border-radius:999px}
 .sgbn{cursor:pointer;color:#1b5fa8;border-bottom:1px dashed #1b5fa8;font-weight:600}.sgbn:hover{background:#e3effa}
 .sgbuy>td{background:#f1f5f9!important;padding:8px 12px!important;white-space:normal!important}.sgbx{border-left:4px solid #2f6fb0;padding-left:12px}.sgbh{margin:2px 0 8px;font-size:13.5px}.sgin{color:#17663f;font-weight:600}.sgbx .dt{max-height:300px;border:1px solid var(--line);border-radius:6px;background:#fff}.sgbx tr.sgok td{background:#eaf6ee}
 #tab-sug .sgh{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:6px;background:#eaf3ee;border-left:4px solid #1e7a4a;font-size:16px}
@@ -1366,7 +1366,7 @@ function sgStock(){
 function sgWaLink(ph,msg){var n=phWA(ph);return n?'https://wa.me/'+n+'?text='+encodeURIComponent(msg):''}
 function sgBtn(ph,msg){var l=sgWaLink(ph,msg);return l?'<a class="sgwa" href="'+l+'" target="_blank" rel="noopener">WA</a>':'<span style="color:var(--mut)">-</span>'}
 function sgRp(v){return 'Rp '+nf(Math.round(v))}
-function sgBadge(t){var m={fast:['Fast','#1e7a4a'],norm:['Normal','#33414f'],slow:['Slow','#c98a1b'],dead:['Dead','#b3261e'],newd:['Baru','#2f6fb0']}[t];return m?'<span class="sgb" style="background:'+m[1]+'">'+m[0]+'</span>':'<span style="color:var(--mut)">-</span>'}
+function sgBadge(t){var m={fast:['Fast','#1e7a4a'],norm:['Normal','#33414f'],slow:['Slow','#8a5a00'],dead:['Dead','#b3261e'],newd:['Baru','#2f6fb0']}[t];return m?'<span class="sgb" style="background:'+m[1]+'">'+m[0]+'</span>':'<span style="color:var(--mut)">-</span>'}
 function sgTh(lab,key,sc,cls){var k=SG[sc+'sk'],d=SG[sc+'sd'],on=k===key;return '<th class="'+(cls||'')+' sgsort'+(on?' on':'')+'" data-sgsort="'+sc+':'+key+'" role="button" tabindex="0" title="Klik untuk urutkan" aria-sort="'+(on?(d>0?'ascending':'descending'):'none')+'">'+lab+'<span class="sgar">'+(on?(d>0?'▲':'▼'):'↕')+'</span></th>'}
 function sgSortBy(arr,sc,get,keys){var k=SG[sc+'sk'],d=SG[sc+'sd'];if(!k||keys.indexOf(k)<0)return arr;var tx=(k==='d'||k==='k'||k==='nm'||k==='t'||k==='pic');
   return arr.slice().sort(function(a,b){var x=get(a,k),y=get(b,k),r=tx?String(x).localeCompare(String(y),'id'):(x-y);return r*d})}
