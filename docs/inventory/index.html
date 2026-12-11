@@ -20,7 +20,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);f
 .hide{display:none!important}
 .sgb{display:inline-block;color:#fff;border-radius:3px;padding:2px 7px;font-size:11.5px;font-weight:700}
 .sgs{font-size:11.5px;color:var(--mut)}
-.sgr{cursor:pointer}.sgr.on td{background:#fff4cc!important}
+.sgr{cursor:pointer}.sgr.on>td{background:#fff4cc!important}
 .sgsort{cursor:pointer;user-select:none;white-space:nowrap}.sgsort:hover{text-decoration:underline}.sgsort.on{color:#ffd24a}.sgar{margin-left:4px;font-size:11px;opacity:.7}.sgsort.on .sgar{opacity:1}
 .sgh{margin:16px 0 6px;font:700 17px/1.2 var(--cond);color:var(--navy)}
 .sgp{border-top-color:var(--sig);margin-top:14px}
@@ -54,6 +54,7 @@ a.sgwa:hover{background:#178a45}a.sgwa.big{padding:10px 16px;font-size:14px}
 #tab-sug .sgp{border:1px solid var(--line);border-top:4px solid var(--sig);border-radius:10px;box-shadow:0 2px 8px rgba(15,43,70,.1);background:#fff}
 #tab-sug .sgp h2{font-size:21px}
 #tab-sug .sgp .dt{border-radius:8px;border:1px solid var(--line);overflow:auto}
+.sgstat{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 10px}.sgst1{background:#f4f7fa;border:1px solid var(--line);border-radius:8px;padding:8px 16px;min-width:120px}.sgst1 span{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}.sgst1 b{font:700 24px/1.15 var(--cond);color:var(--navy)}.sgst1 b.sm{font-size:17px}.sgst1 b small{font:500 13px var(--body);color:var(--mut)}.sgst1 .sgb{font-size:14px;padding:3px 12px;border-radius:999px}
 #tab-sug .sgh{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:6px;background:#eaf3ee;border-left:4px solid #1e7a4a;font-size:16px}
 #tab-sug .sgh~.sgh{background:#e9f0f8;border-left-color:#2f6fb0}
 #tab-sug .sgpic{display:inline-block;background:#eef1f8;color:#2d3f7a;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600}
@@ -1445,7 +1446,7 @@ function sgExportItem(s,T){
 function sgItemPanel(){
   var s=SG.sel,X=memIndex(),L=sgStock().filter(function(x){return x.k===s});if(!L.length)return '';
   var it=L[0],t=X.ik[it.k];if(t===undefined)t=-1;it.ti=t;if(!it.d&&t!==undefined)it.d=S.mem.I.nm[t];
-  var T=sgItemTargets(it,SG.psk?0:50),h='<div class="card sgp"><h2>Sasaran untuk '+esc(it.k)+' · '+esc(it.d)+'</h2><div class="note" style="margin-top:0">Stok toko <b>'+nf(it.st)+'</b>'+(it.t?' · status '+sgBadge(it.t):'')+(t>=0?' · function <b>'+esc(sgFnOf(t))+'</b>':'')+' · pernah dibeli oleh <b>'+nf(t>=0?X.bi[t].length:0)+'</b> member (yang ditampilkan hanya yang memenuhi syarat aktif'+(SG.pic?' dan PIC terpilih':'')+')</div>';
+  var T=sgItemTargets(it,SG.psk?0:50),h='<div class="card sgp"><h2>Sasaran untuk '+esc(it.k)+' · '+esc(it.d)+'</h2><div class="sgstat"><div class="sgst1"><span>Stok toko</span><b>'+nf(it.st)+'</b></div>'+(it.t?'<div class="sgst1"><span>Status</span><b>'+sgBadge(it.t)+'</b></div>':'')+(t>=0?'<div class="sgst1"><span>Function</span><b class="sm">'+esc(sgFnOf(t))+'</b></div>':'')+'<div class="sgst1"><span>Pernah dibeli</span><b>'+nf(t>=0?X.bi[t].length:0)+'<small> member</small></b></div></div><div class="sgs" style="margin:-2px 0 4px">Yang ditampilkan hanya member yang memenuhi syarat aktif'+(SG.pic?' dan PIC terpilih':'')+'.</div>';
   if(t<0&&!T.g){return h+'<div class="note"><b>Item ini belum pernah terjual ke member</b> dan namanya tidak mirip dengan item member mana pun, jadi belum ada dasar untuk menyarankan member. Pilih item lain.</div></div>'}
   if(t<0){
     var pg0=function(r,k){return k==='pic'?((sgPic(r.m)||['','~'])[1]):k==='ms'?X.ms[r.m]:k==='mn'?X.mn[r.m]:k==='nm'?(S.mem.M.nm[r.m]||''):(r[k]||0)};
