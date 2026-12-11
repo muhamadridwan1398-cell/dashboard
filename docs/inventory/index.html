@@ -1310,7 +1310,7 @@ $('#bx').onclick=exportExcel;$('#bx2').onclick=exportExcel;
 /* ---------- capture ---------- */
 
 /* ---------- Suggest jual ke member ---------- */
-var MEMKEY='mem',SG={pic:'',isk:'',isd:-1,psk:'',psd:-1,msk:'',msd:-1,mode:'item',q:'',st:'sd',cat:'',mq:'',minI:3,n:5,oc:{},sel:null,selM:null,lim:150},MI=null;
+var MEMKEY='mem',SG={pic:'',isk:'',isd:-1,psk:'',psd:-1,msk:'',msd:-1,mode:'item',q:'',st:'all',cat:'',mq:'',minI:3,n:5,oc:{},sel:null,selM:null,lim:150},MI=null;
 function memFrom(a,h){
   var cols=a[h].map(function(c){return String(c).trim()}),ci=function(n){return cols.indexOf(n)};
   var cNo=ci('Member No'),cNm=ci('Member Name'),cPh=ci('Phone'),cIk=ci('Item Code'),cIn=ci('Item Name'),cIf=ci('Item Function'),cIc=ci('Item Category'),cQ=ci('Base Sales Qty'),cS=ci('Sales Exclude Tax POS');
