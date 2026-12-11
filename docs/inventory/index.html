@@ -1413,7 +1413,7 @@ function memCloudSave(){
 function memCloudLoad(force){
   if(location.protocol==='file:')return;
   if(!force&&S.mem&&S.pic)return;
-  fetch(memUrl(),{cache:'no-store'}).then(function(r){if(r.status===404)return null;if(!r.ok)throw new Error('Data member online tidak dapat dimuat ('+r.status+').');return r.json()}).then(function(sh){
+  fetch(memUrl(),{cache:'no-cache'}).then(function(r){if(r.status===404)return null;if(!r.ok)throw new Error('Data member online tidak dapat dimuat ('+r.status+').');return r.json()}).then(function(sh){
     var d=sh&&sh.data;if(!d)return;var got=[];
     if(d.mem&&(force||!S.mem)){S.mem=memFromJson(d.mem);S.mem.name=d.mem.name||'online';S.meta.mem=(S.mem.name||'online')+' · '+nf(S.mem.M.no.length)+' member (online)';got.push('member');memSave()}
     if(d.pic&&(force||!S.pic)){S.pic=d.pic;S.meta.pic=(d.pic.name||'online')+' · '+nf(d.pic.n)+' member (online)';got.push('PIC');picSave()}
@@ -1712,7 +1712,7 @@ function shStamp(iso){try{return new Intl.DateTimeFormat('id-ID',{dateStyle:'lon
 async function shLoad(){
   if(location.protocol==='file:'){return}
   try{
-    var r=await fetch(SHURL,{cache:'no-store'});
+    var r=await fetch(SHURL,{cache:'no-cache'});
     if(r.status===404){return}
     if(!r.ok)throw new Error('Data tidak dapat dimuat ('+r.status+').');
     var sh=await r.json(),d=sh&&sh.data;

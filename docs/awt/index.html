@@ -2313,7 +2313,7 @@
         if (location.protocol === 'file:') { shMsg('Data online aktif setelah dashboard dibuka dari alamat websitenya.'); return; }
         shMsg('Memeriksa data terbaru…');
         try {
-            const r = await fetch(SHURL, { cache: 'no-store' });
+            const r = await fetch(SHURL, { cache: 'no-cache' });
             if (r.status === 404) { shBanner(0); shMsg('Belum ada data tersimpan. Silakan upload data.'); return; }
             if (!r.ok) throw new Error('Data tidak dapat dimuat (' + r.status + ').');
             const sh = await r.json();
