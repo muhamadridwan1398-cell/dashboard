@@ -1378,7 +1378,8 @@ function sgItemList(){
   L.sort(function(a,b){return (pr[a.t]-pr[b.t])||(b.sv-a.sv)||(b.st-a.st)});return L;
 }
 function sgTopCell(s){
-  if(s.ti<0)return '<span style="color:var(--mut)">tidak ada riwayat member</span>';
+  if(s.ti<0){var G=sgItemTargets(s,3);if(!G.g||!G.cross.length)return '<span style="color:var(--mut)">tidak ada riwayat member</span>';
+    return G.cross.map(function(r){return '<span class="sgc" title="Qty terbanyak di function '+esc(G.g.fn)+'">'+esc(S.mem.M.nm[r.m]||S.mem.M.no[r.m])+'</span>'}).join(' ')+' <span class="sgs">perkiraan sejenis: '+esc(G.g.fn)+' · '+nf(G.nCross)+' member</span>'}
   var D=S.mem,T=sgItemTargets(s,3),n=T.rep.slice(0,3).map(function(r){return {m:r.m,t:'beli'}});
   T.cross.forEach(function(r){if(n.length<3)n.push({m:r.m,t:'sejenis'})});
   if(!n.length)return '<span style="color:var(--mut)">belum ada yang cocok</span>';
@@ -1386,9 +1387,9 @@ function sgTopCell(s){
 }
 function sgExportAll(){
   var D=S.mem,X=memIndex(),L=sgItemList(),N=+($('#sgn')||{}).value||5,rows=[['Item','Nama item','Kategori','Status','Stok toko','Jenis sasaran','Member No','Nama member','Telepon','PIC','Zona PIC','Total belanja (Rp)','Item berbeda','Skor aktif','Qty item ini','Belanja function (Rp)','Link WA']],cnt=0;
-  L.slice(0,5000).forEach(function(s){if(s.ti<0)return;var T=sgItemTargets(s,N);
+  L.slice(0,5000).forEach(function(s){var T=sgItemTargets(s,N);if(s.ti<0&&!T.g)return;
     T.rep.slice(0,N).forEach(function(r){cnt++;rows.push([s.k,s.d,s.c,s.t,s.st,'Pernah beli item ini',D.M.no[r.m],D.M.nm[r.m],D.M.ph[r.m],(sgPic(r.m)||[])[1]||'',(sgPic(r.m)||[])[2]||'',Math.round(X.ms[r.m]),X.mn[r.m],X.act[r.m],Math.round(r.q),'',sgWaLink(D.M.ph[r.m],sgMsgItem(r.m,D.M.nm[r.m],s))])});
-    T.cross.slice(0,N).forEach(function(r){cnt++;rows.push([s.k,s.d,s.c,s.t,s.st,'Beli produk sejenis',D.M.no[r.m],D.M.nm[r.m],D.M.ph[r.m],(sgPic(r.m)||[])[1]||'',(sgPic(r.m)||[])[2]||'',Math.round(X.ms[r.m]),X.mn[r.m],X.act[r.m],'',Math.round(r.s),sgWaLink(D.M.ph[r.m],sgMsgItem(r.m,D.M.nm[r.m],s))])})});
+    T.cross.slice(0,N).forEach(function(r){cnt++;rows.push([s.k,s.d,s.c,s.t,s.st,T.g?'Sejenis (perkiraan dari nama), qty terbanyak':'Beli produk sejenis',D.M.no[r.m],D.M.nm[r.m],D.M.ph[r.m],(sgPic(r.m)||[])[1]||'',(sgPic(r.m)||[])[2]||'',Math.round(X.ms[r.m]),X.mn[r.m],X.act[r.m],'',Math.round(r.s),sgWaLink(D.M.ph[r.m],sgMsgItem(r.m,D.M.nm[r.m],s))])})});
   var ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();ws['!cols']=[{wch:12},{wch:44},{wch:22},{wch:8},{wch:9},{wch:20},{wch:15},{wch:26},{wch:15},{wch:24},{wch:8},{wch:16},{wch:10},{wch:9},{wch:10},{wch:18},{wch:40}];
   XLSX.utils.book_append_sheet(wb,ws,'Sasaran per item');XLSX.writeFile(wb,'Sasaran_item_stok_toko.xlsx');say('Excel dibuat: '+nf(cnt)+' baris sasaran dari '+nf(Math.min(L.length,5000))+' item.');
 }
@@ -1399,6 +1400,25 @@ function sgFnRank(fn){
   var L=Object.keys(a).map(function(m){m=+m;return {m:m,n:a[m][0],s:a[m][1],sc:a[m][1]*(0.5+X.act[m]/100)}});
   L.sort(function(p,q){return q.sc-p.sc});return (X.fr[fn]=L);
 }
+var SGSTOP={STP:1,THE:1,AND:1,WITH:1,SET:1,PCS:1,PACK:1,ISI:1,UNTUK:1,DAN:1,NEW:1,TYPE:1,SIZE:1};
+function sgTok(n){var o={},r=[];String(n||'').toUpperCase().replace(/[^A-Z0-9 ]+/g,' ').split(/\s+/).forEach(function(w){if(w.length>=3&&!/^\d/.test(w)&&!SGSTOP[w]&&!o[w]){o[w]=1;r.push(w)}});return r}
+function sgTokIdx(){var X=memIndex();if(X.tk)return X.tk;var D=S.mem,post={};for(var i=0;i<D.I.nm.length;i++)sgTok(D.I.nm[i]).forEach(function(w){(post[w]||(post[w]=[])).push(i)});return (X.tk=post)}
+function sgGuess(s){
+  var X=memIndex();X.gs=X.gs||{};if(X.gs[s.k]!==undefined)return X.gs[s.k];
+  var D=S.mem,post=sgTokIdx(),N=D.I.nm.length,sc={},any=0;
+  sgTok(s.d).forEach(function(w){var L=post[w];if(!L||L.length>4000)return;var idf=Math.log(N/(1+L.length));if(idf<1)return;any=1;for(var j=0;j<L.length;j++)sc[L[j]]=(sc[L[j]]||0)+idf});
+  var ks=Object.keys(sc);if(!ks.length){return (X.gs[s.k]=null)}
+  var top=ks.map(function(k){return [+k,sc[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,5),vote={};
+  top.forEach(function(e){var f=sgFnOf(e[0]);vote[f]=(vote[f]||0)+e[1]});
+  var fn=Object.keys(vote).sort(function(a,b){return vote[b]-vote[a]})[0];
+  return (X.gs[s.k]={fn:fn,ref:top.slice(0,3).map(function(e){return D.I.nm[e[0]]})});
+}
+function sgFnQty(fn){
+  var X=memIndex(),D=S.mem;X.fq=X.fq||{};if(X.fq[fn])return X.fq[fn];
+  var a={};(X.fl[fn]||[]).forEach(function(x){var m=D.LM[x],e=a[m]||(a[m]=[0,0,0]);e[0]++;e[1]+=D.LS[x];e[2]+=D.LQ[x]});
+  var L=Object.keys(a).map(function(m){m=+m;return {m:m,n:a[m][0],s:a[m][1],q:a[m][2]}});
+  L.sort(function(p,q){return q.q-p.q});return (X.fq[fn]=L);
+}
 function sgItemTargets(s,top){
   var D=S.mem,X=memIndex(),minI=SG.minI,t=s.ti,rep=[],seen={},cross=[];
   if(t>=0){var agg={};X.bi[t].forEach(function(x){var m=D.LM[x];if(!agg[m])agg[m]=[0,0];agg[m][0]+=D.LQ[x];agg[m][1]+=D.LS[x];seen[m]=1});
@@ -1408,7 +1428,10 @@ function sgItemTargets(s,top){
     for(var k=0;k<R.length;k++){var r=R[k];if(seen[r.m]||X.mn[r.m]<minI||!sgPicOk(r.m))continue;nc++;if(!top||cross.length<top)cross.push(r)}
     return {rep:rep,cross:cross,nCross:nc};
   }
-  return {rep:rep,cross:cross,nCross:0};
+  var g=sgGuess(s);if(!g)return {rep:rep,cross:cross,nCross:0};
+  var Q=sgFnQty(g.fn),nc=0;
+  for(var k2=0;k2<Q.length;k2++){var r2=Q[k2];if(X.mn[r2.m]<minI||!sgPicOk(r2.m))continue;nc++;if(!top||cross.length<top)cross.push(r2)}
+  return {rep:rep,cross:cross,nCross:nc,g:g};
 }
 function sgPicTd(m){if(!S.pic)return '';var p=sgPic(m);return '<td>'+(p?'<span class="sgpic">'+esc(p[1]||p[0])+(p[2]?'<i>zona '+esc(p[2])+'</i>':'')+'</span>':'<span style="color:var(--mut)">-</span>')+'</td>'}
 function sgPicTh(sc){return S.pic?sgTh('PIC','pic',sc):''}
@@ -1421,9 +1444,18 @@ function sgExportItem(s,T){
 }
 function sgItemPanel(){
   var s=SG.sel,X=memIndex(),L=sgStock().filter(function(x){return x.k===s});if(!L.length)return '';
-  var it=L[0],t=X.ik[it.k];it.ti=t===undefined?-1:t;if(!it.d&&t!==undefined)it.d=S.mem.I.nm[t];
+  var it=L[0],t=X.ik[it.k];if(t===undefined)t=-1;it.ti=t;if(!it.d&&t!==undefined)it.d=S.mem.I.nm[t];
   var T=sgItemTargets(it,SG.psk?0:50),h='<div class="card sgp"><h2>Sasaran untuk '+esc(it.k)+' · '+esc(it.d)+'</h2><div class="note" style="margin-top:0">Stok toko <b>'+nf(it.st)+'</b>'+(it.t?' · status '+sgBadge(it.t):'')+(t>=0?' · function <b>'+esc(sgFnOf(t))+'</b>':'')+' · pernah dibeli oleh <b>'+nf(t>=0?X.bi[t].length:0)+'</b> member (yang ditampilkan hanya yang memenuhi syarat aktif'+(SG.pic?' dan PIC terpilih':'')+')</div>';
-  if(t<0){return h+'<div class="note"><b>Item ini belum pernah terjual ke member</b> di file Data Member by Item, jadi belum ada dasar untuk menyarankan member. Pilih item lain.</div></div>'}
+  if(t<0&&!T.g){return h+'<div class="note"><b>Item ini belum pernah terjual ke member</b> dan namanya tidak mirip dengan item member mana pun, jadi belum ada dasar untuk menyarankan member. Pilih item lain.</div></div>'}
+  if(t<0){
+    var pg0=function(r,k){return k==='pic'?((sgPic(r.m)||['','~'])[1]):k==='ms'?X.ms[r.m]:k==='mn'?X.mn[r.m]:k==='nm'?(S.mem.M.nm[r.m]||''):(r[k]||0)};
+    T.cross=sgSortBy(T.cross,'p',pg0,['nm','pic','ms','mn','q','s','n']).slice(0,50);
+    var hd=sgTh('Member','nm','p')+'<th>Telepon</th>'+sgPicTh('p')+sgTh('Total belanja','ms','p','n')+sgTh('Item berbeda','mn','p','n');
+    h+='<div class="note">Item ini <b>belum pernah terjual ke member</b>, jadi saran dicari dari barang sejenis: function <b>'+esc(T.g.fn)+'</b> (diperkirakan dari kemiripan nama dengan '+T.g.ref.map(function(x){return esc(x)}).join('; ')+'). Member diurutkan dari <b>qty pembelian terbanyak</b> di function itu.</div>';
+    h+='<div class="btns" style="margin:10px 0"><button type="button" class="g" data-sgexp="1">Unduh Excel sasaran</button><button type="button" class="x" data-sgclose="1">Tutup</button></div>';
+    h+='<h3 class="sgh">Sejenis, qty terbanyak ('+nf(T.nCross)+' member, tampil 50 teratas)</h3>'+(T.cross.length?'<div class="dt"><table class="dd"><thead><tr>'+hd+sgTh('Qty function ini','q','p','n')+sgTh('Belanja function ini','s','p','n')+sgTh('Item function sama','n','p','n')+'<th>Hubungi</th></tr></thead><tbody>'+T.cross.map(function(r){return sgMemRow(r.m,0,'<td class="n">'+nf(Math.round(r.q))+'</td><td class="n">'+sgRp(r.s)+'</td><td class="n">'+r.n+'</td>',sgMsgItem(r.m,S.mem.M.nm[r.m],it))}).join('')+'</tbody></table></div>':'<div class="note">Tidak ada member yang memenuhi syarat.</div>');
+    SG._T=T;SG._it=it;return h+'</div>';
+  }
   h+='<div class="btns" style="margin:10px 0"><button type="button" class="g" data-sgexp="1">Unduh Excel sasaran</button><button type="button" class="x" data-sgclose="1">Tutup</button></div>';
   var pg=function(r,k){return k==='pic'?((sgPic(r.m)||['','~'])[1]):k==='ms'?X.ms[r.m]:k==='mn'?X.mn[r.m]:k==='act'?X.act[r.m]:k==='nm'?(S.mem.M.nm[r.m]||''):(r[k]||0)};
   T.rep=sgSortBy(T.rep,'p',pg,['nm','pic','ms','mn','act','q']);T.cross=sgSortBy(T.cross,'p',pg,['nm','pic','ms','mn','act','s','n']).slice(0,50);
