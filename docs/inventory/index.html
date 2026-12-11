@@ -93,6 +93,20 @@ a.sgwa:hover{background:#0f6130}a.sgwa.big{padding:10px 16px;font-size:14px}
 .tab.on{background:var(--paper);color:var(--navy)}
 .tab.on:hover{background:var(--paper)}
 .tab{font-size:18px}
+/* tampilan: penyegaran */
+.bar{background:linear-gradient(135deg,#0b2038 0%,#0f2b46 55%,#1b4468 100%);border-bottom:4px solid var(--sig);box-shadow:0 2px 10px rgba(15,43,70,.25)}
+.brand h1{font-size:32px;letter-spacing:.5px}
+.tabs{gap:6px;margin-top:12px}
+.tab{border-radius:10px 10px 0 0;padding:13px 24px 12px;font-size:18px;transition:background .15s,color .15s}
+.tab:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.45;margin-right:10px;vertical-align:1px}
+.tab.on:before{background:var(--sig);opacity:1}
+.tab.on{box-shadow:0 -3px 0 var(--sig) inset}
+.card{border-radius:12px;border-top-width:4px;box-shadow:0 2px 8px rgba(15,43,70,.07)}
+details.data{border-radius:12px;box-shadow:0 2px 8px rgba(15,43,70,.06)}
+.kpi{border-radius:12px;overflow:hidden;box-shadow:0 3px 10px rgba(15,43,70,.18)}
+.subtabs{position:sticky;top:8px;z-index:30;box-shadow:0 4px 14px rgba(15,43,70,.14);gap:4px}
+.stab{transition:background .15s,color .15s;padding:10px 18px;font-size:15px}
+.stab.on{box-shadow:0 2px 6px rgba(15,43,70,.3)}
 .subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:999px;width:fit-content;max-width:100%;box-shadow:0 1px 2px rgba(15,43,70,.06);overflow-x:auto}
 .stab{font:600 14.5px/1 var(--body);background:transparent;color:var(--navy);border:0;border-radius:999px;padding:9px 16px;cursor:pointer;white-space:nowrap}
 .stab:hover{background:#eaf0f6}.stab.on{background:var(--navy);color:#fff}.stab:focus-visible{outline:2px solid var(--sig);outline-offset:1px}
