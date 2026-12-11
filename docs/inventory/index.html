@@ -1377,15 +1377,15 @@ function memCloudSave(){
     var o={};if(S.mem)o.mem=memToJson(S.mem);if(S.pic)o.pic={m:S.pic.m,n:S.pic.n,ids:S.pic.ids,name:S.pic.name||'',at:S.pic.at};
     var st=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'));
     new Response(st).arrayBuffer().then(function(body){return fetch(memUrl(),{method:'PUT',headers:{'Content-Type':'application/gzip','Authorization':'Bearer '+tok},body:body})})
-     .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error||('Simpan gagal ('+r.status+').'));S.memDirty=false;S.picDirty=false;memCloudSay('✔ Data member tersimpan online ('+shStamp(j.savedAt)+'). Hanya editor yang login yang bisa membukanya.')})})
+     .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error||('Simpan gagal ('+r.status+').'));S.memDirty=false;S.picDirty=false;memCloudSay('✔ Data member tersimpan online ('+shStamp(j.savedAt)+'). Pengguna dashboard bisa melihatnya.')})})
      .catch(function(e){memCloudSay((e&&e.message)||'Data member gagal disimpan.',1)});
   };
   sbAsk(run,function(){memCloudSay('Belum disimpan online. Login Editor lalu klik Simpan online.',1)});
 }
 function memCloudLoad(force){
-  if(location.protocol==='file:'||!sbOk())return;
+  if(location.protocol==='file:')return;
   if(!force&&S.mem&&S.pic)return;
-  fetch(memUrl(),{cache:'no-store',headers:{Authorization:'Bearer '+_tok}}).then(function(r){if(r.status===404)return null;if(!r.ok)throw new Error('Data member online tidak dapat dimuat ('+r.status+').');return r.json()}).then(function(sh){
+  fetch(memUrl(),{cache:'no-store'}).then(function(r){if(r.status===404)return null;if(!r.ok)throw new Error('Data member online tidak dapat dimuat ('+r.status+').');return r.json()}).then(function(sh){
     var d=sh&&sh.data;if(!d)return;var got=[];
     if(d.mem&&(force||!S.mem)){S.mem=memFromJson(d.mem);S.mem.name=d.mem.name||'online';S.meta.mem=(S.mem.name||'online')+' · '+nf(S.mem.M.no.length)+' member (online)';got.push('member');memSave()}
     if(d.pic&&(force||!S.pic)){S.pic=d.pic;S.meta.pic=(d.pic.name||'online')+' · '+nf(d.pic.n)+' member (online)';got.push('PIC');picSave()}
@@ -1557,7 +1557,7 @@ function sgMemPanel(){
 }
 function renderSug(){
   var B=$('#sugBody'),M=$('#sugMsg');
-  if(!S.mem){M.innerHTML='Belum ada file <b>Data Member by Item</b> (kolom Member No, Item Code, Item Function, Base Sales Qty, Sales Exclude Tax POS). Tab ini mencocokkan stok toko dengan member yang sering belanja.';B.innerHTML=SG.busy?'<div class="note"><b>Membaca file member...</b> File besar, tunggu sekitar 10 sampai 30 detik.</div>':'<div class="btns"><label class="sgup">Pilih file Data Member by Item<input type="file" id="sgfile" accept=".xlsx,.xls" hidden></label></div><div class="note">Data member berisi nama dan telepon, jadi tidak bisa dilihat publik. Editor yang <b>Login Editor</b> (kanan atas) akan memuat data tersimpan online otomatis; setelah mengunggah file, klik Simpan online agar editor lain tidak perlu unggah ulang.</div>';return}
+  if(!S.mem){M.innerHTML='Belum ada file <b>Data Member by Item</b> (kolom Member No, Item Code, Item Function, Base Sales Qty, Sales Exclude Tax POS). Tab ini mencocokkan stok toko dengan member yang sering belanja.';B.innerHTML=SG.busy?'<div class="note"><b>Membaca file member...</b> File besar, tunggu sekitar 10 sampai 30 detik.</div>':'<div class="btns"><label class="sgup">Pilih file Data Member by Item<input type="file" id="sgfile" accept=".xlsx,.xls" hidden></label></div><div class="note">Data member dimuat otomatis dari penyimpanan online kalau sudah pernah disimpan editor. Editor yang <b>Login Editor</b> (kanan atas) bisa mengunggah file lalu klik Simpan online.</div>';return}
   if(!S.stk){M.innerHTML='Data stok (SQV) belum dimuat. Unggah file <b>Stock Qty and Value</b> lewat kotak Data di atas.';B.innerHTML='';return}
   SG._mc=null;try{SG._mc=mvCalc()}catch(e){}
   var D=S.mem,X=memIndex();
@@ -1584,7 +1584,7 @@ function renderSug(){
 }
 document.addEventListener('click',function(e){
   var t=e.target;if(!t.closest||!t.closest('#tab-sug'))return;
-  var cl=t.closest('[data-sgcloud]');if(cl){if(cl.dataset.sgcloud==='save')memCloudSave();else{if(sbOk())memCloudLoad(true);else sbAsk(function(){memCloudLoad(true)},function(){memCloudSay('Login Editor dulu untuk memuat data online.',1)})}return}
+  var cl=t.closest('[data-sgcloud]');if(cl){if(cl.dataset.sgcloud==='save')memCloudSave();else{memCloudLoad(true)}return}
   var bu=t.closest('[data-sgbuy]');if(bu){var tr=bu.closest('tr'),nx=tr.nextElementSibling;if(nx&&nx.classList.contains('sgbuy')){nx.remove()}else{tr.insertAdjacentHTML('afterend',sgBuyRow(+bu.dataset.sgbuy,tr.children.length))}return}
   var so=t.closest('[data-sgsort]');if(so){var pa=so.dataset.sgsort.split(':'),sc=pa[0],ky=pa[1];if(SG[sc+'sk']===ky){if(SG[sc+'sd']<0)SG[sc+'sd']=1;else{SG[sc+'sk']='';SG[sc+'sd']=-1}}else{SG[sc+'sk']=ky;SG[sc+'sd']=(ky==='k'||ky==='d'||ky==='t'||ky==='nm'||ky==='pic')?1:-1}renderSug();return}
   var b=t.closest('[data-sgcat]');if(b){var cn=b.dataset.sgcat;SG.oc[cn]=!SG.oc[cn];renderSug();return}
@@ -1707,7 +1707,7 @@ function shSave(){
   sbAsk(run,function(){say('Data hanya tampil di perangkat ini (belum disimpan untuk semua pengguna). Login Editor untuk menyimpan.',1)});
 }
 sbPill();sbRefresh();
-restoreMv();restore();memRestore();picRestore();shLoad();setTimeout(dcDot,1500);setTimeout(dcDot,4000);
+restoreMv();restore();memRestore();picRestore();setTimeout(function(){try{memCloudLoad()}catch(e){}},1500);shLoad();setTimeout(dcDot,1500);setTimeout(dcDot,4000);
 try{var _t=sessionStorage.getItem('qbig_inv_tab');if(_t==='detail'||_t==='capacity'||_t==='moving'||_t==='dc'||_t==='min'||_t==='ots')showTab(_t)}catch(e){}
 </script>
 <script src="../pwa.js" defer></script>
