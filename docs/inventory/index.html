@@ -453,8 +453,8 @@ function ingest(name,buf){
   if(/\.csv$/i.test(name)){S.cls=parseClassCsv(buf);S.meta.cls=name;return 'cls'}
   var wb0=XLSX.read(buf,{type:'array'}),ws0=wb0.Sheets[wb0.SheetNames[0]],pr0=XLSX.utils.sheet_to_json(ws0,{header:1,raw:true,defval:'',range:'A1:Z20'}),hh=-1;
   for(var q=0;q<pr0.length;q++){var rr=pr0[q].map(function(c){return String(c).trim()});if(rr.indexOf('Member No')>=0&&rr.indexOf('Item Code')>=0){hh=q;break}}
-  if(hh<0){for(var q2=0;q2<pr0.length;q2++){var r2=pr0[q2].map(function(c){return String(c).trim()});if(r2.indexOf('Member No')>=0&&r2.indexOf('Salper ID')>=0){var pa=XLSX.utils.sheet_to_json(ws0,{header:1,raw:true,defval:''});S.pic=picFrom(pa,q2);S.pic.name=name;S.meta.pic=name+' · '+nf(S.pic.n)+' member, '+nf(S.pic.ids.length)+' PIC';MI=null;picSave();return 'pic'}}}
-  if(hh>=0){var aa=XLSX.utils.sheet_to_json(ws0,{header:1,raw:true,defval:''}),md=memFrom(aa,hh);md.name=name;S.mem=md;MI=null;S.meta.mem=name+' · '+nf(md.M.no.length)+' member';memSave();return 'mem'}
+  if(hh<0){for(var q2=0;q2<pr0.length;q2++){var r2=pr0[q2].map(function(c){return String(c).trim()});if(r2.indexOf('Member No')>=0&&r2.indexOf('Salper ID')>=0){var pa=XLSX.utils.sheet_to_json(ws0,{header:1,raw:true,defval:''});S.pic=picFrom(pa,q2);S.picDirty=true;S.pic.name=name;S.meta.pic=name+' · '+nf(S.pic.n)+' member, '+nf(S.pic.ids.length)+' PIC';MI=null;picSave();return 'pic'}}}
+  if(hh>=0){var aa=XLSX.utils.sheet_to_json(ws0,{header:1,raw:true,defval:''}),md=memFrom(aa,hh);md.name=name;S.mem=md;S.memDirty=true;MI=null;S.meta.mem=name+' · '+nf(md.M.no.length)+' member';memSave();return 'mem'}
   var r=readSheet(buf,wb0),k=kind(r.cols);
   if(!k)throw new Error('Jenis file tidak dikenali: '+name);
   if(k==='tr'){trFrom(r);S.meta.trAt=new Date().toISOString()}else if(k==='po'){poFrom(r);S.meta.poAt=new Date().toISOString()}else if(k==='dc'){dcFrom(r);S.meta.dcAt=new Date().toISOString();DCNEW=true}else if(k==='sal'){mvFromSales(r,name)}else if(k==='plano'){
@@ -510,7 +510,7 @@ function onFiles(files){
   say('Membaca '+list.length+' file...');
   var chain=Promise.resolve(),done=[];
   list.forEach(function(f){chain=chain.then(function(){return f.arrayBuffer()}).then(function(b){return new Promise(function(res,rej){setTimeout(function(){try{res(ingest(f.name,b))}catch(e){rej(new Error(f.name+': '+((e&&e.message)||String(e))))}},20)})}).then(function(k){done.push(k)})});
-  chain.then(function(){SG.busy=false;labelFiles();if(!$('#tab-sug').classList.contains('hide'))renderSug();if(!$('#tab-moving').classList.contains('hide'))renderMv();if(!$('#tab-dc').classList.contains('hide'))renderDc();if(!$('#tab-min').classList.contains('hide'))renderMn();if(!$('#tab-ots').classList.contains('hide'))renderOts();if(S.plano&&S.stk&&S.rep){build();persist();say('✔ Data dihitung: '+nf(R.length)+' baris plano.');$('#dataBox').open=false;shSave()}else say('Tersimpan. Masih menunggu: '+[!S.plano?'ITEM PLANO':'',!S.stk?'SQV':'',!S.rep?'Replenishment':''].filter(Boolean).join(', ')+'.')})
+  chain.then(function(){SG.busy=false;setTimeout(memAfterIngest,50);labelFiles();if(!$('#tab-sug').classList.contains('hide'))renderSug();if(!$('#tab-moving').classList.contains('hide'))renderMv();if(!$('#tab-dc').classList.contains('hide'))renderDc();if(!$('#tab-min').classList.contains('hide'))renderMn();if(!$('#tab-ots').classList.contains('hide'))renderOts();if(S.plano&&S.stk&&S.rep){build();persist();say('✔ Data dihitung: '+nf(R.length)+' baris plano.');$('#dataBox').open=false;shSave()}else say('Tersimpan. Masih menunggu: '+[!S.plano?'ITEM PLANO':'',!S.stk?'SQV':'',!S.rep?'Replenishment':''].filter(Boolean).join(', ')+'.')})
    .catch(function(e){SG.busy=false;if(!$('#tab-sug').classList.contains('hide'))renderSug();say(e.message||String(e),1)});
 }
 var PEND=[];
@@ -1363,6 +1363,37 @@ function picSave(){var p=S.pic,f=function(st){return st.put(p,'pic')};f.w=1;idb(
 function picRestore(){idb(function(st){return st.get('pic')}).then(function(d){if(!d||!d.m||S.pic)return;S.pic=d;S.meta.pic=(d.name||'tersimpan')+' · '+nf(d.n)+' member';MI=null;labelFiles();if(!$('#tab-sug').classList.contains('hide'))renderSug()}).catch(function(){})}
 function sgPic(m){var X=memIndex();return X.pic[m]}
 function sgPicOk(m){var f=(SG.pic||'').trim().toLowerCase();if(!f)return true;var p=sgPic(m);if(f==='tanpa pic')return !p;return !!p&&(p[1]+' '+p[0]).toLowerCase().indexOf(f)>=0}
+/* ---------- simpan data member online (hanya editor login) ---------- */
+function memUrl(){return SB_URL+'/functions/v1/shared-data?name=invmember'}
+function memToJson(D){return {at:D.at,name:D.name||'',mno:D.M.no,mnm:D.M.nm,mph:D.M.ph,ik:D.I.k,inm:D.I.nm,f:D.I.f,c:D.I.c,LM:Array.from(D.LM),LI:Array.from(D.LI),LQ:Array.from(D.LQ,function(v){return Math.round(v*1000)/1000}),LS:Array.from(D.LS,function(v){return Math.round(v*100)/100})}}
+function memFromJson(j){return {at:j.at||Date.now(),name:j.name||'',M:{no:j.mno,nm:j.mnm,ph:j.mph},I:{k:j.ik,nm:j.inm,f:j.f,c:j.c},LM:Int32Array.from(j.LM),LI:Int32Array.from(j.LI),LQ:Float32Array.from(j.LQ),LS:Float64Array.from(j.LS),skip:0}}
+function memCloudSay(m,e){var el=$('#sgcloud');if(el){el.textContent=m;el.style.color=e?'var(--red)':'var(--ok)'}say(m,e?1:0)}
+function memCloudSave(){
+  if(location.protocol==='file:'){say('Simpan online hanya bisa dari alamat dashboard (bukan file lokal).',1);return}
+  if(!S.mem&&!S.pic){say('Belum ada data member atau PIC untuk disimpan.',1);return}
+  if(typeof CompressionStream==='undefined'){say('Browser ini belum mendukung simpan online. Gunakan Chrome atau Edge terbaru.',1);return}
+  var run=function(tok){
+    memCloudSay('Menyimpan data member ke online...');
+    var o={};if(S.mem)o.mem=memToJson(S.mem);if(S.pic)o.pic={m:S.pic.m,n:S.pic.n,ids:S.pic.ids,name:S.pic.name||'',at:S.pic.at};
+    var st=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'));
+    new Response(st).arrayBuffer().then(function(body){return fetch(memUrl(),{method:'PUT',headers:{'Content-Type':'application/gzip','Authorization':'Bearer '+tok},body:body})})
+     .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error||('Simpan gagal ('+r.status+').'));S.memDirty=false;S.picDirty=false;memCloudSay('✔ Data member tersimpan online ('+shStamp(j.savedAt)+'). Hanya editor yang login yang bisa membukanya.')})})
+     .catch(function(e){memCloudSay((e&&e.message)||'Data member gagal disimpan.',1)});
+  };
+  sbAsk(run,function(){memCloudSay('Belum disimpan online. Login Editor lalu klik Simpan online.',1)});
+}
+function memCloudLoad(force){
+  if(location.protocol==='file:'||!sbOk())return;
+  if(!force&&S.mem&&S.pic)return;
+  fetch(memUrl(),{cache:'no-store',headers:{Authorization:'Bearer '+_tok}}).then(function(r){if(r.status===404)return null;if(!r.ok)throw new Error('Data member online tidak dapat dimuat ('+r.status+').');return r.json()}).then(function(sh){
+    var d=sh&&sh.data;if(!d)return;var got=[];
+    if(d.mem&&(force||!S.mem)){S.mem=memFromJson(d.mem);S.mem.name=d.mem.name||'online';S.meta.mem=(S.mem.name||'online')+' · '+nf(S.mem.M.no.length)+' member (online)';got.push('member');memSave()}
+    if(d.pic&&(force||!S.pic)){S.pic=d.pic;S.meta.pic=(d.pic.name||'online')+' · '+nf(d.pic.n)+' member (online)';got.push('PIC');picSave()}
+    if(!got.length)return;MI=null;labelFiles();if(!$('#tab-sug').classList.contains('hide'))renderSug();
+    say('Data '+got.join(' dan ')+' dimuat dari online (disimpan '+shStamp(sh.savedAt)+').');
+  }).catch(function(e){say((e&&e.message)||'Data member online belum tersedia.',1)});
+}
+function memAfterIngest(){if(!(S.memDirty||S.picDirty))return;if(sbOk())memCloudSave();else say('Data member tersimpan di browser ini saja. Login Editor lalu klik Simpan online di tab Suggest Jual Member agar tersimpan online.',0)}
 function memSave(){var p=S.mem,f=function(st){return st.put(p,MEMKEY)};f.w=1;idb(f).catch(function(){say('Data member tidak muat di penyimpanan browser. Data tetap dipakai selama halaman terbuka.',1)})}
 function memRestore(){idb(function(st){return st.get(MEMKEY)}).then(function(d){if(!d||!d.LM||S.mem)return;S.mem=d;S.meta.mem=d.name||'tersimpan';MI=null;labelFiles();if(!$('#tab-sug').classList.contains('hide'))renderSug()}).catch(function(){})}
 function phWA(p){var d=String(p||'').replace(/\D/g,'');if(!d)return '';if(d.indexOf('00')===0)d=d.slice(2);if(d[0]==='0')d='62'+d.slice(1);else if(d[0]==='8')d='62'+d;return d.length>=10&&d.length<=15?d:''}
@@ -1526,12 +1557,12 @@ function sgMemPanel(){
 }
 function renderSug(){
   var B=$('#sugBody'),M=$('#sugMsg');
-  if(!S.mem){M.innerHTML='Belum ada file <b>Data Member by Item</b> (kolom Member No, Item Code, Item Function, Base Sales Qty, Sales Exclude Tax POS). Tab ini mencocokkan stok toko dengan member yang sering belanja.';B.innerHTML=SG.busy?'<div class="note"><b>Membaca file member...</b> File besar, tunggu sekitar 10 sampai 30 detik.</div>':'<div class="btns"><label class="sgup">Pilih file Data Member by Item<input type="file" id="sgfile" accept=".xlsx,.xls" hidden></label></div><div class="note">Data member hanya tersimpan di browser ini, tidak ikut tersimpan online.</div>';return}
+  if(!S.mem){M.innerHTML='Belum ada file <b>Data Member by Item</b> (kolom Member No, Item Code, Item Function, Base Sales Qty, Sales Exclude Tax POS). Tab ini mencocokkan stok toko dengan member yang sering belanja.';B.innerHTML=SG.busy?'<div class="note"><b>Membaca file member...</b> File besar, tunggu sekitar 10 sampai 30 detik.</div>':'<div class="btns"><label class="sgup">Pilih file Data Member by Item<input type="file" id="sgfile" accept=".xlsx,.xls" hidden></label></div><div class="note">Data member berisi nama dan telepon, jadi tidak bisa dilihat publik. Editor yang <b>Login Editor</b> (kanan atas) akan memuat data tersimpan online otomatis; setelah mengunggah file, klik Simpan online agar editor lain tidak perlu unggah ulang.</div>';return}
   if(!S.stk){M.innerHTML='Data stok (SQV) belum dimuat. Unggah file <b>Stock Qty and Value</b> lewat kotak Data di atas.';B.innerHTML='';return}
   SG._mc=null;try{SG._mc=mvCalc()}catch(e){}
   var D=S.mem,X=memIndex();
-  M.innerHTML='<div class="sgkpi"><div class="sgk1"><b>'+nf(X.ord.length)+'</b><span>member aktif</span></div><div class="sgk1"><b>'+nf(X.nI)+'</b><span>item pernah dibeli</span></div><div class="sgk1"><b>'+nf(D.LM.length)+'</b><span>baris belanja</span></div><div class="sgk1"><b>'+(S.pic?nf(S.pic.ids.length):'-')+'</b><span>PIC'+(S.pic?'':' (belum ada file)')+'</span></div></div><span style="font-size:12.5px;color:var(--mut)">Urutan member aktif memakai rangking total belanja dan jumlah item berbeda, karena file ini tidak memuat tanggal transaksi. Data member hanya tersimpan di browser ini, tidak ikut tersimpan online.</span>';
-  var h='<div class="flt"><button type="button" class="'+(SG.mode==='item'?'g':'x')+'" data-sgmode="item">Per item</button><button type="button" class="'+(SG.mode==='mem'?'g':'x')+'" data-sgmode="mem">Per member</button><label style="font-size:13.5px">Member aktif minimal <select id="sgmin">'+[1,3,5,10,20].map(function(n){return '<option value="'+n+'"'+(SG.minI===n?' selected':'')+'>'+n+' item berbeda</option>'}).join('')+'</select></label>'+(S.pic?'<label style="font-size:13.5px">PIC <input id="sgpic" list="sgpicl" type="search" placeholder="Cari / pilih PIC" autocomplete="off" value="'+esc(SG.pic)+'" style="min-width:200px"><datalist id="sgpicl"><option value="Tanpa PIC">'+S.pic.ids.map(function(o){return '<option value="'+esc(o[1])+'">'}).join('')+'</datalist></label>':'<label class="sgup">Pilih file PIC Member<input type="file" id="sgfile2" accept=".xlsx,.xls" hidden></label>')+'</div>';
+  M.innerHTML='<div class="sgkpi"><div class="sgk1"><b>'+nf(X.ord.length)+'</b><span>member aktif</span></div><div class="sgk1"><b>'+nf(X.nI)+'</b><span>item pernah dibeli</span></div><div class="sgk1"><b>'+nf(D.LM.length)+'</b><span>baris belanja</span></div><div class="sgk1"><b>'+(S.pic?nf(S.pic.ids.length):'-')+'</b><span>PIC'+(S.pic?'':' (belum ada file)')+'</span></div></div><span style="font-size:12.5px;color:var(--mut)">Urutan member aktif memakai rangking total belanja dan jumlah item berbeda, karena file ini tidak memuat tanggal transaksi. Data member tersimpan di browser ini; klik Simpan online (perlu Login Editor) agar tersimpan untuk editor lain.</span>';
+  var h='<div class="flt"><button type="button" class="'+(SG.mode==='item'?'g':'x')+'" data-sgmode="item">Per item</button><button type="button" class="'+(SG.mode==='mem'?'g':'x')+'" data-sgmode="mem">Per member</button><label style="font-size:13.5px">Member aktif minimal <select id="sgmin">'+[1,3,5,10,20].map(function(n){return '<option value="'+n+'"'+(SG.minI===n?' selected':'')+'>'+n+' item berbeda</option>'}).join('')+'</select></label>'+(S.pic?'<label style="font-size:13.5px">PIC <input id="sgpic" list="sgpicl" type="search" placeholder="Cari / pilih PIC" autocomplete="off" value="'+esc(SG.pic)+'" style="min-width:200px"><datalist id="sgpicl"><option value="Tanpa PIC">'+S.pic.ids.map(function(o){return '<option value="'+esc(o[1])+'">'}).join('')+'</datalist></label>':'<label class="sgup">Pilih file PIC Member<input type="file" id="sgfile2" accept=".xlsx,.xls" hidden></label>')+'<button type="button" class="x" data-sgcloud="save" title="Simpan data member dan PIC agar editor lain tidak perlu unggah ulang">Simpan online</button><button type="button" class="x" data-sgcloud="load" title="Muat data member terbaru dari online">Muat dari online</button><span id="sgcloud" style="font-size:12.5px;color:var(--mut)"></span></div>';
   if(SG.mode==='item'){
     var L=sgItemList(),G={},keys=[];
     L.forEach(function(s){var c=s.c||'(tanpa kategori)';if(!G[c]){G[c]={n:0,st:0,sv:0,rw:0,L:[]};keys.push(c)}var g=G[c];g.n++;g.st+=s.st;g.sv+=s.sv;if(s.ti>=0)g.rw++;g.L.push(s)});
@@ -1553,6 +1584,7 @@ function renderSug(){
 }
 document.addEventListener('click',function(e){
   var t=e.target;if(!t.closest||!t.closest('#tab-sug'))return;
+  var cl=t.closest('[data-sgcloud]');if(cl){if(cl.dataset.sgcloud==='save')memCloudSave();else{if(sbOk())memCloudLoad(true);else sbAsk(function(){memCloudLoad(true)},function(){memCloudSay('Login Editor dulu untuk memuat data online.',1)})}return}
   var bu=t.closest('[data-sgbuy]');if(bu){var tr=bu.closest('tr'),nx=tr.nextElementSibling;if(nx&&nx.classList.contains('sgbuy')){nx.remove()}else{tr.insertAdjacentHTML('afterend',sgBuyRow(+bu.dataset.sgbuy,tr.children.length))}return}
   var so=t.closest('[data-sgsort]');if(so){var pa=so.dataset.sgsort.split(':'),sc=pa[0],ky=pa[1];if(SG[sc+'sk']===ky){if(SG[sc+'sd']<0)SG[sc+'sd']=1;else{SG[sc+'sk']='';SG[sc+'sd']=-1}}else{SG[sc+'sk']=ky;SG[sc+'sd']=(ky==='k'||ky==='d'||ky==='t'||ky==='nm'||ky==='pic')?1:-1}renderSug();return}
   var b=t.closest('[data-sgcat]');if(b){var cn=b.dataset.sgcat;SG.oc[cn]=!SG.oc[cn];renderSug();return}
@@ -1604,7 +1636,7 @@ var SB_URL='https://igkdetuufvcczmiluvqd.supabase.co',SB_KEY='sb_publishable_RUg
 var _tok=null,_tokExp=0,_who='';
 function sbOk(){return !!_tok&&Date.now()<_tokExp-60000}
 function sbUser(u){u=String(u||'').trim().toLowerCase();return u.indexOf('@')>-1?u:u+'@qbig.example.com'}
-function sbSet(j,email){_tok=j.access_token;_tokExp=Date.now()+(j.expires_in||3600)*1000;_who=email||_who;try{localStorage.setItem(SB_LS,JSON.stringify({rt:j.refresh_token,em:_who}))}catch(e){}sbPill()}
+function sbSet(j,email){_tok=j.access_token;_tokExp=Date.now()+(j.expires_in||3600)*1000;_who=email||_who;try{localStorage.setItem(SB_LS,JSON.stringify({rt:j.refresh_token,em:_who}))}catch(e){}sbPill();setTimeout(function(){try{memCloudLoad()}catch(e){}},400)}
 async function sbLogin(email,pw){
   email=sbUser(email);
   var r=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pw})});
