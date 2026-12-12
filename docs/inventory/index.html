@@ -1506,7 +1506,7 @@ function sgHello(){var h=+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCy
 function sgTitle(t){return String(t||'').toLowerCase().replace(/(^|[\s.\-\/])([a-z\u00c0-\u024f])/g,function(x,a,b){return a+b.toUpperCase()}).replace(/\s+/g,' ').trim()}
 function sgLS(k){try{return (localStorage.getItem(k)||'').trim()}catch(e){return ''}}
 function sgSender(m){var c=sgLS('qbig_sg_snd');if(c)return c;var p=m===undefined?null:sgPic(m),n=p?(p[1]||p[0]||''):'';n=String(n).replace(/\s*\([^)]*\)\s*/g,' ').trim();return n?sgTitle(n):'tim sales kami'}
-var SG_PROMO_DEF='hari ini dan besok sedang ada promo Crazy Deals tambahan disc 12%';
+var SG_PROMO_DEF='pada tanggal 12 sampai 13 Desember 2026 sedang ada promo Crazy Deals tambahan disc 12%';
 var SG_PROMO_END='2026-12-13';
 function sgDef(){var d='';try{d=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date())}catch(e){}return d&&d>SG_PROMO_END?'':SG_PROMO_DEF}
 function sgPromoRaw(){try{var v=localStorage.getItem('qbig_sg_promo');return v===null?sgDef():v.trim()}catch(e){return sgDef()}}
