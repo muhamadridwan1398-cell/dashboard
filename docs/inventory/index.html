@@ -1445,15 +1445,29 @@ function sgStock(){
   return out;
 }
 function sgWaLink(ph,msg){var n=phWA(ph);return n?'https://wa.me/'+n+'?text='+encodeURIComponent(msg):''}
+function sgPicList(){var o={};try{var pm=S.pic&&S.pic.m||{};Object.keys(pm).forEach(function(k){var v=pm[k],n=v&&(v[1]||v[0]);if(n&&String(n).trim()!=='-'){n=sgTitle(String(n).replace(/\s*\([^)]*\)\s*/g,' ').trim());if(n)o[n]=1}})}catch(e){}
+  var l=Object.keys(o).sort();return l.length?'<datalist id="sgsndl">'+l.map(function(n){return '<option value="'+esc(n)+'">'}).join('')+'</datalist>':''}
 function sgWaSet(){var snd=sgLS('qbig_sg_snd'),pr=sgLS('qbig_sg_promo'),ex=sgMsgItem(undefined,'SANDHI GUNAWAN',{d:'JOTUN JOTASHIELD INFINITY BASE-A 2.25L',st:100},'rep');
-  return '<details class="sgwaset"'+(SG.waOpen?' open':'')+'><summary>Pengaturan pesan WhatsApp</summary><div class="sgwagrid"><label>Nama pengirim<input id="sgsnd" type="text" maxlength="60" placeholder="Kosong = nama PIC member" value="'+esc(snd)+'"></label><label>Info promo (opsional)<input id="sgpromo" type="text" maxlength="160" placeholder="mis. hari ini dan besok ada promo Crazy Deals tambahan diskon 12%" value="'+esc(pr)+'"></label></div><div class="sgwapv"><b>Contoh pesan</b><pre>'+esc(ex)+'</pre></div></details>'}
+  return '<details class="sgwaset"'+(SG.waOpen?' open':'')+'><summary>Pengaturan pesan WhatsApp</summary><div class="sgwagrid"><label>Nama pengirim<input id="sgsnd" type="text" maxlength="60" list="sgsndl" autocomplete="off" placeholder="Kosong = nama PIC member (juga dicatat di follow up)" value="'+esc(snd)+'"></label><label>Info promo (opsional)<input id="sgpromo" type="text" maxlength="160" placeholder="mis. hari ini dan besok ada promo Crazy Deals tambahan diskon 12%" value="'+esc(pr)+'"></label></div>'+sgPicList()+'<div class="sgwapv"><b>Contoh pesan</b><pre>'+esc(ex)+'</pre></div></details>'}
 var FUP={},FUPOK=false;
 function fupKey(m){return String(S.mem&&S.mem.M&&S.mem.M.no[m]||'')}
-function fupSave(){var f=function(st){return st.put(FUP,'fup')};f.w=1;idb(f).catch(function(){})}
-function fupLoad(){idb(function(st){return st.get('fup')}).then(function(d){if(d&&typeof d==='object'){Object.keys(d).forEach(function(k){if(!FUP[k])FUP[k]=d[k]})}FUPOK=true;if(!$('#tab-sug').classList.contains('hide'))renderSug()}).catch(function(){FUPOK=true})}
+function fupSave(){var o={};Object.keys(FUP).forEach(function(k){o[k]=FUP[k]});o.__q=FUPQ;var f=function(st){return st.put(o,'fup')};f.w=1;idb(f).catch(function(){})}
+var FUPQ={set:{},del:{}},FUPT=0,FUPSYNC=0;
+function fupUrl(){return SB_URL+'/functions/v1/member-fu'}
+function fupWho(){var n=sgLS('qbig_sg_snd');return encodeURIComponent(n||'anonim')}
+function fupOk(k){return /^[A-Za-z0-9._\-]{1,40}$/.test(k)}
+function fupPush(){var set={},del=[],n=0;Object.keys(FUPQ.set).forEach(function(k){set[k]=FUPQ.set[k];n++});Object.keys(FUPQ.del).forEach(function(k){del.push(k);n++});if(!n)return Promise.resolve();
+  return fetch(fupUrl(),{method:'PUT',headers:{'content-type':'application/json',apikey:SB_KEY,authorization:'Bearer '+SB_KEY,'x-fu-name':fupWho()},body:JSON.stringify({set:set,del:del})}).then(function(r){if(!r.ok)throw 0;Object.keys(set).forEach(function(k){delete FUPQ.set[k]});del.forEach(function(k){delete FUPQ.del[k]});fupSave()})}
+function fupQueue(k,on){if(!fupOk(k))return;if(on){var p=sgPicByNo(k);FUPQ.set[k]={t:FUP[k],pic:p};delete FUPQ.del[k]}else{FUPQ.del[k]=1;delete FUPQ.set[k]}fupSave();clearTimeout(FUPT);FUPT=setTimeout(function(){fupPush().catch(function(){})},400)}
+function sgPicByNo(k){try{var M=S.mem.M,m=M.no.indexOf(k);if(m<0)return '';var p=sgPic(m);var n=p?(p[1]||p[0]||''):'';return String(n).replace(/\s*\([^)]*\)\s*/g,' ').trim()}catch(e){return ''}}
+function fupMerge(sv){var ch=false;Object.keys(sv||{}).forEach(function(k){var t=sv[k]&&sv[k].t;if(t&&FUP[k]!==t&&!FUPQ.del[k]){FUP[k]=t;ch=true}});
+  Object.keys(FUP).forEach(function(k){if(!sv||!sv[k]){if(FUPQ.del[k])return;if(!FUPQ.set[k]&&fupOk(k)){FUPQ.set[k]={t:FUP[k],pic:sgPicByNo(k)}}}});return ch}
+function fupSync(){if(Date.now()-FUPSYNC<30000)return;FUPSYNC=Date.now();
+  fetch(fupUrl(),{headers:{apikey:SB_KEY,authorization:'Bearer '+SB_KEY},cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){var ch=fupMerge(d&&d.fu||{});fupSave();if(ch&&!$('#tab-sug').classList.contains('hide'))renderSug();return fupPush()}).catch(function(){FUPSYNC=0})}
+function fupLoad(){idb(function(st){return st.get('fup')}).then(function(d){if(d&&typeof d==='object'){var q=d.__q;Object.keys(d).forEach(function(k){if(k!=='__q'&&!FUP[k])FUP[k]=d[k]});if(q&&typeof q==='object'){FUPQ.set=q.set||{};FUPQ.del=q.del||{}}}FUPOK=true;if(!$('#tab-sug').classList.contains('hide'))renderSug();setTimeout(fupSync,800)}).catch(function(){FUPOK=true;setTimeout(fupSync,800)})}
 function fupDay(iso){try{return new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',timeZone:'Asia/Jakarta'}).format(new Date(iso))}catch(e){return ''}}
 function fupCell(m){var k=fupKey(m);if(!k)return '<td></td>';var t=FUP[k];return '<td class="sgfuc"><label class="sgfl"><input type="checkbox" class="sgfu" data-fu="'+esc(k)+'"'+(t?' checked':'')+' aria-label="Sudah follow up"><span class="sgfud" data-fud="'+esc(k)+'">'+(t?esc(fupDay(t)):'')+'</span></label></td>'}
-function fupSet(k,on){if(on)FUP[k]=new Date().toISOString();else delete FUP[k];fupSave();
+function fupSet(k,on){if(on)FUP[k]=new Date().toISOString();else delete FUP[k];fupQueue(k,on);fupSave();
   [].forEach.call(document.querySelectorAll('input.sgfu'),function(x){if(x.dataset.fu===k)x.checked=!!on});
   [].forEach.call(document.querySelectorAll('.sgfud'),function(x){if(x.dataset.fud===k)x.textContent=on?fupDay(FUP[k]):''})}
 function sgBtn(ph,msg,m){var l=sgWaLink(ph,msg);return l?'<a class="sgwa" href="'+l+'" target="_blank" rel="noopener"'+(m!==undefined?' data-fuwa="'+esc(fupKey(m))+'"':'')+'>WA</a>':'<span style="color:var(--mut)">-</span>'}
@@ -1759,7 +1773,7 @@ function shSave(){
   sbAsk(run,function(){say('Data hanya tampil di perangkat ini (belum disimpan untuk semua pengguna). Login Editor untuk menyimpan.',1)});
 }
 sbPill();sbRefresh();
-restoreMv();restore();memRestore();picRestore();fupLoad();setTimeout(function(){try{memCloudLoad()}catch(e){}},1500);shLoad();setTimeout(dcDot,1500);setTimeout(dcDot,4000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)fupSync()});restoreMv();restore();memRestore();picRestore();fupLoad();setTimeout(function(){try{memCloudLoad()}catch(e){}},1500);shLoad();setTimeout(dcDot,1500);setTimeout(dcDot,4000);
 try{var _t=sessionStorage.getItem('qbig_inv_tab');if(_t==='detail'||_t==='capacity'||_t==='moving'||_t==='dc'||_t==='min'||_t==='ots')showTab(_t)}catch(e){}
 </script>
 <script src="../pwa.js" defer></script>
