@@ -239,8 +239,12 @@ function hhmm(iso){try{return new Intl.DateTimeFormat('id-ID',{day:'numeric',mon
 function numSort(a,b){var x=parseFloat(a),y=parseFloat(b);return (isNaN(x)||isNaN(y))?String(a).localeCompare(String(b),'en',{numeric:true}):x-y}
 
 /* ---------- data real WMS (Report Cycle Count Summary) ---------- */
+var TASK={},TASKN=0;
+function buildTask(){TASK={};TASKN=0;if(!RAW||!RAW.meta)return;
+  (RAW.rows||[]).forEach(function(r){var d=r[2]||'';if(SD&&d!==SD)return;var loc=nloc(r[3]);if(!loc)return;var o=TASK[loc]||(TASK[loc]={task:String(r[0]||''),st:String(r[1]||'').toUpperCase(),ext:String(r[10]||''),usr:String(r[8]||'')});if(String(r[1]||'').toUpperCase()==='DONE')o.st='DONE'});
+  TASKN=Object.keys(TASK).length}
 function buildReal(){
-  REAL=null;if(!RAW||!RAW.meta)return;
+  REAL=null;buildTask();if(!RAW||!RAW.meta)return;
   var L={};
   (RAW.rows||[]).forEach(function(r){if(r[1]!=='DONE'||r[6]==null)return;var d=r[2]||'';if(SD&&d!==SD)return;var loc=r[3],o=L[loc]||(L[loc]={items:{},last:''}),k=String(r[4]||'').trim(),x=o.items[k];
     if(!x||d>=x.d)o.items[k]={c:k,d:d,qs:r[5],qc:r[6],m:r[7]==='Matched'};if(d>o.last)o.last=d});
@@ -283,7 +287,7 @@ function refresh(quiet){
   if(A.role==='pic'||SDAUTO)SD=tzday();
   if(A.role==='security')return ucall('gate_get').then(function(j){G=j;render()}).catch(function(e){if(/Nama atau PIN/.test(e.message)){A=null;try{sessionStorage.removeItem(AUTHK)}catch(x){}topbar();loginView()}say(e.message,1)}).finally(function(){BUSY=false});
   return Promise.all([ucall('map'),ucall('real_get',{day:SD}).catch(function(){return null}),ucall('done_get',{days:[SD]}),GV==='gate'?ucall('gate_get').catch(function(){return null}):Promise.resolve(G),ucall('verify_get',{days:[SD]}).catch(function(){return null})]).then(function(r){G=r[3];if(r[4]){VER={};(r[4].ver||[]).forEach(function(x){VER[x[0]]={by:x[1],t:x[2]}})}
-    MAPALL={};(r[0].map||[]).forEach(function(x){MAPALL[x[0]]=x[1]});stkLoad().then(function(){if(A&&A.role!=='security'){applyHide();render()}});applyHide();RAW=r[1];buildReal();
+    MAPALL={};(r[0].map||[]).forEach(function(x){MAPALL[x[0]]=x[1]});stkLoad().then(function(){if(A&&A.role!=='security'){applyHide();render()}});RAW=r[1];buildReal();applyHide();
     DONE={};(r[2].done||[]).forEach(function(x){DONE[x[1]]={pic:x[2],note:x[3],t:x[4],st:x[5]||'ok',rsn:x[6]||'',hit:x[7]==null?null:+x[7],miss:x[8]==null?null:+x[8]}});render();histLoad()}).catch(function(e){
     if(/Nama atau PIN/.test(e.message)){A=null;try{sessionStorage.removeItem(AUTHK)}catch(x){}topbar();loginView()}
     say(quiet?'Gagal memuat ulang: '+e.message:e.message,1)}).finally(function(){BUSY=false})}
@@ -305,10 +309,17 @@ function histView(){
   return '<details class="kdhist"><summary>Riwayat 7 hari</summary><table class="kdt kdh7"><thead><tr><th>Tanggal</th><th>Lapor PIC</th><th>Hit / Miss</th><th>Approval</th></tr></thead><tbody>'+HIST.days.map(function(d){var h=HIST.H[d];
     return '<tr class="kdhr'+(d===SD?' on':'')+'" data-setday="'+d+'"><td><b>'+esc(shortD(d))+'</b>'+(d===tzday()?' <span class="small">hari ini</span>':'')+'</td><td>'+h.rep+' / '+tot+'</td><td>'+((h.hit+h.miss)>0?h.hit+' / '+h.miss:'–')+'</td><td>'+h.apv+' / '+h.rep+'</td></tr>'}).join('')+'</tbody></table></details>'}
 function sinceBox(){return dayBar()+histView()}
-function realNote(){return ''}
-function locStat(loc){var r=REAL&&REAL.byLoc[loc],d=DONE[loc];return {r:r||null,d:d||null,real:!!r,rep:!!d&&d.st!=='tdk'}}
+function realNote(){if(!A||A.role==='security')return '';
+  if(!TASKN)return '<div class="kdhn"><span>Belum ada task order untuk <b>'+esc(shortD(SD))+'</b>. Menampilkan semua lokasi PIC.</span></div>';
+  var tk={},np=0,tot=0,wd=0,bd=0;Object.keys(TASK).forEach(function(k){tk[TASK[k].task||'-']=1;if(!MAPALL[k]&&A.role!=='pic')np++});
+  locList().forEach(function(k){var st=locStat(k);tot++;if(st.real)wd++;if(st.cmp==='beda')bd++});
+  return '<div class="kdhn kdtk"><span>Task order <b>'+esc(Object.keys(tk).slice(0,3).join(', '))+'</b> · '+tot+' lokasi · '+wd+' sudah tercatat di WMS'+(bd?' · <b>'+bd+' beda dengan isian PIC</b>':'')+(np?' · '+np+' lokasi di task order belum punya PIC':'')+'</span></div>'}
+function wmsCmp(r,d){if(!r||!d||d.st==='tdk')return null;var wh=r.mt,wm=r.n-r.mt;if(d.hit!=null)return (d.hit===wh&&(d.miss||0)===wm)?'ok':'beda';return ((d.st==='sel')===(wm>0))?'ok':'beda'}
+function locStat(loc){var r=REAL&&REAL.byLoc[loc],d=DONE[loc];return {r:r||null,d:d||null,real:!!r,rep:!!d&&d.st!=='tdk',t:TASK[nloc(loc)]||null,cmp:wmsCmp(r,d)}}
+function okf(st){return TASKN?(st.real||st.rep):(REAL?st.real:st.rep)}
 var OPENF={},SELR=['Salah taruh lokasi','Belum di-input di sistem','Barang rusak','Salah ambil / salah kirim','Belum diketahui','Lainnya'],TDKR=['Lokasi tertutup barang masuk','Ada kegiatan lain','Akses terkunci','Tidak ada barang','Lainnya'],STL={ok:'Sudah dicek',sel:'Ada selisih',tdk:'Tidak bisa dicek'};
-function wmsBadge(st){if(!REAL)return '';return st.real?'<span class="kdw w2" title="Hasil Cycle Count terakhir di WMS">Sudah akurasi · '+esc(shortD(st.r.last))+' · '+st.r.n+' item'+(st.r.n?' · '+st.r.mt+' cocok':'')+'</span>':'<span class="kdw w0">Belum ada di laporan WMS</span>'}
+function wmsBadge(st){if(TASKN){if(st.real)return '<span class="kdw w2" title="Hasil resmi dari laporan WMS">Hasil WMS · '+st.r.mt+' cocok · '+(st.r.n-st.r.mt)+' selisih</span>'+(st.cmp==='beda'?'<span class="kdw w0" title="Isian PIC berbeda dengan hasil WMS. Hasil WMS yang dipakai.">Beda dengan isian PIC</span>':'');return st.rep?'<span class="kdw w1" title="Sudah dilaporkan PIC, hasil resmi menunggu laporan WMS berikutnya">Menunggu WMS</span>':(st.t?'<span class="kdw w0" title="Task order sudah dibuat, belum dihitung di WMS">Task '+esc(st.t.st==='DONE'?'selesai':'ditugaskan')+'</span>':'')}
+  if(!REAL)return '';return st.real?'<span class="kdw w2" title="Hasil Cycle Count terakhir di WMS">Sudah akurasi · '+esc(shortD(st.r.last))+' · '+st.r.n+' item'+(st.r.n?' · '+st.r.mt+' cocok':'')+'</span>':'<span class="kdw w0">Belum ada di laporan WMS</span>'}
 function render(){
   topbar();if(!A){loginView();return}
   if(A.role==='security'){var fs=document.activeElement&&document.activeElement.id==='kdGq';$('kdBody').innerHTML=gateView();$('kdSub').textContent='';if(fs){var q=$('kdGq');q.focus();q.setSelectionRange(q.value.length,q.value.length)}return}
@@ -336,10 +347,11 @@ function stkLoad(){
 }
 function applyHide(){
   MAP={};HIDDEN=0;var ks=Object.keys(MAPALL);
+  if(TASKN){ks.forEach(function(k){if(TASK[nloc(k)])MAP[k]=MAPALL[k]});return}
   if(HIDE&&STK&&ks.length){var hit=0;ks.forEach(function(k){if(STK[nloc(k)])hit++});
     if(hit/ks.length>=0.2){ks.forEach(function(k){if(STK[nloc(k)])MAP[k]=MAPALL[k];else HIDDEN++});return}}
   ks.forEach(function(k){MAP[k]=MAPALL[k]})}
-function hideNote(){if(!STK||!Object.keys(MAPALL).length)return '';var tot=Object.keys(MAPALL).length,emp=0;Object.keys(MAPALL).forEach(function(k){if(!STK[nloc(k)])emp++});if(!emp||emp/tot>0.8)return '';
+function hideNote(){if(TASKN)return '';if(!STK||!Object.keys(MAPALL).length)return '';var tot=Object.keys(MAPALL).length,emp=0;Object.keys(MAPALL).forEach(function(k){if(!STK[nloc(k)])emp++});if(!emp||emp/tot>0.8)return '';
   return '<div class="kdhn"><span>'+(HIDE?'<b>'+HIDDEN+'</b> lokasi kosong disembunyikan':'<b>'+emp+'</b> lokasi kosong ikut tampil')+'</span><button type="button" class="secondary" id="kdHideBtn">'+(HIDE?'Tampilkan':'Sembunyikan')+'</button></div>'}
 
 /* ---------- sampling TL/MOD: fokus Miss dulu, lalu sampel item untuk lokasi Hit ---------- */
@@ -370,13 +382,13 @@ function hmForm(d){var h=d&&d.hit!=null?d.hit:'',m=d&&d.miss!=null?d.miss:'';
   return '<div class="kdform"><div class="kdft">Hasil cek lokasi</div><div class="kdhm"><label>Hit (cocok)<input class="kdhit" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="'+esc(h)+'"></label><label>Miss (selisih)<input class="kdmiss" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="'+esc(m)+'"></label></div><select class="kdfr" aria-label="Alasan selisih"><option value="">Alasan (wajib jika Miss > 0)</option>'+SELR.map(function(x){return '<option'+(d&&d.rsn===x?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select><input class="kdfn" type="text" maxlength="120" placeholder="Catatan (opsional)" value="'+esc(d&&d.st!=='tdk'?d.note:'')+'"><div class="kdseg2"><button type="button" class="kdgo" data-fsave="hm">Simpan</button><button type="button" class="secondary" data-fcancel="1">Batal</button></div></div>'}
 function picView(){
   var ks=locList().filter(function(k){return MAP[k]===A.name}),S={};ks.forEach(function(k){S[k]=locStat(k)});
-  var dn=ks.filter(function(k){return REAL?S[k].real:S[k].rep}).length,pc=ks.length?Math.round(dn/ks.length*100):0;
-  var show=ks.filter(function(k){var x=REAL?S[k].real:S[k].rep;return FIL==='all'||(FIL==='done'?x:!x)});
-  var h='<div class="kdkpi"><div class="kdk"><b>'+dn+' / '+ks.length+'</b><span>lokasi sudah dicek</span></div><div class="kdk"><b>'+pc+'%</b><span>progres</span>'+bar(pc)+'</div></div>';
+  var dn=ks.filter(function(k){return okf(S[k])}).length,pc=ks.length?Math.round(dn/ks.length*100):0;
+  var show=ks.filter(function(k){var x=okf(S[k]);return FIL==='all'||(FIL==='done'?x:!x)});
+  var h=realNote()+'<div class="kdkpi"><div class="kdk"><b>'+dn+' / '+ks.length+'</b><span>'+(TASKN?'lokasi task order sudah dicek':'lokasi sudah dicek')+'</span></div><div class="kdk"><b>'+pc+'%</b><span>progres</span>'+bar(pc)+'</div></div>';
   h+='<div class="kdtools"><button class="secondary'+(FIL==='todo'?' on':'')+'" data-fil="todo" type="button">Belum</button><button class="secondary'+(FIL==='done'?' on':'')+'" data-fil="done" type="button">Sudah</button><button class="secondary'+(FIL==='all'?' on':'')+'" data-fil="all" type="button">Semua</button></div>';
   if(!ks.length)h+='<div class="small">Tidak ada lokasi untuk Anda.</div>';
   else if(!show.length)h+='<div class="kdcard ok"><b>'+(FIL==='todo'?'Semua lokasi sudah dicek. Terima kasih.':'Tidak ada lokasi di filter ini.')+'</b></div>';
-  return h+show.map(function(k){var st=S[k],d=st.d,ok=REAL?st.real:st.rep,of=OPENF[k],stt=d?(d.st||'ok'):'';
+  return h+show.map(function(k){var st=S[k],d=st.d,ok=okf(st),of=OPENF[k],stt=d?(d.st||'ok'):'';
     var head='<div class="kdh"><b>'+esc(k)+'</b>'+(d?'<span class="kdst2 t-'+stt+'">'+STL[stt]+' · '+esc(hhmm(d.t))+'</span>':'<span class="sp">Belum dilaporkan</span>')+hmBadge(d)+wmsBadge(st)+(VER[k]?'<span class="kdw w2" title="Disetujui TL/MOD">Disetujui '+esc(VER[k].by)+' · '+esc(hhmm(VER[k].t))+'</span>':'')+'</div>';
     var body='';
     if(of==='hm'){body=hmForm(d)}
@@ -389,7 +401,7 @@ function picView(){
 function leadStats(){
   var P={};
   locList().forEach(function(k){var pic=MAP[k],p=P[pic]||(P[pic]={pic:pic,locs:[],rep:0,real:0,items:0,mt:0,gap:0,last:''}),st=locStat(k);p.locs.push({loc:k,st:st});
-    if(st.d&&st.d.hit!=null){p.hit=(p.hit||0)+st.d.hit;p.miss=(p.miss||0)+(st.d.miss||0)}if(st.d&&st.d.st==='sel')p.sel=(p.sel||0)+1;if(st.d&&st.d.st==='tdk')p.tdk=(p.tdk||0)+1;if(st.rep)p.rep++;if(st.real){p.real++;p.items+=st.r.n;p.mt+=st.r.mt;if(st.r.last>p.last)p.last=st.r.last}else if(st.rep)p.gap++;if(!REAL&&st.rep&&st.d.t>p.last)p.last=st.d.t});
+    if(st.d&&st.d.hit!=null){p.hit=(p.hit||0)+st.d.hit;p.miss=(p.miss||0)+(st.d.miss||0)}if(st.d&&st.d.st==='sel')p.sel=(p.sel||0)+1;if(st.d&&st.d.st==='tdk')p.tdk=(p.tdk||0)+1;if(st.cmp==='beda')p.beda=(p.beda||0)+1;if(st.rep)p.rep++;if(st.real){p.real++;p.items+=st.r.n;p.mt+=st.r.mt;if(st.r.last>p.last)p.last=st.r.last}else if(st.rep)p.gap++;if(!REAL&&st.rep&&st.d.t>p.last)p.last=st.d.t});
   var arr=Object.keys(P).map(function(k){var p=P[k];p.n=p.locs.length;p.done=REAL?p.real:p.rep;p.pc=p.n?Math.round(p.done/p.n*100):0;p.vf=p.locs.filter(function(l){return VER[l.loc]}).length;p.s=p.done===0?0:(p.done<p.n?1:2);p.mp=p.items?Math.round(p.mt/p.items*100):null;return p});
   arr.sort(function(a,b){return a.s-b.s||a.pc-b.pc||a.pic.localeCompare(b.pic)});return arr}
 function leadView(){
@@ -398,12 +410,12 @@ function leadView(){
   var h='<div class="kdkpi"><div class="kdk"><b>'+pc+'%</b><span>progres</span>'+bar(pc)+'</div><div class="kdk"><b>'+dn+' / '+tot+'</b><span>lokasi sudah akurasi</span></div><div class="kdk"><b>'+full+' / '+arr.length+'</b><span>PIC selesai 100%</span></div><div class="kdk kdk-apv"><b>'+arr.reduce(function(a,p){return a+p.vf},0)+' / '+dn+'</b><span>lokasi di-approve TL/MOD</span></div>'+(REAL?'<div class="kdk"><b>'+(it?Math.round(mt/it*100):0)+'%</b><span>item cocok ('+mt+' dari '+it+')</span></div>':'<div class="kdk"><b>'+arr.filter(function(p){return p.s===0}).length+'</b><span>PIC belum mulai</span></div>')+'</div>';
   h+=realNote()+sinceBox()+'<div class="kdtools"><button class="secondary" id="kdCopy" type="button">Salin ringkasan WA</button>'+(REAL&&gap?'<span class="small">'+gap+' lokasi belum ada di WMS</span>':'')+'</div>';
   h+='<div class="ccwrap" style="overflow-x:auto"><table class="kdt"><thead><tr><th>PIC</th><th>Lokasi</th>'+(REAL?'<th>Sudah akurasi</th><th>Cocok</th>':'')+'<th>Lapor PIC</th><th>Hit / Miss</th><th>Progres</th><th class="cst">Status</th><th>Approval</th><th class="clast">Terakhir</th></tr></thead><tbody>'+arr.map(function(p){
-    var row='<tr class="pr" data-pic="'+esc(p.pic)+'"><td><b>'+esc(p.pic)+'</b></td><td>'+p.n+'</td>'+(REAL?'<td>'+p.real+'</td><td>'+(p.mp==null?'–':p.mp+'%')+'</td>':'')+'<td>'+p.rep+(p.sel?' <span class="kdgap" title="Dilaporkan ada selisih">('+p.sel+' selisih)</span>':'')+(p.tdk?' <span class="kdgap" title="Tidak bisa dicek">('+p.tdk+' tdk bisa dicek)</span>':'')+(REAL&&p.gap?' <span class="kdgap" title="Dilaporkan PIC tetapi belum ada di laporan WMS">('+p.gap+' belum di WMS)</span>':'')+'</td><td>'+((p.hit||0)+(p.miss||0)>0?p.hit+' / '+p.miss+' <span class="small">('+Math.round(p.hit/(p.hit+p.miss)*100)+'% hit)</span>':'–')+'</td><td class="cpg">'+bar(p.pc)+'<span class="small">'+p.pc+'%</span></td><td class="cst"><span class="kdst s'+p.s+'">'+stl[p.s]+'</span></td><td>'+p.vf+' / '+p.n+'</td><td class="small clast">'+(p.last?esc(p.last.length>10?hhmm(p.last):shortD(p.last)):'–')+'</td></tr>';
+    var row='<tr class="pr" data-pic="'+esc(p.pic)+'"><td><b>'+esc(p.pic)+'</b></td><td>'+p.n+'</td>'+(REAL?'<td>'+p.real+'</td><td>'+(p.mp==null?'–':p.mp+'%')+'</td>':'')+'<td>'+p.rep+(p.sel?' <span class="kdgap" title="Dilaporkan ada selisih">('+p.sel+' selisih)</span>':'')+(p.tdk?' <span class="kdgap" title="Tidak bisa dicek">('+p.tdk+' tdk bisa dicek)</span>':'')+(REAL&&p.gap?' <span class="kdgap" title="Dilaporkan PIC tetapi belum ada di laporan WMS">('+p.gap+' belum di WMS)</span>':'')+(p.beda?' <span class="kdgap" title="Isian PIC berbeda dengan hasil WMS">('+p.beda+' beda dgn WMS)</span>':'')+'</td><td>'+((p.hit||0)+(p.miss||0)>0?p.hit+' / '+p.miss+' <span class="small">('+Math.round(p.hit/(p.hit+p.miss)*100)+'% hit)</span>':'–')+'</td><td class="cpg">'+bar(p.pc)+'<span class="small">'+p.pc+'%</span></td><td class="cst"><span class="kdst s'+p.s+'">'+stl[p.s]+'</span></td><td>'+p.vf+' / '+p.n+'</td><td class="small clast">'+(p.last?esc(p.last.length>10?hhmm(p.last):shortD(p.last)):'–')+'</td></tr>';
     if(!OPEN['p:'+p.pic])return row;
     var ls=p.locs.filter(function(l){var x=REAL?l.st.real:l.st.rep;return LF==='all'||(LF==='done'?x:!x)}),nd=p.locs.filter(function(l){return REAL?l.st.real:l.st.rep}).length;
     return row+'<tr><td colspan="'+(REAL?10:8)+'"><div class="kdtools"><button class="secondary'+(LF==='todo'?' on':'')+'" data-lf="todo" type="button">Belum ('+(p.n-nd)+')</button><button class="secondary'+(LF==='done'?' on':'')+'" data-lf="done" type="button">Sudah ('+nd+')</button><button class="secondary'+(LF==='all'?' on':'')+'" data-lf="all" type="button">Semua ('+p.n+')</button><button class="secondary" type="button" data-verall="'+esc(p.pic)+'">Approve semua yang sudah akurasi</button></div>'+
       '<div class="kdlocs">'+ls.map(function(l){var st=l.st,c=st.real?'d':(st.rep?'r':''),t=st.real?'Sudah akurasi '+shortD(st.r.last)+' · '+st.r.n+' item, '+st.r.mt+' cocok'+(st.rep?' · dilaporkan PIC':''):(st.rep?'Dilaporkan PIC, belum ada di WMS':'Belum akurasi');
-        var v=VER[l.loc];if(st.d&&st.d.hit!=null)t+=' · Hit '+st.d.hit+' / Miss '+st.d.miss;if(st.d&&st.d.st!=='ok')t+=' · '+STL[st.d.st]+': '+st.d.rsn+(st.d.note?' ('+st.d.note+')':'');return '<label class="'+c+(v?' v':'')+'" title="'+esc(t+(v?' · disetujui '+v.by+' '+hhmm(v.t):''))+'"><input type="checkbox" data-ver="'+esc(l.loc)+'"'+(v?' checked':'')+'> '+esc(l.loc)+(st.real?' ✓ '+esc(shortD(st.r.last)):(st.rep?' ●':''))+(st.d&&st.d.st!=='ok'?' ⚠':'')+(v?' <b class="kdapv">✔ '+esc(v.by)+'</b>':'')+'</label>'}).join('')+(ls.length?'':'<span class="small" style="border:0">Tidak ada lokasi di filter ini.</span>')+'</div></td></tr>'}).join('')+'</tbody></table></div>';
+        var v=VER[l.loc];if(st.cmp==='beda')t+=' · BEDA dengan isian PIC (hasil WMS dipakai)';if(st.d&&st.d.hit!=null)t+=' · Hit '+st.d.hit+' / Miss '+st.d.miss;if(st.d&&st.d.st!=='ok')t+=' · '+STL[st.d.st]+': '+st.d.rsn+(st.d.note?' ('+st.d.note+')':'');return '<label class="'+c+(v?' v':'')+'" title="'+esc(t+(v?' · disetujui '+v.by+' '+hhmm(v.t):''))+'"><input type="checkbox" data-ver="'+esc(l.loc)+'"'+(v?' checked':'')+'> '+esc(l.loc)+(st.real?' ✓ '+esc(shortD(st.r.last)):(st.rep?' ●':''))+(st.d&&st.d.st!=='ok'?' ⚠':'')+(v?' <b class="kdapv">✔ '+esc(v.by)+'</b>':'')+'</label>'}).join('')+(ls.length?'':'<span class="small" style="border:0">Tidak ada lokasi di filter ini.</span>')+'</div></td></tr>'}).join('')+'</tbody></table></div>';
   return h}
 
 /* ---------- Cek Pulang ---------- */
@@ -478,7 +490,7 @@ function admView(){
     '<div class="kdadm"><h3>2. Akun PIN</h3><div class="small">'+us.length+' akun. '+(missing.length?missing.length+' PIC belum punya PIN.':'Semua PIC sudah punya PIN.')+'</div><div class="kdrow"><button id="kdGen" type="button"'+(missing.length?'':' disabled')+'>Buat PIN untuk PIC baru</button></div>'+
     '<div class="kdrow"><input id="kdUn" placeholder="Nama TL / Manager"><select id="kdUr"><option value="tl">Tim Leader</option><option value="manager">Manager</option><option value="pic">PIC</option><option value="security">Satpam</option></select><input id="kdUp" inputmode="numeric" placeholder="PIN 4-8 angka (kosong = acak)"><button id="kdUs" type="button">Simpan akun</button></div>'+
     '<div id="kdPins"></div><div class="ccwrap" style="overflow-x:auto"><table class="kdt"><thead><tr><th>Nama</th><th>Peran</th><th></th></tr></thead><tbody>'+us.map(function(u){return '<tr><td>'+esc(u.name)+'</td><td>'+esc(u.role)+'</td><td><button class="secondary" type="button" data-reset="'+esc(u.name)+'" data-role="'+esc(u.role)+'">Reset PIN</button> <button class="secondary" type="button" data-del="'+esc(u.name)+'">Hapus</button></td></tr>'}).join('')+'</tbody></table></div></div>'+
-    '<div class="kdadm"><h3>3. Report Cycle Count Summary (WMS)</h3><div class="small">Upload laporan Cycle Count Summary dari WMS untuk memperbarui progres riil. Data lama diganti. PIC hanya melaporkan lokasi yang sudah dikerjakan, progres resmi memakai laporan ini.</div><div class="kdrow"><input type="file" id="kdReal" accept=".xlsx,.xls"></div></div>';
+    '<div class="kdadm"><h3>3. Report Cycle Count Summary (WMS)</h3><div class="small">Upload laporan Cycle Count Summary dari WMS. Lokasi pada task order tanggal itu (Planning Date) menjadi daftar yang dikerjakan PIC hari itu. Upload ulang laporan yang sama setelah penghitungan untuk menyinkronkan hasil Matched / Not Matched, hasil WMS menjadi hasil resmi dan isian PIC yang berbeda ditandai. Baris di tanggal yang sama diganti, tanggal lain tetap tersimpan.</div><div class="kdrow"><input type="file" id="kdReal" accept=".xlsx,.xls"></div></div>';
   }).catch(function(e){say(e.message,1);$('kdAdm').hidden=true;ADM=false})}
 $('kdAdmBtn').addEventListener('click',function(){if(ADM){ADM=false;$('kdAdm').hidden=true;return}
   if(typeof window.__sbAsk!=='function'){say('Login editor belum tersedia.',1);return}
