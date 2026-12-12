@@ -84,6 +84,9 @@ input[type=password]{font:inherit;border:1px solid #c8d1da;border-radius:5px;bac
 #kdPanel .kdlogin input,#kdPanel .kdadm input,#kdPanel .kdadm select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:16px}
 #kdPanel .kdlogin button,#kdPanel .kdadm button{padding:11px 14px}
 #kdPanel .kdchips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+/* iPhone Safari memperbesar halaman otomatis bila fokus ke kolom dengan font < 16px; jadi di layar sentuh dibuat 16px */
+@media(max-width:820px),(pointer:coarse){#kdPanel input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),#kdPanel select,#kdPanel textarea,#kdAdm input:not([type=checkbox]):not([type=radio]):not([type=file]),#kdAdm select{font-size:16px!important}}
+
 #kdPanel .kdchip{border:1px solid var(--line);background:#fff;color:#46566b;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
 #kdPanel .kdchip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 #kdPanel .kdchip small{font-weight:600;opacity:.8;margin-left:4px}
