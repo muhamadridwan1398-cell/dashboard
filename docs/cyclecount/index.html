@@ -260,7 +260,7 @@ function computeRound(){ROUND={};ROUNDREP={};ROUNDCOV={};ROUNDON=false;if(!RH||!
   ROUNDON=true}
 function rndOf(loc){return ROUNDON?(ROUNDREP[loc]==='new'?'new':(ROUNDCOV[loc]?'rep':'')):''}
 function buildTask(){TASK={};TASKN=0;if(!RAW||!RAW.meta)return;
-  (RAW.rows||[]).forEach(function(r){var d=r[2]||'';if(SD&&d!==SD)return;var loc=nloc(r[3]);if(!loc)return;var o=TASK[loc]||(TASK[loc]={task:String(r[0]||''),st:String(r[1]||'').toUpperCase(),ext:String(r[10]||''),usr:String(r[8]||'')});if(String(r[1]||'').toUpperCase()==='DONE')o.st='DONE'});
+  (RAW.rows||[]).forEach(function(r){var d=r[2]||'';if(SD&&d!==SD)return;var loc=nloc(r[3]);if(!loc||loc.charAt(0)!=='W')return;var o=TASK[loc]||(TASK[loc]={task:String(r[0]||''),st:String(r[1]||'').toUpperCase(),ext:String(r[10]||''),usr:String(r[8]||'')});if(String(r[1]||'').toUpperCase()==='DONE')o.st='DONE'});
   TASKN=Object.keys(TASK).length}
 function buildReal(){
   REAL=null;buildTask();if(!RAW||!RAW.meta)return;
