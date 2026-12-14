@@ -407,7 +407,7 @@ function picView(){
   var dn=ks.filter(function(k){return okf(S[k])}).length,pc=ks.length?Math.round(dn/ks.length*100):0;
   var show=ks.filter(function(k){var x=okf(S[k]);return FIL==='all'||(FIL==='done'?x:!x)});
   var R=ROUNDON&&ROUND[A.name],rpc=R&&R.tot?Math.round(R.cov/R.tot*100):0;
-  var h=realNote()+(R?'<div class="kdkpi"><div class="kdk"><b>'+R.cov+' / '+R.tot+'</b><span>lokasi putaran ke-'+R.n+(R.complete?' selesai':'')+'</span></div><div class="kdk"><b>'+rpc+'%</b><span>progres putaran</span>'+bar(rpc)+'</div></div><div class="small kdrn">Task hari ini: '+dn+' / '+ks.length+' sudah dicek. Lokasi yang sudah dihitung di putaran ini tidak menambah progres sampai satu putaran penuh selesai.</div>':'<div class="kdkpi"><div class="kdk"><b>'+dn+' / '+ks.length+'</b><span>'+(TASKN?'lokasi task order sudah dicek':'lokasi sudah dicek')+'</span></div><div class="kdk"><b>'+pc+'%</b><span>progres</span>'+bar(pc)+'</div></div>');
+  var h=realNote()+(R?'<div class="kdkpi"><div class="kdk"><b>'+R.cov+' / '+R.tot+'</b><span>lokasi putaran ke-'+R.n+(R.complete?' selesai':'')+'</span></div><div class="kdk"><b>'+rpc+'%</b><span>progres putaran</span>'+bar(rpc)+'</div></div><div class="small kdrn">Task hari ini: '+dn+' / '+ks.length+' sudah dicek. Lokasi yang sudah dihitung di putaran ini tidak menambah progres sampai satu putaran penuh selesai.</div><div class="kdtools"><button class="secondary" id="kdRep" type="button">Salin report WA</button></div>':'<div class="kdkpi"><div class="kdk"><b>'+dn+' / '+ks.length+'</b><span>'+(TASKN?'lokasi task order sudah dicek':'lokasi sudah dicek')+'</span></div><div class="kdk"><b>'+pc+'%</b><span>progres</span>'+bar(pc)+'</div></div><div class="kdtools"><button class="secondary" id="kdRep" type="button">Salin report WA</button></div>');
   h+='<div class="kdtools"><button class="secondary'+(FIL==='todo'?' on':'')+'" data-fil="todo" type="button">Belum</button><button class="secondary'+(FIL==='done'?' on':'')+'" data-fil="done" type="button">Sudah</button><button class="secondary'+(FIL==='all'?' on':'')+'" data-fil="all" type="button">Semua</button></div>';
   if(!ks.length)h+='<div class="small">Tidak ada lokasi untuk Anda.</div>';
   else if(!show.length)h+='<div class="kdcard ok"><b>'+(FIL==='todo'?'Semua lokasi sudah dicek. Terima kasih.':'Tidak ada lokasi di filter ini.')+'</b></div>';
@@ -431,7 +431,7 @@ function leadView(){
   var arr=leadStats(),tot=0,dn=0,full=0,gap=0,rp=0,it=0,mt=0;arr.forEach(function(p){tot+=p.n;dn+=p.done;rp+=p.rep;gap+=p.gap;it+=p.items;mt+=p.mt;if(p.s===2)full++});
   var dnD=dn;if(ROUNDON){tot=0;dn=0;arr.forEach(function(p){if(p.rd){tot+=p.rd.tot;dn+=p.rd.cov}})}var pc=tot?Math.round(dn/tot*100):0,stl=['Belum mulai','Sedang jalan','Selesai'],src=REAL?'Real WMS':'Laporan PIC';
   var h='<div class="kdkpi"><div class="kdk"><b>'+pc+'%</b><span>progres</span>'+bar(pc)+'</div><div class="kdk"><b>'+dn+' / '+tot+'</b><span>lokasi sudah akurasi'+(ROUNDON?' (putaran berjalan)':'')+'</span></div><div class="kdk"><b>'+full+' / '+arr.length+'</b><span>'+(ROUNDON?'PIC selesai 1 putaran':'PIC selesai 100%')+'</span></div><div class="kdk kdk-apv"><b>'+arr.reduce(function(a,p){return a+p.vf},0)+' / '+dnD+'</b><span>lokasi di-approve TL/MOD</span></div>'+(REAL?'<div class="kdk"><b>'+(it?Math.round(mt/it*100):0)+'%</b><span>item cocok ('+mt+' dari '+it+')</span></div>':'<div class="kdk"><b>'+arr.filter(function(p){return p.s===0}).length+'</b><span>PIC belum mulai</span></div>')+'</div>';
-  h+=uploadBar()+realNote()+sinceBox()+'<div class="kdtools"><button class="secondary" id="kdCopy" type="button">Salin ringkasan WA</button>'+(REAL&&gap?'<span class="small">'+gap+' lokasi belum ada di WMS</span>':'')+'</div>';
+  h+=uploadBar()+realNote()+sinceBox()+'<div class="kdtools"><button class="secondary" id="kdCopy" type="button">Salin ringkasan progres</button><button class="secondary" id="kdRep" type="button">Salin report WA</button><select id="kdRepPic" aria-label="Pilih PIC untuk report"><option value="">Semua PIC</option>'+arr.map(function(p){return '<option value="'+esc(p.pic)+'">'+esc(titleN(p.pic))+'</option>'}).join('')+'</select>'+(REAL&&gap?'<span class="small">'+gap+' lokasi belum ada di WMS</span>':'')+'</div>';
   h+='<div class="ccwrap" style="overflow-x:auto"><table class="kdt"><thead><tr><th>PIC</th><th>Lokasi</th>'+(REAL?'<th>Sudah akurasi</th><th>Cocok</th>':'')+'<th>Lapor PIC</th><th>Hit / Miss</th><th>'+(ROUNDON?'Progres putaran':'Progres')+'</th><th class="cst">Status</th><th>Approval</th><th class="clast">Terakhir</th></tr></thead><tbody>'+arr.map(function(p){
     var row='<tr class="pr" data-pic="'+esc(p.pic)+'"><td><b>'+esc(p.pic)+'</b></td><td>'+p.n+'</td>'+(REAL?'<td>'+p.real+'</td><td>'+(p.mp==null?'–':p.mp+'%')+'</td>':'')+'<td>'+p.rep+(p.sel?' <span class="kdgap" title="Dilaporkan ada selisih">('+p.sel+' selisih)</span>':'')+(p.tdk?' <span class="kdgap" title="Tidak bisa dicek">('+p.tdk+' tdk bisa dicek)</span>':'')+(REAL&&p.gap?' <span class="kdgap" title="Dilaporkan PIC tetapi belum ada di laporan WMS">('+p.gap+' belum di WMS)</span>':'')+(p.beda?' <span class="kdgap" title="Isian PIC berbeda dengan hasil WMS">('+p.beda+' beda dgn WMS)</span>':'')+'</td><td>'+((p.hit||0)+(p.miss||0)>0?p.hit+' / '+p.miss+' <span class="small">('+Math.round(p.hit/(p.hit+p.miss)*100)+'% hit)</span>':'–')+'</td><td class="cpg">'+bar(p.pc)+'<span class="small">'+(p.rd?'P'+p.rd.n+' · '+p.rd.cov+'/'+p.rd.tot+' · ':'')+p.pc+'%</span></td><td class="cst"><span class="kdst s'+p.s+'">'+stl[p.s]+'</span></td><td>'+p.vf+' / '+p.n+'</td><td class="small clast">'+(p.last?esc(p.last.length>10?hhmm(p.last):shortD(p.last)):'–')+'</td></tr>';
     if(!OPEN['p:'+p.pic])return row;
@@ -459,6 +459,23 @@ function gateView(){
   return h+V.map(function(p){var l=lab[p.s];
     return '<div class="kdcard g-'+p.s+(p.s==='ok'||p.s==='ex'?' ok':'')+'" data-gpic="'+esc(p.pic)+'"><div class="kdh"><b>'+esc(p.pic)+'</b><span class="sp">WMS '+p.real+' lokasi · lapor PIC '+p.rep+' lokasi (target '+t+')'+(p.ex?' · '+esc(p.ex.reason)+' ('+esc(p.ex.by)+')':'')+'</span><span class="kdst '+l[1]+'">'+l[0]+'</span>'+
       (lead?(p.ex?'<button type="button" class="secondary" data-gex="0">Batalkan pengecualian</button>':(p.s==='no'||p.s==='wait'?'<button type="button" class="secondary" data-gex="1">Beri pengecualian</button>':'')):'')+'</div></div>'}).join('')}
+function pct2(a,b){return b?(Math.round(a/b*10000)/100)+'%':'0%'}
+function titleN(n){return String(n||'').toLowerCase().replace(/(^|[\s.\-])([a-z])/g,function(x,a,b){return a+b.toUpperCase()})}
+function ddmmyyyy(d){var m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]:d}
+/* report akurasi per PIC per lorong (3 karakter awal kode lokasi). Sumber: hasil WMS; bila lokasi belum ada di WMS, memakai laporan PIC */
+function repText(onlyPic){var G={},pic=false;
+  Object.keys(MAP).forEach(function(k){var p=MAP[k];if(onlyPic&&p!==onlyPic)return;var st=locStat(k),hit,miss,n,lh;
+    if(st.real){n=st.r.n;hit=st.r.mt;miss=n-hit;lh=miss===0}
+    else if(st.rep&&st.d){hit=st.d.hit||0;miss=st.d.miss||0;n=hit+miss;lh=st.d.st==='ok'&&miss===0;pic=true}
+    else return;
+    var key=p+'|'+String(k).slice(0,3),g=G[key]||(G[key]={pic:p,lor:String(k).slice(0,3),locs:[],lh:0,lm:0,ih:0,im:0});
+    g.locs.push(k);if(lh)g.lh++;else g.lm++;g.ih+=hit;g.im+=miss});
+  var keys=Object.keys(G).sort();if(!keys.length)return '';
+  var out=keys.map(function(key){var g=G[key],ls=g.locs.sort(),it=g.ih+g.im;
+    return 'Report akurasi Lorong Gudang : '+g.lor+'\nTanggal : '+ddmmyyyy(SD)+'\nPIC : '+titleN(g.pic)+'\n\n*'+(ls.length>1?ls[0]+' s.d  '+ls[ls.length-1]:ls[0])+'*\n\nTotal lokasi : '+ls.length+'\nHit : '+g.lh+'\nMiss : '+g.lm+'\nAccuracy by lokasi  : '+pct2(g.lh,ls.length)+'\n\nTotal item : '+it+'\nHit : '+g.ih+'\nMiss : '+g.im+'\nAccuracy by item  : '+pct2(g.ih,it)+'\n\nTerimakasih'});
+  return out.join('\n\n----------\n\n')+(pic?'\n\n(Sebagian lokasi dari laporan PIC, menunggu hasil WMS)':'')}
+function copyTxt(s,okm){if(!s){say('Belum ada lokasi yang selesai dicek untuk dibuat report.',1);return}
+  (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(s):Promise.reject()).then(function(){say(okm)}).catch(function(){say('Salin otomatis gagal. Teks ada di bawah.',1);var p=document.createElement('pre');p.textContent=s;$('kdBody').appendChild(p)})}
 function summaryText(){
   var arr=leadStats(),tot=0,dn=0;arr.forEach(function(p){if(p.rd){tot+=p.rd.tot;dn+=p.rd.cov}else{tot+=p.n;dn+=p.done}});
   var t='Progres Akurasi Lokasi Gudang '+shortD(SD)+'\nTotal: '+dn+'/'+tot+' lokasi ('+(tot?Math.round(dn/tot*100):0)+'%) - '+(REAL?'real WMS':'laporan PIC')+'\n';
@@ -497,6 +514,7 @@ $('kdBody').addEventListener('click',function(e){
     delete OPENF[hl];mark([hl],true,hn,mi>0?'sel':'ok',mi>0?hrs:'',hi,mi);return}
   if(c){var cr=c.closest('[data-loc]'),lc=cr.dataset.loc,rv=cr.querySelector('.kdfr').value,nv=cr.querySelector('.kdfn').value.trim();if(!rv){say('Pilih alasan dulu.',1);return}delete OPENF[lc];mark([lc],true,nv,c.dataset.fsave,rv);return}
   c=t.closest('[data-mark]');if(c){var card=c.closest('[data-loc]');mark([card.dataset.loc],c.dataset.mark==='1');return}
+  if(t.id==='kdRep'){var sel=$('kdRepPic');copyTxt(repText(A&&A.role==='pic'?A.name:(sel?sel.value:'')),'Report disalin. Tempel di WhatsApp.');return}
   if(t.id==='kdCopy'){var s=summaryText();(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(s):Promise.reject()).then(function(){say('Ringkasan disalin. Tempel di WhatsApp.')}).catch(function(){say('Salin otomatis gagal. Ringkasan ada di bawah.',1);var p=document.createElement('pre');p.textContent=s;$('kdBody').appendChild(p)});return}
   if(t.closest('.kdtools')||t.closest('.kdlocs'))return;
   c=t.closest('tr[data-pic]');if(c){var k='p:'+c.dataset.pic;OPEN[k]=!OPEN[k];render()}});
