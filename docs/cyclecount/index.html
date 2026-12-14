@@ -232,7 +232,7 @@ body.kdonly #kdPanel.panel{background:transparent;border:0;box-shadow:none;paddi
 <script>(function(){
 var $=function(i){return document.getElementById(i)};
 var API='https://igkdetuufvcczmiluvqd.supabase.co/functions/v1/pic-daily',CCKEY='qbig_cc_v1',AUTHK='qbig_kd_auth',XLU='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
-var A=null,MAP={},MAPALL={},HIDE=true,HIDDEN=0,STK=null,STKAT='',STKSRC=null,DONE={},RAW=null,REAL=null,FIL='todo',LF='todo',SINCE='',TMR=null,OPEN={},BUSY=false,ADM=false,SD=tzday(),SDAUTO=true,HIST={},VER={},G=null,GV='prog',GQ='',GF='no',GX=null;
+var A=null,MAP={},MAPALL={},HIDE=true,HIDDEN=0,STK=null,STKAT='',STKSRC=null,DONE={},RAW=null,REAL=null,FIL='todo',LF='todo',SINCE='',TMR=null,OPEN={},BUSY=false,ADM=false,SD=tzday(),SDAUTO=true,HIST={},VER={},G=null,GV='prog',GQ='',GF='ok',GX=null;
 function tzday(d){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(d||new Date())}
 function addDay(d,n){var x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
