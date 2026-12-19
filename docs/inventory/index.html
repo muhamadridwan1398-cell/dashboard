@@ -841,7 +841,7 @@ function mvCalc(){
   var bl={};items.forEach(function(i){if(!i.vt&&i.mb&&(i.st>0||i.q>0)){bl[i.mb]=(bl[i.mb]||0)+1}});
   return {P:P,items:items,noinfo:noinfo,excl:excl,tv:tv,vtb:Object.keys(bl).map(function(b){return [b,bl[b]]}).sort(function(a,b){return b[1]-a[1]})}
 }
-var VTRULE=/^(?:[A-Z]{1,4}\/)?(?:TIDY|DURAFLOOR|CERAMAX|FIORANO|ZEHN|ZHEN)\b/i,VTRX=/^(?:[A-Z]{1,4}\/)?RENOVO\b/i;
+var VTRULE=/^(?:[A-Z]{1,4}\/\s*)?(?:TIDY|DURAFLOOR|CERAMAX|FIORANO|ZEHN|ZHEN)/i,VTRX=/^(?:[A-Z]{1,4}\/\s*)?RENOVO/i;
 var VTS={5:'Consignment items are always External',4:'Brand rule: TIDY, DURAFLOOR, CERAMAX, FIORANO, ZEHN are Internal; RENOVO (vendor Dekoramik) is External',1:'Taken from the same vendor name',2:'Taken from the same Master Brand (all items of this brand in Replenishment have this type)',3:'Set manually for this Master Brand'};
 var MTX={fast:'Fast moving',norm:'Normal',slow:'Slow moving',dead:'Dead moving',newd:'Not sold yet'},MCL={fast:'#1e7a4a',norm:'#33414f',slow:'#c98a1b',dead:'#b3261e',newd:'#2f6fb0'};
 function mvFiltered(){
