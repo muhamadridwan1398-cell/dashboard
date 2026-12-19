@@ -914,7 +914,27 @@ $('#mbx').onclick=function(){
   var rr=[['Category','Fast','Normal','Slow','Dead','Not sold yet','Total item','% Dead (item)','Stock value (Rp)','Dead stock value (Rp)','% Dead (value)'].map(function(t){return T(t,1)})],tt={fast:0,norm:0,slow:0,dead:0,newd:0,n:0,v:0,dv:0},pc=function(a,b){return b?a/b:''};
   Object.keys(rc).sort(function(a,b){return rc[b].v-rc[a].v}).forEach(function(c){var r=rc[c];['fast','norm','slow','dead','newd','n','v','dv'].forEach(function(k){tt[k]+=r[k]});rr.push([T(c,2),T(r.fast,3),T(r.norm,3),T(r.slow,3),T(r.dead,3),T(r.newd,3),T(r.n,3),T(pc(r.dead,r.n),20),T(Math.round(r.v),3),T(Math.round(r.dv),3),T(pc(r.dv,r.v),20)])});
   rr.push([T('Total',16),T(tt.fast,14),T(tt.norm,14),T(tt.slow,14),T(tt.dead,14),T(tt.newd,14),T(tt.n,14),T(pc(tt.dead,tt.n),15),T(Math.round(tt.v),14),T(Math.round(tt.dv),14),T(pc(tt.dv,tt.v),15)]);
-  xsave(xbuild([{name:'Category summary',w:[28,10,10,10,10,14,14,13,20,22,14],fz:1,rows:rr,h:{0:32}},{name:'Item moving',w:[13,46,24,20,30,12,15,12,13,9,11,12,11,12,16,13,15,13,13,16,12,18,14,14],fz:1,af:'A1:X'+dr.length,rows:dr,h:{0:30}}]),'Inventory_Moving_'+today()+'.xlsx');
+  var tx=function(a,b){return [T(a,2),T(b,2)]},nr=[[T('Term',1),T('Explanation',1)],
+    tx('Sales period',(S.meta.salFrom||'-')+' to '+(S.meta.salTo||'-')+' ('+P.d+' days). Sales file: '+(S.meta.sal||'-')),
+    tx('Dead limit',P.n+' days since last inbound (national dead stock = 180 days / 6 months; store = 90 days / 3 months). Fast = top '+P.f+'% of sales value. Slow = stock cover over '+P.s+' days.'),
+    tx('Fast moving','Items with the highest sales value that together reach '+P.f+'% of total sales value.'),
+    tx('Normal','Has sales, not Fast, and stock cover is '+P.s+' days or less.'),
+    tx('Slow moving','Has sales, not Fast, and stock cover is more than '+P.s+' days at the average sales rate.'),
+    tx('Dead moving','There is stock in SQV, no sales during the sales period, and the last inbound is more than '+P.n+' days ago (items without stock age data are treated as dead).'),
+    tx('Not sold yet','There is stock in SQV and no sales during the sales period, but the last inbound is within '+P.n+' days, so the item has not had enough time to sell. It is not counted as dead.'),
+    tx('No Stock','Fast moving item whose SQV stock is zero or negative. Candidate to order.'),
+    tx('Last inbound / Stock age','Last Inbound Date and days since last inbound (Stock Date - Last Inbound Date), from the Report ABCD Class file.'),
+    tx('Item age','Days since the first inbound, from the Report ABCD Class file.'),
+    tx('Class ABCD','Function Class from the Report ABCD Class file (A 80%, B 15%, C 5%, D 0% of sales contribution). Items not in the file are treated as Class D.'),
+    tx('Repsys / Non Repsys','Repsys = item is in the Replenishment Calculation file. Non Repsys = not in that file.'),
+    tx('Over Max','Stock minus Max repsys, when stock is above Max.'),
+    tx('Stock / Stock value','Quantity and value from SQV. Negative stock is not counted as stock.'),
+    tx('Sold / Sales value','Base Sales Qty and Sales Exclude Tax from the sales file for the sales period.'),
+    tx('Average per month','Sold divided by the number of days in the period, times 30.'),
+    tx('Stock cover (days)','Stock divided by average sales per day.'),
+    tx('Excluded items',MC.excl?MC.excl+' items starting with DI/, STP/, CP/, or J/ are not included (store responsibility).':'Items starting with DI/, STP/, CP/, or J/ are excluded unless Include is ticked.'),
+    tx('Filters',"This file contains only the items and totals that match the filters on screen at the time of download.")];
+  xsave(xbuild([{name:'Category summary',w:[28,10,10,10,10,14,14,13,20,22,14],fz:1,rows:rr,h:{0:32}},{name:'Item moving',w:[13,46,24,20,30,12,15,12,13,9,11,12,11,12,16,13,15,13,13,16,12,18,14,14],fz:1,af:'A1:X'+dr.length,rows:dr,h:{0:30}},{name:'Notes',w:[26,140],fz:1,rows:nr,h:{0:26}}]),'Inventory_Moving_'+today()+'.xlsx');
   say('✔ Excel diunduh ('+nf(rows.length)+' item sesuai filter, periode '+nf(P.d)+' hari).');
 };
 
