@@ -820,7 +820,7 @@ function mvCalc(){
     if(!nm&&b){if(bvp[b]){nm=bvp[b][0];dn=1}else if(bvn[b]){nm=bvn[b];dn=1}}
     var nmk=S.nm[k]||pn[k]||'',sv0=S.sv&&S.sv[k],sl0=S.sal&&S.sal[k];
     if(((sv0?sv0[3]:0)||(sl0?sl0[4]:0)||0)){ty='External';dt=5}
-    else if(!ty){if(VTRULE.test(nmk)){ty='Internal';dt=4}else if(VTRX.test(nmk)){ty='External';dt=4;if(!nm){nm='DEKORAMIK PERDANA, PT.';dn=1}}}
+    else if(!ty){if(VTRULE.test(nmk)||VTMB[b.toUpperCase()]){ty='Internal';dt=4}else if(VTRX.test(nmk)){ty='External';dt=4;if(!nm){nm='DEKORAMIK PERDANA, PT.';dn=1}}}
     if(!ty&&nm&&vtn[nz(nm)]){ty=vtn[nz(nm)];dt=1}
     if(!ty&&b&&VTM[b]){ty=VTM[b];dt=3}
     if(!ty&&b&&btp[b]){ty=btp[b];dt=2}
@@ -841,8 +841,9 @@ function mvCalc(){
   var bl={};items.forEach(function(i){if(!i.vt&&i.mb&&(i.st>0||i.q>0)){bl[i.mb]=(bl[i.mb]||0)+1}});
   return {P:P,items:items,noinfo:noinfo,excl:excl,tv:tv,vtb:Object.keys(bl).map(function(b){return [b,bl[b]]}).sort(function(a,b){return b[1]-a[1]})}
 }
+var VTMB={COTTO:1};
 var VTRULE=/^(?:[A-Z]{1,4}\/\s*)?(?:TIDY|DURAFLOOR|CERAMAX|FIORANO|ZEHN|ZHEN|COTTO(?!N)|CSA\b)/i,VTRX=/^(?:[A-Z]{1,4}\/\s*)?RENOVO/i;
-var VTS={5:'Consignment items are always External',4:'Brand rule: TIDY, DURAFLOOR, CERAMAX, FIORANO, ZEHN, COTTO, CSA are Internal; RENOVO (vendor Dekoramik) is External',1:'Taken from the same vendor name',2:'Taken from the same Master Brand (all items of this brand in Replenishment have this type)',3:'Set manually for this Master Brand'};
+var VTS={5:'Consignment items are always External',4:'Brand rule: TIDY, DURAFLOOR, CERAMAX, FIORANO, ZEHN, COTTO, CSA (also Master Brand COTTO) are Internal; RENOVO (vendor Dekoramik) is External',1:'Taken from the same vendor name',2:'Taken from the same Master Brand (all items of this brand in Replenishment have this type)',3:'Set manually for this Master Brand'};
 var MTX={fast:'Fast moving',norm:'Normal',slow:'Slow moving',dead:'Dead moving',newd:'Not sold yet'},MCL={fast:'#1e7a4a',norm:'#33414f',slow:'#c98a1b',dead:'#b3261e',newd:'#2f6fb0'};
 function mvFiltered(){
   if(!MC)return [];var q=MF.q.toLowerCase();
@@ -938,7 +939,7 @@ $('#mbx').onclick=function(){
     tx('Dead moving','There is stock in SQV, no sales during the sales period, and the last inbound is more than '+P.n+' days ago (items without stock age data are treated as dead).'),
     tx('Not sold yet','There is stock in SQV and no sales during the sales period, but the last inbound is within '+P.n+' days, so the item has not had enough time to sell. It is not counted as dead.'),
     tx('No Stock','Fast moving item whose SQV stock is zero or negative. Candidate to order.'),
-    tx('Vendor Type source','Replenishment = from the Replenishment Calculation file. By vendor = same vendor name has this type in Replenishment. By brand = every Replenishment item of the same Master Brand has this type (brands with two types are left blank). Manual = set in the Vendor type by brand list. Brand rule = the description starts with TIDY, DURAFLOOR, CERAMAX, FIORANO, ZEHN, COTTO, or CSA (Internal) or RENOVO (External, vendor Dekoramik). Consignment = consignment items are always External. - = unknown.'),
+    tx('Vendor Type source','Replenishment = from the Replenishment Calculation file. By vendor = same vendor name has this type in Replenishment. By brand = every Replenishment item of the same Master Brand has this type (brands with two types are left blank). Manual = set in the Vendor type by brand list. Brand rule = the description starts with TIDY, DURAFLOOR, CERAMAX, FIORANO, ZEHN, COTTO, or CSA (Internal; Master Brand COTTO too) or RENOVO (External, vendor Dekoramik). Consignment = consignment items are always External. - = unknown.'),
     tx('Last inbound / Stock age','Last Inbound Date and days since last inbound (Stock Date - Last Inbound Date), from the Report ABCD Class file.'),
     tx('Item age','Days since the first inbound, from the Report ABCD Class file.'),
     tx('Class ABCD','Function Class from the Report ABCD Class file (A 80%, B 15%, C 5%, D 0% of sales contribution). Items not in the file are treated as Class D.'),
