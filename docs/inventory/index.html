@@ -376,6 +376,7 @@ table.dd td.n{text-align:right}
     </div>
     <div class="dt"><table class="dd"><thead><tr id="mth"><th data-ms="k">Item No</th><th data-ms="d">Description</th><th data-ms="c">Category</th><th data-ms="mb">Master Brand</th><th data-ms="vn">Vendor Name</th><th data-ms="vt">Vendor Type</th><th data-ms="t">Status</th><th data-ms="nw">New item</th><th data-ms="cl">Class ABCD</th><th data-ms="rs">Repsys</th><th data-ms="plk">Plano / Non Plano</th><th data-ms="mx" style="text-align:right">Max repsys</th><th data-ms="ov" style="text-align:right">Over Max</th><th data-ms="li">Last inbound</th><th data-ms="sa" style="text-align:right">Stock age (days)</th><th data-ms="ia" style="text-align:right">Item age (days)</th><th data-ms="st" style="text-align:right">Stock</th><th data-ms="sv" style="text-align:right">Stock value</th><th data-ms="q" style="text-align:right">Sold</th><th data-ms="v" style="text-align:right">Sales value</th><th data-ms="m" style="text-align:right">Average / month</th><th data-ms="cv" style="text-align:right">Stock cover (days)</th></thead><tbody id="mb"></tbody></table></div>
     <div class="note" id="mw"></div>
+    <details class="ket" id="mvtm"><summary><b>Vendor type by brand</b><span class="dtog"></span></summary><div class="kbody"><div class="note" id="mvtmb"></div></div></details>
     <details class="ket" id="mket"><summary><b>Notes</b><span class="dtog"></span></summary><div class="kbody"><div class="note" id="mn"></div></div></details>
     </div>
   </div>
@@ -775,6 +776,7 @@ $('#cres').onclick=function(){try{localStorage.removeItem(CAPKEY)}catch(e){}rend
 
 
 /* ---------- moving: fast dan dead ---------- */
+var VTMKEY='qbig_inv_vtm_v1',VTM={};try{VTM=JSON.parse(localStorage.getItem(VTMKEY)||'{}')||{}}catch(e){}
 var MVKEY='qbig_inv_mv_v1',MPKEY='qbig_inv_mvp_v1',DI=null,MS={k:'',d:-1},MF={c:[],s:[],t:[],n:[],a:[],p:[],l:[],k:[],q:''},MLIM=500,MC=null;
 function di(t){if(!DI){DI={};S.dict.forEach(function(x,i){DI[x]=i})}var i=DI[t];if(i===undefined){i=S.dict.length;S.dict.push(t);DI[t]=i}return i}
 function idb(fn){return new Promise(function(res,rej){try{var q=indexedDB.open('qbig_inv_db',1);q.onupgradeneeded=function(){q.result.createObjectStore('kv')};q.onerror=function(){rej(q.error)};q.onsuccess=function(){var d=q.result,t=d.transaction('kv',fn.w?'readwrite':'readonly'),st=t.objectStore('kv'),r=fn(st);t.oncomplete=function(){d.close();res(r&&r.result)};t.onerror=function(){rej(t.error)};t.onabort=function(){rej(t.error)}}}catch(e){rej(e)}})}
@@ -808,33 +810,35 @@ function mvCalc(){
   if(!S.sal||!S.stk||!mvDays())return null;
   var P=mvParams(),keys={},items=[],noinfo=0,excl=0,dn=function(i){return i>=0&&S.dict[i]!==undefined?S.dict[i]:''};
   Object.keys(S.sal).forEach(function(k){keys[k]=1});Object.keys(S.stk).forEach(function(k){if(S.stk[k]>0)keys[k]=1});
-  var nz=function(x){return String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'')},bvp={},bvn={},vtn={};(function(){var cp={},cn={},ct={},top=function(o){var r='',m=0;Object.keys(o).forEach(function(x){if(o[x]>m){m=o[x];r=x}});return r};
+  var nz=function(x){return String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'')},bvp={},bvn={},vtn={},btp={};(function(){var cp={},cn={},ct={},cb={},top=function(o){var r='',m=0;Object.keys(o).forEach(function(x){if(o[x]>m){m=o[x];r=x}});return r};
     Object.keys(S.vd||{}).forEach(function(k){var b=(S.mb&&S.mb[k])||'',v=S.vd[k];if(!v||!v[0])return;var n=nz(v[0]);
       if(b){var a=cn[b]||(cn[b]={});a[v[0]]=(a[v[0]]||0)+1}
-      if(v[1]){var t=ct[n]||(ct[n]={});t[v[1]]=(t[v[1]]||0)+1;if(b){var p=cp[b]||(cp[b]={});p[v[0]+'\u0001'+v[1]]=(p[v[0]+'\u0001'+v[1]]||0)+1}}});
-    Object.keys(ct).forEach(function(n){vtn[n]=top(ct[n])});Object.keys(cn).forEach(function(b){bvn[b]=top(cn[b])});Object.keys(cp).forEach(function(b){var x=top(cp[b]).split('\u0001');bvp[b]=[x[0],x[1]]})})();
+      if(v[1]){if(b){var q=cb[b]||(cb[b]={});q[v[1]]=1}var t=ct[n]||(ct[n]={});t[v[1]]=(t[v[1]]||0)+1;if(b){var p=cp[b]||(cp[b]={});p[v[0]+'\u0001'+v[1]]=(p[v[0]+'\u0001'+v[1]]||0)+1}}});
+    Object.keys(cb).forEach(function(b){var ks=Object.keys(cb[b]);if(ks.length===1)btp[b]=ks[0]});Object.keys(ct).forEach(function(n){vtn[n]=top(ct[n])});Object.keys(cn).forEach(function(b){bvn[b]=top(cn[b])});Object.keys(cp).forEach(function(b){var x=top(cp[b]).split('\u0001');bvp[b]=[x[0],x[1]]})})();
   /* vendor item: [nama, type, nama turunan, type turunan]. Type selalu cocok dengan vendor yang ditampilkan. */
-  var vendOf=function(k){var v=S.vd&&S.vd[k],b=(S.mb&&S.mb[k])||'';
-    if(v&&v[0]&&v[1])return [v[0],v[1],0,0];
-    if(v&&v[0]){var t=vtn[nz(v[0])]||(bvp[b]&&nz(bvp[b][0])===nz(v[0])?bvp[b][1]:'');return [v[0],t,0,t?1:0]}
-    if(bvp[b])return [bvp[b][0],bvp[b][1],1,1];
-    if(bvn[b]){var t2=vtn[nz(bvn[b])]||'';return [bvn[b],t2,1,t2?1:0]}
-    return ['','',0,0]};
+  var vendOf=function(k){var v=S.vd&&S.vd[k],b=(S.mb&&S.mb[k])||'',nm=v&&v[0]?v[0]:'',ty=v&&v[1]?v[1]:'',dn=0,dt=0;
+    if(!nm&&b){if(bvp[b]){nm=bvp[b][0];dn=1}else if(bvn[b]){nm=bvn[b];dn=1}}
+    if(!ty&&nm&&vtn[nz(nm)]){ty=vtn[nz(nm)];dt=1}
+    if(!ty&&b&&VTM[b]){ty=VTM[b];dt=3}
+    if(!ty&&b&&btp[b]){ty=btp[b];dt=2}
+    return [nm,ty,dn,dt]};
   var hasCls=!!(S.cls&&Object.keys(S.cls).length);
   var pn={},pls={};(S.plano||[]).forEach(function(x){if(x.k&&x.d&&!pn[x.k])pn[x.k]=x.d;if(x.k&&x.n){var a=pls[x.k]||(pls[x.k]=[]);if(a.indexOf(x.n)<0)a.push(x.n)}});
   Object.keys(keys).forEach(function(k){
     var st=Object.prototype.hasOwnProperty.call(S.stk,k)?S.stk[k]:0,sl=S.sal[k],sv=S.sv&&S.sv[k];
     var nmx=S.nm[k]||pn[k]||'';if(!P.x&&/^(DI|STP|CP|J)\//i.test(nmx)){excl++;return}
     var ci=sv?sv[1]:sl?sl[2]:-1,cat=dn(ci)||(S.icat&&S.icat[k])||'(tanpa info kategori)';if(st>0&&!sv)noinfo++;
-    items.push({k:k,d:S.nm[k]||pn[k]||'',c:cat,st:st,sv:sv?sv[0]:0,q:sl?sl[0]:0,v:sl?sl[1]:0,cons:(sv?sv[3]:0)||(sl?sl[4]:0)||0,cv:null,m:0,t:'',o:false,cl:hasCls?(S.cls[k]||'D'):'',nw:!!(S.nw&&S.nw[k]),ab:!!((S.cage&&S.cage[k])||(S.cls&&S.cls[k])),rs:!!(S.rep&&S.rep[k]),mx:S.rep&&S.rep[k]?S.rep[k][1]:-1,ov:S.rep&&S.rep[k]&&st>S.rep[k][1]?st-S.rep[k][1]:(S.rep&&S.rep[k]?0:-1),sa:S.cage&&S.cage[k]?S.cage[k][0]:-1,ia:S.cage&&S.cage[k]?S.cage[k][1]:-1,li:(S.cage&&S.cage[k]&&S.cage[k][2])||'',mb:(S.mb&&S.mb[k])||'',pl:pls[k]||[],vn:vendOf(k)[0],vni:!!vendOf(k)[2],vt:vendOf(k)[1],vti:!!vendOf(k)[3]})});
+    items.push({k:k,d:S.nm[k]||pn[k]||'',c:cat,st:st,sv:sv?sv[0]:0,q:sl?sl[0]:0,v:sl?sl[1]:0,cons:(sv?sv[3]:0)||(sl?sl[4]:0)||0,cv:null,m:0,t:'',o:false,cl:hasCls?(S.cls[k]||'D'):'',nw:!!(S.nw&&S.nw[k]),ab:!!((S.cage&&S.cage[k])||(S.cls&&S.cls[k])),rs:!!(S.rep&&S.rep[k]),mx:S.rep&&S.rep[k]?S.rep[k][1]:-1,ov:S.rep&&S.rep[k]&&st>S.rep[k][1]?st-S.rep[k][1]:(S.rep&&S.rep[k]?0:-1),sa:S.cage&&S.cage[k]?S.cage[k][0]:-1,ia:S.cage&&S.cage[k]?S.cage[k][1]:-1,li:(S.cage&&S.cage[k]&&S.cage[k][2])||'',mb:(S.mb&&S.mb[k])||'',pl:pls[k]||[],vn:vendOf(k)[0],vni:!!vendOf(k)[2],vt:vendOf(k)[1],vti:vendOf(k)[3]})});
   var tv=0,sellers=items.filter(function(i){return i.q>0});sellers.forEach(function(i){tv+=i.v});
   sellers.sort(function(a,b){return b.v-a.v});var cum=0,lim=tv*P.f/100;
   sellers.forEach(function(i){var before=cum;cum+=i.v;i.fast=before<lim});
   items.forEach(function(i){
     i.m=i.q/P.d*30;i.cv=i.st>0&&i.q>0?i.st/(i.q/P.d):null;i.o=i.fast&&i.st<=0;
     if(i.q<=0)i.t=(i.st>0&&i.sa>=0&&i.sa<=P.n)?'newd':'dead';else if(i.fast)i.t='fast';else if(i.cv!==null&&i.cv>P.s)i.t='slow';else i.t='norm'});
-  return {P:P,items:items,noinfo:noinfo,excl:excl,tv:tv}
+  var bl={};items.forEach(function(i){if(!i.vt&&i.mb&&(i.st>0||i.q>0)){bl[i.mb]=(bl[i.mb]||0)+1}});
+  return {P:P,items:items,noinfo:noinfo,excl:excl,tv:tv,vtb:Object.keys(bl).map(function(b){return [b,bl[b]]}).sort(function(a,b){return b[1]-a[1]})}
 }
+var VTS={1:'Taken from the same vendor name',2:'Taken from the same Master Brand (all items of this brand in Replenishment have this type)',3:'Set manually for this Master Brand'};
 var MTX={fast:'Fast moving',norm:'Normal',slow:'Slow moving',dead:'Dead moving',newd:'Not sold yet'},MCL={fast:'#1e7a4a',norm:'#33414f',slow:'#c98a1b',dead:'#b3261e',newd:'#2f6fb0'};
 function mvFiltered(){
   if(!MC)return [];var q=MF.q.toLowerCase();
@@ -853,8 +857,15 @@ function mvFiltered(){
       var r=typeof x==='string'?String(x).localeCompare(String(y)):(x-y);return (r*MS.d)||(b.sv-a.sv)}
     return (MF.s.length===1&&MF.s[0]==='dead')?((b.sa-a.sa)||(b.sv-a.sv)):(b.v-a.v)||(b.sv-a.sv)});
 }
+function renderVtm(){var el=$('#mvtmb');if(!el)return;if(!MC){el.innerHTML='';return}
+  var L=MC.vtb,h='Items whose Vendor Type is still empty, grouped by Master Brand. Choose a type once and it applies to every item of that brand (saved in this browser). Brands with items in Replenishment are filled automatically.';
+  if(!L.length){el.innerHTML=h+'<br><b>All items already have a Vendor Type.</b>';return}
+  h+='<div style="margin:8px 0;color:#6b7a90">'+nf(L.length)+' brands without type'+(L.length>300?' (top 300 by item count shown)':'')+'</div><div style="max-height:320px;overflow:auto"><table class="dd"><thead><tr><th>Master Brand</th><th style="text-align:right">Items</th><th>Vendor Type</th></tr></thead><tbody>';
+  L.slice(0,300).forEach(function(x){h+='<tr><td>'+esc(x[0])+'</td><td class="n">'+nf(x[1])+'</td><td><select data-vb="'+esc(x[0])+'"><option value="">-</option><option>Internal</option><option>External</option></select></td></tr>'});
+  el.innerHTML=h+'</tbody></table></div>';
+  el.querySelectorAll('select[data-vb]').forEach(function(sel){sel.onchange=function(){var b=this.getAttribute('data-vb');if(this.value)VTM[b]=this.value;else delete VTM[b];try{localStorage.setItem(VTMKEY,JSON.stringify(VTM))}catch(e){}renderMv()}})}
 function renderMv(){
-  MC=mvCalc();var P=mvParams();
+  MC=mvCalc();var P=mvParams();renderVtm();
   $('#mpa').value=S.meta.salFrom||'';$('#mpb').value=S.meta.salTo||'';$('#mpf').value=P.f;$('#mpx').checked=!!P.x;$('#mps').value=P.s;$('#mpn').value=P.n;$('#mpdn').textContent=P.d?'= '+nf(P.d)+' days':'';
   if(!MC){['#mkpi','#mrec','#mcard'].forEach(function(x){$(x).classList.add('hide')});$('#mmsgc').classList.remove('hide');
     if(S.sal&&S.stk&&!mvDays()){$('#mcard').classList.remove('hide');$('#mmsgc').classList.remove('hide');$('#mmsg').innerHTML='<b style="color:#b3261e">Last step: fill in the sales period.</b> The sales file has no extraction date, so pick the start and end dates of the data you pulled (e.g. the last 6 months) in the <b>Sales period from … to …</b> box below. The table appears once both dates are filled. Average sales and the fast or dead status are calculated from this period.';
@@ -879,7 +890,7 @@ function renderMv(){
   mvBuildMs(cs);
   document.querySelectorAll('#mth th').forEach(function(th){var k=th.getAttribute('data-ms'),t=th.textContent.replace(/ [▲▼]$/,'');th.textContent=t+(MS.k===k?(MS.d<0?' ▼':' ▲'):'')});
   var rows=mvFiltered(),h='';
-  rows.slice(0,MLIM).forEach(function(i){h+='<tr><td>'+esc(i.k)+'</td><td>'+esc(i.d||'-')+(i.cons?' <small>(consignment)</small>':'')+'</td><td>'+esc(i.c)+'</td><td>'+esc(i.mb||'–')+'</td><td'+(i.vni?' title="Taken from the most frequent vendor of this Master Brand" style="color:#6b7a90;font-style:italic"':'')+'>'+esc(i.vn||'–')+'</td><td'+(i.vti?' title="Taken from the most frequent vendor type of this Master Brand" style="color:#6b7a90;font-style:italic"':'')+'>'+esc(i.vt||'–')+'</td><td><b style="color:'+MCL[i.t]+'">'+MTX[i.t]+'</b>'+(i.o?' <small style="color:#b3261e">No Stock</small>':'')+'</td><td>'+(i.nw?'<b style="color:#2f6fb0">Yes</b>':(S.nw&&i.ab?'No':'–'))+'</td><td>'+(i.cl?'<b>'+i.cl+'</b>':'–')+'</td><td>'+(S.rep?(i.rs?'Repsys':'<span style="color:#7a5b00">Non Repsys</span>'):'–')+'</td><td'+(i.pl.length?' title="'+esc(i.pl.join(' | '))+'"':'')+'>'+(S.plano?(i.pl.length?'Plano':'<span style="color:#7a5b00">Non Plano</span>'):'–')+'</td><td class="n">'+(i.mx<0?'–':nf(i.mx))+'</td><td class="n">'+(i.ov<0?'–':(i.ov?'<b style="color:#b3261e">'+nf(i.ov)+'</b>':'0'))+'</td><td>'+esc(i.li||'–')+'</td><td class="n">'+(i.sa<0?'–':nf(i.sa))+'</td><td class="n">'+(i.ia<0?'–':nf(i.ia))+'</td><td class="n">'+nf(i.st)+'</td><td class="n">'+nf(i.sv)+'</td><td class="n">'+nf(i.q)+'</td><td class="n">'+nf(i.v)+'</td><td class="n">'+(i.q?i.m.toFixed(1).replace('.',','):'–')+'</td><td class="n">'+(i.cv===null?'–':nf(Math.round(i.cv)))+'</td></tr>'});
+  rows.slice(0,MLIM).forEach(function(i){h+='<tr><td>'+esc(i.k)+'</td><td>'+esc(i.d||'-')+(i.cons?' <small>(consignment)</small>':'')+'</td><td>'+esc(i.c)+'</td><td>'+esc(i.mb||'–')+'</td><td'+(i.vni?' title="Taken from the most frequent vendor of this Master Brand" style="color:#6b7a90;font-style:italic"':'')+'>'+esc(i.vn||'–')+'</td><td'+(i.vti?' title="'+VTS[i.vti]+'" style="color:#6b7a90;font-style:italic"':'')+'>'+esc(i.vt||'–')+'</td><td><b style="color:'+MCL[i.t]+'">'+MTX[i.t]+'</b>'+(i.o?' <small style="color:#b3261e">No Stock</small>':'')+'</td><td>'+(i.nw?'<b style="color:#2f6fb0">Yes</b>':(S.nw&&i.ab?'No':'–'))+'</td><td>'+(i.cl?'<b>'+i.cl+'</b>':'–')+'</td><td>'+(S.rep?(i.rs?'Repsys':'<span style="color:#7a5b00">Non Repsys</span>'):'–')+'</td><td'+(i.pl.length?' title="'+esc(i.pl.join(' | '))+'"':'')+'>'+(S.plano?(i.pl.length?'Plano':'<span style="color:#7a5b00">Non Plano</span>'):'–')+'</td><td class="n">'+(i.mx<0?'–':nf(i.mx))+'</td><td class="n">'+(i.ov<0?'–':(i.ov?'<b style="color:#b3261e">'+nf(i.ov)+'</b>':'0'))+'</td><td>'+esc(i.li||'–')+'</td><td class="n">'+(i.sa<0?'–':nf(i.sa))+'</td><td class="n">'+(i.ia<0?'–':nf(i.ia))+'</td><td class="n">'+nf(i.st)+'</td><td class="n">'+nf(i.sv)+'</td><td class="n">'+nf(i.q)+'</td><td class="n">'+nf(i.v)+'</td><td class="n">'+(i.q?i.m.toFixed(1).replace('.',','):'–')+'</td><td class="n">'+(i.cv===null?'–':nf(Math.round(i.cv)))+'</td></tr>'});
   $('#mb').innerHTML=h||'<tr><td colspan="22" style="padding:18px;color:var(--mut)">No data.</td></tr>';
   $('#mcount').textContent='· '+nf(rows.length)+' items';
   $('#mw').innerHTML=(rows.length>MLIM?'The screen shows the first '+nf(MLIM)+' items. Download Excel for all '+nf(rows.length)+' items matching the filters.':'')+(MC.noinfo?'<br><b style="color:#b3261e">'+nf(MC.noinfo)+' items in stock have no name or category from SQV. Re-upload the SQV file to fix this.</b>':'')+(!S.cage?'<br><b style="color:#b3261e">Stock age and New Item are not loaded. Upload the Report ABCD Class file (.csv) in the Data box.</b>':'');
@@ -908,8 +919,8 @@ var _mq;$('#mfq').oninput=function(){var v=this.value;clearTimeout(_mq);_mq=setT
 $('#mfr').onclick=function(){MS={k:'',d:-1};MF={c:[],s:[],t:[],n:[],a:[],p:[],l:[],k:[],q:''};$('#mfq').value='';renderMv()};
 $('#mbx').onclick=function(){
   if(!MC)return;var T=function(v,st){return {v:v,s:st}},rows=mvFiltered(),P=MC.P;
-  var dr=[['Item No','Description','Category','Master Brand','Vendor Name','Vendor Type','Status','No Stock','Consignment','New item','Class ABCD','Repsys','Plano','Max repsys','Over Max (stock - Max)','Last inbound','Stock age (days)','Item age (days)','Stock','Stock value','Sold','Sales value','Average per month','Stock cover (days)'].map(function(t){return T(t,1)})];
-  rows.forEach(function(i){dr.push([T(i.k,2),T(i.d,2),T(i.c,2),T(i.mb||'-',2),T(i.vn||'-',2),T(i.vt||'-',2),T(MTX[i.t],2),T(i.o?'Yes':'No',2),T(i.cons?'Yes':'No',2),T(i.nw?'Yes':'No',2),T(i.cl||'-',2),T(i.rs?'Repsys':'Non Repsys',2),T(S.plano?(i.pl.length?'Plano':'Non Plano'):'-',2),i.mx<0?'':T(i.mx,3),i.ov<0?'':T(i.ov,3),T(i.li||'-',2),i.sa<0?'':T(i.sa,3),i.ia<0?'':T(i.ia,3),T(i.st,3),T(i.sv,3),T(i.q,3),T(i.v,3),i.q?Math.round(i.m*10)/10:'',i.cv===null?'':T(Math.round(i.cv),3)])});
+  var dr=[['Item No','Description','Category','Master Brand','Vendor Name','Vendor Type','Vendor Type source','Status','No Stock','Consignment','New item','Class ABCD','Repsys','Plano','Max repsys','Over Max (stock - Max)','Last inbound','Stock age (days)','Item age (days)','Stock','Stock value','Sold','Sales value','Average per month','Stock cover (days)'].map(function(t){return T(t,1)})];
+  rows.forEach(function(i){dr.push([T(i.k,2),T(i.d,2),T(i.c,2),T(i.mb||'-',2),T(i.vn||'-',2),T(i.vt||'-',2),T(i.vt?(i.vti?['','By vendor','By brand','Manual'][i.vti]:'Replenishment'):'-',2),T(MTX[i.t],2),T(i.o?'Yes':'No',2),T(i.cons?'Yes':'No',2),T(i.nw?'Yes':'No',2),T(i.cl||'-',2),T(i.rs?'Repsys':'Non Repsys',2),T(S.plano?(i.pl.length?'Plano':'Non Plano'):'-',2),i.mx<0?'':T(i.mx,3),i.ov<0?'':T(i.ov,3),T(i.li||'-',2),i.sa<0?'':T(i.sa,3),i.ia<0?'':T(i.ia,3),T(i.st,3),T(i.sv,3),T(i.q,3),T(i.v,3),i.q?Math.round(i.m*10)/10:'',i.cv===null?'':T(Math.round(i.cv),3)])});
   var rc={};rows.forEach(function(i){if(i.st>0){var r=rc[i.c]||(rc[i.c]={fast:0,norm:0,slow:0,dead:0,newd:0,n:0,v:0,dv:0});r[i.t]++;r.n++;r.v+=i.sv;if(i.t==='dead')r.dv+=i.sv}});
   var rr=[['Category','Fast','Normal','Slow','Dead','Not sold yet','Total item','% Dead (item)','Stock value (Rp)','Dead stock value (Rp)','% Dead (value)'].map(function(t){return T(t,1)})],tt={fast:0,norm:0,slow:0,dead:0,newd:0,n:0,v:0,dv:0},pc=function(a,b){return b?a/b:''};
   Object.keys(rc).sort(function(a,b){return rc[b].v-rc[a].v}).forEach(function(c){var r=rc[c];['fast','norm','slow','dead','newd','n','v','dv'].forEach(function(k){tt[k]+=r[k]});rr.push([T(c,2),T(r.fast,3),T(r.norm,3),T(r.slow,3),T(r.dead,3),T(r.newd,3),T(r.n,3),T(pc(r.dead,r.n),20),T(Math.round(r.v),3),T(Math.round(r.dv),3),T(pc(r.dv,r.v),20)])});
@@ -923,6 +934,7 @@ $('#mbx').onclick=function(){
     tx('Dead moving','There is stock in SQV, no sales during the sales period, and the last inbound is more than '+P.n+' days ago (items without stock age data are treated as dead).'),
     tx('Not sold yet','There is stock in SQV and no sales during the sales period, but the last inbound is within '+P.n+' days, so the item has not had enough time to sell. It is not counted as dead.'),
     tx('No Stock','Fast moving item whose SQV stock is zero or negative. Candidate to order.'),
+    tx('Vendor Type source','Replenishment = from the Replenishment Calculation file. By vendor = same vendor name has this type in Replenishment. By brand = every Replenishment item of the same Master Brand has this type (brands with two types are left blank). Manual = set in the Vendor type by brand list. - = unknown.'),
     tx('Last inbound / Stock age','Last Inbound Date and days since last inbound (Stock Date - Last Inbound Date), from the Report ABCD Class file.'),
     tx('Item age','Days since the first inbound, from the Report ABCD Class file.'),
     tx('Class ABCD','Function Class from the Report ABCD Class file (A 80%, B 15%, C 5%, D 0% of sales contribution). Items not in the file are treated as Class D.'),
@@ -934,7 +946,7 @@ $('#mbx').onclick=function(){
     tx('Stock cover (days)','Stock divided by average sales per day.'),
     tx('Excluded items',MC.excl?MC.excl+' items starting with DI/, STP/, CP/, or J/ are not included (store responsibility).':'Items starting with DI/, STP/, CP/, or J/ are excluded unless Include is ticked.'),
     tx('Filters',"This file contains only the items and totals that match the filters on screen at the time of download.")];
-  xsave(xbuild([{name:'Category summary',w:[28,10,10,10,10,14,14,13,20,22,14],fz:1,rows:rr,h:{0:32}},{name:'Item moving',w:[13,46,24,20,30,12,15,12,13,9,11,12,11,12,16,13,15,13,13,16,12,18,14,14],fz:1,af:'A1:X'+dr.length,rows:dr,h:{0:30}},{name:'Notes',w:[26,140],fz:1,rows:nr,h:{0:26}}]),'Inventory_Moving_'+today()+'.xlsx');
+  xsave(xbuild([{name:'Category summary',w:[28,10,10,10,10,14,14,13,20,22,14],fz:1,rows:rr,h:{0:32}},{name:'Item moving',w:[13,46,24,20,30,12,17,15,12,13,9,11,12,11,12,16,13,15,13,13,16,12,18,14,14],fz:1,af:'A1:Y'+dr.length,rows:dr,h:{0:30}},{name:'Notes',w:[26,140],fz:1,rows:nr,h:{0:26}}]),'Inventory_Moving_'+today()+'.xlsx');
   say('✔ Excel diunduh ('+nf(rows.length)+' item sesuai filter, periode '+nf(P.d)+' hari).');
 };
 
