@@ -819,12 +819,13 @@ function mvCalc(){
     if(bvp[b])return [bvp[b][0],bvp[b][1],1,1];
     if(bvn[b]){var t2=vtn[nz(bvn[b])]||'';return [bvn[b],t2,1,t2?1:0]}
     return ['','',0,0]};
+  var hasCls=!!(S.cls&&Object.keys(S.cls).length);
   var pn={},pls={};(S.plano||[]).forEach(function(x){if(x.k&&x.d&&!pn[x.k])pn[x.k]=x.d;if(x.k&&x.n){var a=pls[x.k]||(pls[x.k]=[]);if(a.indexOf(x.n)<0)a.push(x.n)}});
   Object.keys(keys).forEach(function(k){
     var st=Object.prototype.hasOwnProperty.call(S.stk,k)?S.stk[k]:0,sl=S.sal[k],sv=S.sv&&S.sv[k];
     var nmx=S.nm[k]||pn[k]||'';if(!P.x&&/^(DI|STP|CP|J)\//i.test(nmx)){excl++;return}
     var ci=sv?sv[1]:sl?sl[2]:-1,cat=dn(ci)||(S.icat&&S.icat[k])||'(tanpa info kategori)';if(st>0&&!sv)noinfo++;
-    items.push({k:k,d:S.nm[k]||pn[k]||'',c:cat,st:st,sv:sv?sv[0]:0,q:sl?sl[0]:0,v:sl?sl[1]:0,cons:(sv?sv[3]:0)||(sl?sl[4]:0)||0,cv:null,m:0,t:'',o:false,cl:S.cls&&Object.keys(S.cls).length?(S.cls[k]||'D'):'',nw:!!(S.nw&&S.nw[k]),ab:!!((S.cage&&S.cage[k])||(S.cls&&S.cls[k])),rs:!!(S.rep&&S.rep[k]),mx:S.rep&&S.rep[k]?S.rep[k][1]:-1,ov:S.rep&&S.rep[k]&&st>S.rep[k][1]?st-S.rep[k][1]:(S.rep&&S.rep[k]?0:-1),sa:S.cage&&S.cage[k]?S.cage[k][0]:-1,ia:S.cage&&S.cage[k]?S.cage[k][1]:-1,mb:(S.mb&&S.mb[k])||'',pl:pls[k]||[],vn:vendOf(k)[0],vni:!!vendOf(k)[2],vt:vendOf(k)[1],vti:!!vendOf(k)[3]})});
+    items.push({k:k,d:S.nm[k]||pn[k]||'',c:cat,st:st,sv:sv?sv[0]:0,q:sl?sl[0]:0,v:sl?sl[1]:0,cons:(sv?sv[3]:0)||(sl?sl[4]:0)||0,cv:null,m:0,t:'',o:false,cl:hasCls?(S.cls[k]||'D'):'',nw:!!(S.nw&&S.nw[k]),ab:!!((S.cage&&S.cage[k])||(S.cls&&S.cls[k])),rs:!!(S.rep&&S.rep[k]),mx:S.rep&&S.rep[k]?S.rep[k][1]:-1,ov:S.rep&&S.rep[k]&&st>S.rep[k][1]?st-S.rep[k][1]:(S.rep&&S.rep[k]?0:-1),sa:S.cage&&S.cage[k]?S.cage[k][0]:-1,ia:S.cage&&S.cage[k]?S.cage[k][1]:-1,mb:(S.mb&&S.mb[k])||'',pl:pls[k]||[],vn:vendOf(k)[0],vni:!!vendOf(k)[2],vt:vendOf(k)[1],vti:!!vendOf(k)[3]})});
   var tv=0,sellers=items.filter(function(i){return i.q>0});sellers.forEach(function(i){tv+=i.v});
   sellers.sort(function(a,b){return b.v-a.v});var cum=0,lim=tv*P.f/100;
   sellers.forEach(function(i){var before=cum;cum+=i.v;i.fast=before<lim});
