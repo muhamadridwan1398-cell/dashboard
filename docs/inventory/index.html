@@ -350,7 +350,7 @@ table.dd td.n{text-align:right}
   <div class="kpi hide" id="mkpi" aria-label="Fast and dead moving summary"></div>
   <div class="card hide" id="mrec">
     <h2>Summary per category <span style="font-weight:400;color:var(--mut)">· items in stock per group, stock from SQV</span></h2>
-    <div class="dt"><table class="dd"><thead><tr><th>Category</th><th style="text-align:right">Fast</th><th style="text-align:right">Normal</th><th style="text-align:right">Slow</th><th style="text-align:right">Dead</th><th style="text-align:right">Total items</th><th style="text-align:right">Stock value</th><th style="text-align:right">Dead stock value</th><th style="text-align:right">% dead</th></tr></thead><tbody id="mrb"></tbody></table></div>
+    <div class="dt"><table class="dd"><thead><tr><th>Category</th><th style="text-align:right">Fast</th><th style="text-align:right">Normal</th><th style="text-align:right">Slow</th><th style="text-align:right">Dead</th><th style="text-align:right">Not sold yet</th><th style="text-align:right">Total items</th><th style="text-align:right">Stock value</th><th style="text-align:right">Dead stock value</th><th style="text-align:right">% dead</th></tr></thead><tbody id="mrb"></tbody></table></div>
   </div>
   <div class="card hide" id="mcard">
     <h2>Moving item detail <span id="mcount" style="font-weight:400;color:var(--mut)"></span></h2>
@@ -358,6 +358,7 @@ table.dd td.n{text-align:right}
       <label style="font-size:13.5px">Sales period from <input id="mpa" type="date"></label><label style="font-size:13.5px">to <input id="mpb" type="date"></label><label style="font-size:13.5px;display:flex;align-items:center;gap:6px"><input id="mpx" type="checkbox"> Include DI/ STP/ CP/ J/ items (store responsibility)</label><span id="mpdn" style="font-size:13.5px;color:var(--mut)"></span>
       <label style="font-size:13.5px">Fast = top % of sales value <input id="mpf" type="number" min="1" max="100" step="1" style="width:66px;text-align:right"></label>
       <label style="font-size:13.5px">Slow = stock cover over (days) <input id="mps" type="number" min="1" step="1" style="width:76px;text-align:right"></label>
+      <label style="font-size:13.5px">Dead = no sales and last inbound over (days) <input id="mpn" type="number" min="1" step="1" style="width:76px;text-align:right"></label>
     </div>
     <div id="mrest">
     <div class="flt">
@@ -802,7 +803,7 @@ function mvFromSqv(r,m){
   S.sv=sv;persistMv();
 }
 function mvDays(){var a=S.meta.salFrom,b=S.meta.salTo;if(!a||!b)return 0;var d=Math.round((Date.parse(b)-Date.parse(a))/864e5)+1;return d>0?d:0}
-function mvParams(){var p={d:mvDays(),f:80,s:180,x:0};try{var o=JSON.parse(localStorage.getItem(MPKEY)||'{}');['f','s'].forEach(function(k){if(o[k]>0)p[k]=+o[k]});p.x=o.x?1:0}catch(e){}return p}
+function mvParams(){var p={d:mvDays(),f:80,s:180,n:90,x:0};try{var o=JSON.parse(localStorage.getItem(MPKEY)||'{}');['f','s','n'].forEach(function(k){if(o[k]>0)p[k]=+o[k]});p.x=o.x?1:0}catch(e){}return p}
 function mvCalc(){
   if(!S.sal||!S.stk||!mvDays())return null;
   var P=mvParams(),keys={},items=[],noinfo=0,excl=0,dn=function(i){return i>=0&&S.dict[i]!==undefined?S.dict[i]:''};
@@ -831,10 +832,10 @@ function mvCalc(){
   sellers.forEach(function(i){var before=cum;cum+=i.v;i.fast=before<lim});
   items.forEach(function(i){
     i.m=i.q/P.d*30;i.cv=i.st>0&&i.q>0?i.st/(i.q/P.d):null;i.o=i.fast&&i.st<=0;
-    if(i.q<=0)i.t='dead';else if(i.fast)i.t='fast';else if(i.cv!==null&&i.cv>P.s)i.t='slow';else i.t='norm'});
+    if(i.q<=0)i.t=(i.st>0&&i.sa>=0&&i.sa<=P.n)?'newd':'dead';else if(i.fast)i.t='fast';else if(i.cv!==null&&i.cv>P.s)i.t='slow';else i.t='norm'});
   return {P:P,items:items,noinfo:noinfo,excl:excl,tv:tv}
 }
-var MTX={fast:'Fast moving',norm:'Normal',slow:'Slow moving',dead:'Dead moving',newd:'New item, not sold yet'},MCL={fast:'#1e7a4a',norm:'#33414f',slow:'#c98a1b',dead:'#b3261e',newd:'#2f6fb0'};
+var MTX={fast:'Fast moving',norm:'Normal',slow:'Slow moving',dead:'Dead moving',newd:'Not sold yet'},MCL={fast:'#1e7a4a',norm:'#33414f',slow:'#c98a1b',dead:'#b3261e',newd:'#2f6fb0'};
 function mvFiltered(){
   if(!MC)return [];var q=MF.q.toLowerCase();
   return MC.items.filter(function(i){
@@ -854,7 +855,7 @@ function mvFiltered(){
 }
 function renderMv(){
   MC=mvCalc();var P=mvParams();
-  $('#mpa').value=S.meta.salFrom||'';$('#mpb').value=S.meta.salTo||'';$('#mpf').value=P.f;$('#mpx').checked=!!P.x;$('#mps').value=P.s;$('#mpdn').textContent=P.d?'= '+nf(P.d)+' days':'';
+  $('#mpa').value=S.meta.salFrom||'';$('#mpb').value=S.meta.salTo||'';$('#mpf').value=P.f;$('#mpx').checked=!!P.x;$('#mps').value=P.s;$('#mpn').value=P.n;$('#mpdn').textContent=P.d?'= '+nf(P.d)+' days':'';
   if(!MC){['#mkpi','#mrec','#mcard'].forEach(function(x){$(x).classList.add('hide')});$('#mmsgc').classList.remove('hide');
     if(S.sal&&S.stk&&!mvDays()){$('#mcard').classList.remove('hide');$('#mmsgc').classList.remove('hide');$('#mmsg').innerHTML='<b style="color:#b3261e">Last step: fill in the sales period.</b> The sales file has no extraction date, so pick the start and end dates of the data you pulled (e.g. the last 6 months) in the <b>Sales period from … to …</b> box below. The table appears once both dates are filled. Average sales and the fast or dead status are calculated from this period.';
       $('#mrest').classList.add('hide');$('#mcount').textContent='';return}
@@ -867,14 +868,13 @@ function renderMv(){
   FR.forEach(function(i){if(!(i.st>0))return;
     var r=rec[i.c]||(rec[i.c]={fast:0,norm:0,slow:0,dead:0,newd:0,n:0,v:0,dv:0});
     {r[i.t]++;r.n++;r.v+=i.sv;if(i.t==='dead')r.dv+=i.sv}});
-  var dnw=I.filter(function(i){return i.t==='dead'&&i.st>0&&i.nw}).length;
   var kb=function(l,n,s,c){return '<button type="button" data-ms="'+c+'"><span class="l">'+l+'</span><span class="n'+(c==='dead'||c==='out'?' y':'')+'">'+nf(n)+'</span><span class="s">'+s+'</span></button>'};
   var rp=function(v){return 'Rp '+nf(Math.round(v/1e6))+' jt'};
-  $('#mkpi').innerHTML=kb('Fast moving',g.fast[0],'stock '+rp(g.fast[1]),'fast')+kb('Normal',g.norm[0],'stock '+rp(g.norm[1]),'norm')+kb('Slow moving',g.slow[0],'stock '+rp(g.slow[1]),'slow')+kb('Dead moving',g.dead[0],'stock '+rp(g.dead[1])+(dnw?' · '+nf(dnw)+' new item':''),'dead')+kb('Fast, No Stock',out,'sales '+rp(outv),'out');
+  $('#mkpi').innerHTML=kb('Fast moving',g.fast[0],'stock '+rp(g.fast[1]),'fast')+kb('Normal',g.norm[0],'stock '+rp(g.norm[1]),'norm')+kb('Slow moving',g.slow[0],'stock '+rp(g.slow[1]),'slow')+kb('Dead moving',g.dead[0],'stock '+rp(g.dead[1])+' · last inbound over '+nf(P.n)+' days','dead')+kb('Not sold yet',g.newd[0],'stock '+rp(g.newd[1])+' · last inbound within '+nf(P.n)+' days','newd')+kb('Fast, No Stock',out,'sales '+rp(outv),'out');
   var cs=Object.keys(rec).sort(function(a,b){return rec[b].v-rec[a].v}),tot={fast:0,norm:0,slow:0,dead:0,newd:0,n:0,v:0,dv:0},rh='';
   cs.forEach(function(c){var r=rec[c];['fast','norm','slow','dead','newd','n','v','dv'].forEach(function(k){tot[k]+=r[k]});
-    rh+='<tr><td>'+esc(c)+'</td><td class="n">'+nf(r.fast)+'</td><td class="n">'+nf(r.norm)+'</td><td class="n">'+nf(r.slow)+'</td><td class="n">'+nf(r.dead)+'</td><td class="n">'+nf(r.n)+'</td><td class="n">'+nf(Math.round(r.v))+'</td><td class="n">'+nf(Math.round(r.dv))+'</td><td class="n">'+(r.v?(r.dv/r.v*100).toFixed(1).replace('.',',')+'%':'–')+'</td></tr>'});
-  rh+='<tr class="cc"><td><b>Total</b></td><td class="n"><b>'+nf(tot.fast)+'</b></td><td class="n"><b>'+nf(tot.norm)+'</b></td><td class="n"><b>'+nf(tot.slow)+'</b></td><td class="n"><b>'+nf(tot.dead)+'</b></td><td class="n"><b>'+nf(tot.n)+'</b></td><td class="n"><b>'+nf(Math.round(tot.v))+'</b></td><td class="n"><b>'+nf(Math.round(tot.dv))+'</b></td><td class="n"><b>'+(tot.v?(tot.dv/tot.v*100).toFixed(1).replace('.',',')+'%':'–')+'</b></td></tr>';
+    rh+='<tr><td>'+esc(c)+'</td><td class="n">'+nf(r.fast)+'</td><td class="n">'+nf(r.norm)+'</td><td class="n">'+nf(r.slow)+'</td><td class="n">'+nf(r.dead)+'</td><td class="n">'+nf(r.newd)+'</td><td class="n">'+nf(r.n)+'</td><td class="n">'+nf(Math.round(r.v))+'</td><td class="n">'+nf(Math.round(r.dv))+'</td><td class="n">'+(r.v?(r.dv/r.v*100).toFixed(1).replace('.',',')+'%':'–')+'</td></tr>'});
+  rh+='<tr class="cc"><td><b>Total</b></td><td class="n"><b>'+nf(tot.fast)+'</b></td><td class="n"><b>'+nf(tot.norm)+'</b></td><td class="n"><b>'+nf(tot.slow)+'</b></td><td class="n"><b>'+nf(tot.dead)+'</b></td><td class="n"><b>'+nf(tot.newd)+'</b></td><td class="n"><b>'+nf(tot.n)+'</b></td><td class="n"><b>'+nf(Math.round(tot.v))+'</b></td><td class="n"><b>'+nf(Math.round(tot.dv))+'</b></td><td class="n"><b>'+(tot.v?(tot.dv/tot.v*100).toFixed(1).replace('.',',')+'%':'–')+'</b></td></tr>';
   $('#mrb').innerHTML=rh;
   mvBuildMs(cs);
   document.querySelectorAll('#mth th').forEach(function(th){var k=th.getAttribute('data-ms'),t=th.textContent.replace(/ [▲▼]$/,'');th.textContent=t+(MS.k===k?(MS.d<0?' ▼':' ▲'):'')});
@@ -883,14 +883,14 @@ function renderMv(){
   $('#mb').innerHTML=h||'<tr><td colspan="21" style="padding:18px;color:var(--mut)">No data.</td></tr>';
   $('#mcount').textContent='· '+nf(rows.length)+' items';
   $('#mw').innerHTML=(rows.length>MLIM?'The screen shows the first '+nf(MLIM)+' items. Download Excel for all '+nf(rows.length)+' items matching the filters.':'')+(MC.noinfo?'<br><b style="color:#b3261e">'+nf(MC.noinfo)+' items in stock have no name or category from SQV. Re-upload the SQV file to fix this.</b>':'')+(!S.cage?'<br><b style="color:#b3261e">Stock age and New Item are not loaded. Upload the Report ABCD Class file (.csv) in the Data box.</b>':'');
-  $('#mn').innerHTML=''+'<b>How to read.</b> Sales come from file '+esc(S.meta.sal||'sales')+' divided by the period of '+nf(P.d)+' days ('+esc(S.meta.salFrom)+' to '+esc(S.meta.salTo)+'). Stock and stock value come from SQV. <b>Dead moving</b>: there is stock in SQV but no sales during the period. <b>Fast moving</b>: the items with the highest sales value that together reach '+P.f+'% of total sales value. <b>Slow moving</b>: not fast, and stock cover is more than '+nf(P.s)+' days at the average sales rate. The columns <b>New item</b>, <b>Stock age</b> (days since the last inbound), <b>Item age</b> (days since the first inbound), and <b>Class ABCD</b> (Function Class; items not in the file are treated as Class D) come from the Report ABCD Class file. Column <b>Repsys</b>: Repsys = the item is in the Replenishment Calculation by Date file (store assortment, calculated by the replenishment system); Non Repsys = not in that file. <b>Vendor Name</b> and <b>Vendor Type</b> come from the Replenishment file (or PO for the vendor name); items without a vendor get the vendor and type most used by the same Master Brand (shown in grey italics). The dead moving list is sorted by oldest stock age. New items that have not sold yet still count as dead moving; use the New item filter to separate them. <b>Normal</b>: the rest. Stock cover (days) = stock ÷ average sales per day. Negative stock is not counted as stock. The cards and summary only count items that have stock in SQV. Fast, No Stock = fast moving items whose SQV stock is zero or negative, candidates to order. Items that have sold but have no stock are shown in the list below.'
+  $('#mn').innerHTML=''+'<b>How to read.</b> Sales come from file '+esc(S.meta.sal||'sales')+' divided by the period of '+nf(P.d)+' days ('+esc(S.meta.salFrom)+' to '+esc(S.meta.salTo)+'). Stock and stock value come from SQV. <b>Dead moving</b> (per the company guide, dead stock store): there is stock in SQV, no sales during the period, and the last inbound is more than '+nf(P.n)+' days ago (default 90 days = 3 months; for items with no stock age data it is dead directly). <b>Not sold yet</b>: stock in SQV and no sales, but the last inbound is within '+nf(P.n)+' days, so it has not had enough time to sell; it is not counted as dead. Use the Stock age filter, with 181 days or more, to see national dead stock (6 months). <b>Fast moving</b>: the items with the highest sales value that together reach '+P.f+'% of total sales value. <b>Slow moving</b>: not fast, and stock cover is more than '+nf(P.s)+' days at the average sales rate. The columns <b>New item</b>, <b>Stock age</b> (days since the last inbound), <b>Item age</b> (days since the first inbound), and <b>Class ABCD</b> (Function Class; items not in the file are treated as Class D) come from the Report ABCD Class file. Column <b>Repsys</b>: Repsys = the item is in the Replenishment Calculation by Date file (store assortment, calculated by the replenishment system); Non Repsys = not in that file. <b>Vendor Name</b> and <b>Vendor Type</b> come from the Replenishment file (or PO for the vendor name); items without a vendor get the vendor and type most used by the same Master Brand (shown in grey italics). The dead moving list is sorted by oldest stock age.  <b>Normal</b>: the rest. Stock cover (days) = stock ÷ average sales per day. Negative stock is not counted as stock. The cards and summary only count items that have stock in SQV. Fast, No Stock = fast moving items whose SQV stock is zero or negative, candidates to order. Items that have sold but have no stock are shown in the list below.'
       +(MC.excl?'<br>'+nf(MC.excl)+' items starting with DI/, STP/, CP/, or J/ are not counted because they are the store\'s responsibility. Tick Include above to add them.':'');
 }
 document.addEventListener('click',function(e){var th=e.target.closest&&e.target.closest('#mth th');if(th){var k=th.getAttribute('data-ms');if(MS.k===k)MS.d=-MS.d;else{MS.k=k;MS.d=/^(k|d|c|t)$/.test(k)?1:-1}renderMv();return}var b=e.target.closest&&e.target.closest('#mkpi button[data-ms]');if(b){MF.s=[b.getAttribute('data-ms')];renderMv()}});
 $('#mpx').onchange=function(){var o={};try{o=JSON.parse(localStorage.getItem(MPKEY)||'{}')}catch(e){}o.x=this.checked?1:0;try{localStorage.setItem(MPKEY,JSON.stringify(o))}catch(e){}renderMv()};
-['#mpf:f','#mps:s'].forEach(function(x){var a=x.split(':');$(a[0]).onchange=function(){var o={};try{o=JSON.parse(localStorage.getItem(MPKEY)||'{}')}catch(e){}var v=parseFloat(this.value);if(v>0)o[a[1]]=v;if(a[1]==='f'&&o.f>100)o.f=100;try{localStorage.setItem(MPKEY,JSON.stringify(o))}catch(e){}renderMv()}});
+['#mpf:f','#mps:s','#mpn:n'].forEach(function(x){var a=x.split(':');$(a[0]).onchange=function(){var o={};try{o=JSON.parse(localStorage.getItem(MPKEY)||'{}')}catch(e){}var v=parseFloat(this.value);if(v>0)o[a[1]]=v;if(a[1]==='f'&&o.f>100)o.f=100;try{localStorage.setItem(MPKEY,JSON.stringify(o))}catch(e){}renderMv()}});
 var mvPer=function(){S.meta.salFrom=$('#mpa').value;S.meta.salTo=$('#mpb').value;persistMv();persist();renderMv();if(!$('#tab-dc').classList.contains('hide'))renderDc();if(mvDays())shSave()};$('#mpa').onchange=mvPer;$('#mpb').onchange=mvPer;
-var MOPT={s:[['fast','Fast moving'],['norm','Normal'],['slow','Slow moving'],['dead','Dead moving'],['out','Fast moving, No Stock']],a:[['0','0 - 30 days'],['1','31 - 90 days'],['2','91 - 180 days'],['3','181 - 365 days'],['4','Over 365 days'],['x','No stock age data']],p:[['Y','Repsys'],['N','Non Repsys']],l:[['Y','Plano'],['N','Non Plano']],n:[['Y','New item'],['N','Not a new item'],['X','Not in ABCD Class']],t:[['R','Retail'],['K','Consignment']],k:[['A','Class A'],['B','Class B'],['C','Class C'],['D','Class D (including no class)']]},MSIG='';
+var MOPT={s:[['fast','Fast moving'],['norm','Normal'],['slow','Slow moving'],['dead','Dead moving'],['newd','Not sold yet'],['out','Fast moving, No Stock']],a:[['0','0 - 30 days'],['1','31 - 90 days'],['2','91 - 180 days'],['3','181 - 365 days'],['4','Over 365 days'],['x','No stock age data']],p:[['Y','Repsys'],['N','Non Repsys']],l:[['Y','Plano'],['N','Non Plano']],n:[['Y','New item'],['N','Not a new item'],['X','Not in ABCD Class']],t:[['R','Retail'],['K','Consignment']],k:[['A','Class A'],['B','Class B'],['C','Class C'],['D','Class D (including no class)']]},MSIG='';
 function mvMsText(el){var k=el.getAttribute('data-k'),a=MF[k],o=el.querySelectorAll('input'),nm=[];o.forEach(function(x){if(x.checked)nm.push(x.parentNode.textContent.trim())});
   el.querySelector('summary').textContent=el.getAttribute('data-l')+': '+(!a.length?'All':nm.length<=2?nm.join(', '):nm.length+' selected')}
 function mvBuildMs(cs){
@@ -911,10 +911,10 @@ $('#mbx').onclick=function(){
   var dr=[['Item No','Description','Category','Master Brand','Vendor Name','Vendor Type','Status','No Stock','Consignment','New item','Class ABCD','Repsys','Plano','Max repsys','Over Max (stock - Max)','Stock age (days)','Item age (days)','Stock','Stock value','Sold','Sales value','Average per month','Stock cover (days)'].map(function(t){return T(t,1)})];
   rows.forEach(function(i){dr.push([T(i.k,2),T(i.d,2),T(i.c,2),T(i.mb||'-',2),T(i.vn||'-',2),T(i.vt||'-',2),T(MTX[i.t],2),T(i.o?'Yes':'No',2),T(i.cons?'Yes':'No',2),T(i.nw?'Yes':'No',2),T(i.cl||'-',2),T(i.rs?'Repsys':'Non Repsys',2),T(S.plano?(i.pl.length?'Plano':'Non Plano'):'-',2),i.mx<0?'':T(i.mx,3),i.ov<0?'':T(i.ov,3),i.sa<0?'':T(i.sa,3),i.ia<0?'':T(i.ia,3),T(i.st,3),T(i.sv,3),T(i.q,3),T(i.v,3),i.q?Math.round(i.m*10)/10:'',i.cv===null?'':T(Math.round(i.cv),3)])});
   var rc={};rows.forEach(function(i){if(i.st>0){var r=rc[i.c]||(rc[i.c]={fast:0,norm:0,slow:0,dead:0,newd:0,n:0,v:0,dv:0});r[i.t]++;r.n++;r.v+=i.sv;if(i.t==='dead')r.dv+=i.sv}});
-  var rr=[['Category','Fast','Normal','Slow','Dead','Total item','% Dead (item)','Stock value (Rp)','Dead stock value (Rp)','% Dead (value)'].map(function(t){return T(t,1)})],tt={fast:0,norm:0,slow:0,dead:0,n:0,v:0,dv:0},pc=function(a,b){return b?a/b:''};
-  Object.keys(rc).sort(function(a,b){return rc[b].v-rc[a].v}).forEach(function(c){var r=rc[c];['fast','norm','slow','dead','n','v','dv'].forEach(function(k){tt[k]+=r[k]});rr.push([T(c,2),T(r.fast,3),T(r.norm,3),T(r.slow,3),T(r.dead,3),T(r.n,3),T(pc(r.dead,r.n),20),T(Math.round(r.v),3),T(Math.round(r.dv),3),T(pc(r.dv,r.v),20)])});
-  rr.push([T('Total',16),T(tt.fast,14),T(tt.norm,14),T(tt.slow,14),T(tt.dead,14),T(tt.n,14),T(pc(tt.dead,tt.n),15),T(Math.round(tt.v),14),T(Math.round(tt.dv),14),T(pc(tt.dv,tt.v),15)]);
-  xsave(xbuild([{name:'Category summary',w:[28,10,10,10,10,14,13,20,22,14],fz:1,rows:rr,h:{0:32}},{name:'Item moving',w:[13,46,24,20,30,12,15,12,13,9,11,12,11,12,16,15,13,13,16,12,18,14,14],fz:1,af:'A1:W'+dr.length,rows:dr,h:{0:30}}]),'Inventory_Moving_'+today()+'.xlsx');
+  var rr=[['Category','Fast','Normal','Slow','Dead','Not sold yet','Total item','% Dead (item)','Stock value (Rp)','Dead stock value (Rp)','% Dead (value)'].map(function(t){return T(t,1)})],tt={fast:0,norm:0,slow:0,dead:0,newd:0,n:0,v:0,dv:0},pc=function(a,b){return b?a/b:''};
+  Object.keys(rc).sort(function(a,b){return rc[b].v-rc[a].v}).forEach(function(c){var r=rc[c];['fast','norm','slow','dead','newd','n','v','dv'].forEach(function(k){tt[k]+=r[k]});rr.push([T(c,2),T(r.fast,3),T(r.norm,3),T(r.slow,3),T(r.dead,3),T(r.newd,3),T(r.n,3),T(pc(r.dead,r.n),20),T(Math.round(r.v),3),T(Math.round(r.dv),3),T(pc(r.dv,r.v),20)])});
+  rr.push([T('Total',16),T(tt.fast,14),T(tt.norm,14),T(tt.slow,14),T(tt.dead,14),T(tt.newd,14),T(tt.n,14),T(pc(tt.dead,tt.n),15),T(Math.round(tt.v),14),T(Math.round(tt.dv),14),T(pc(tt.dv,tt.v),15)]);
+  xsave(xbuild([{name:'Category summary',w:[28,10,10,10,10,14,14,13,20,22,14],fz:1,rows:rr,h:{0:32}},{name:'Item moving',w:[13,46,24,20,30,12,15,12,13,9,11,12,11,12,16,15,13,13,16,12,18,14,14],fz:1,af:'A1:W'+dr.length,rows:dr,h:{0:30}}]),'Inventory_Moving_'+today()+'.xlsx');
   say('✔ Excel diunduh ('+nf(rows.length)+' item sesuai filter, periode '+nf(P.d)+' hari).');
 };
 
