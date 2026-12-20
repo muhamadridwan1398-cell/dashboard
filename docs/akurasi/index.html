@@ -196,6 +196,45 @@ html body:not(.capture-mode) #greySummaryGrid tfoot td:first-child{letter-spacin
 @media(max-width:900px){#greyProgPanel .gpcs{grid-template-columns:minmax(0,1fr)}}
 #greyProgPanel .gpset{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}#greyProgPanel .gperr{color:#b42318;font-size:13px;margin:6px 0}
 @media(max-width:640px){#greyProgPanel .gpv{font-size:11px}#greyProgPanel .gpv td,#greyProgPanel .gpv th{padding:6px 2px}#greyProgPanel .gpv .gpq{padding-right:4px}#greyProgPanel .gpt{margin-inline:-4px}#greyProgPanel .gpv .gpth{max-width:none;margin:0;white-space:normal;line-height:1.2}#greyProgPanel .gpv .gpq{min-width:0}#greyProgPanel .gpv th:first-child,#greyProgPanel .gpv td:first-child{padding-left:6px}#greyProgPanel .gpv thead th{letter-spacing:0;font-size:10px}#greyProgPanel .gpv td:nth-child(2){max-width:80px;white-space:normal;word-break:normal;font-size:10px}#greyProgPanel .gpv .gpsub td:first-child{white-space:normal}#greyProgPanel .gpt .gpcmp{display:none}#greyProgPanel .gpt th,#greyProgPanel .gpt td{padding:8px 7px}#greyProgPanel .gpth{white-space:normal;max-width:96px;margin-left:auto}#greyProgPanel .gpd>div{min-width:0;width:100%}#greyProgPanel .gpd .ar{display:none}}
+
+/* calm pass: flat navy header, white panels, no gradient chrome, sentence-case labels */
+html body:not(.capture-mode){background:#eef2f6}
+html body:not(.capture-mode) .top{background:#14284b;border-radius:10px;box-shadow:none;padding:16px 22px}
+html body:not(.capture-mode) .top:before,html body:not(.capture-mode) .top:after{display:none}
+html body:not(.capture-mode) .top .small{backdrop-filter:none;background:rgba(255,255,255,.14)}
+html body:not(.capture-mode) .panel{border-radius:10px!important;background:#fff;box-shadow:0 1px 2px rgba(15,43,70,.06)}
+html body:not(.capture-mode) .panel h2:before{display:none}
+html body:not(.capture-mode) button{background:#14284b;box-shadow:none;border-radius:8px!important}
+html body:not(.capture-mode) button:hover{filter:brightness(1.15)}
+html body:not(.capture-mode) .snapshot button{backdrop-filter:none}
+html body:not(.capture-mode) .page-tabs{background:#e3e9f0;border-radius:10px}
+html body:not(.capture-mode) .page-tabs button{border-radius:7px!important;text-transform:none!important;letter-spacing:0!important;font-size:14px}
+html body:not(.capture-mode) .page-tabs button.active{color:#14284b!important;box-shadow:0 1px 2px rgba(15,43,70,.15)!important}
+html body:not(.capture-mode) .card{border-radius:10px!important;box-shadow:0 1px 2px rgba(15,43,70,.06)}
+html body:not(.capture-mode) .card:hover{transform:none;box-shadow:0 1px 2px rgba(15,43,70,.06)}
+html body:not(.capture-mode) .card:before{display:none}
+html body:not(.capture-mode) #accuracyCards .card:nth-child(1) .value{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--navy)}
+html body:not(.capture-mode) .card .label{text-transform:none!important;letter-spacing:0!important;font-size:13px;color:#5b6b82}
+html body:not(.capture-mode) th{text-transform:none;letter-spacing:0;font-size:12.5px!important;font-weight:700;background:#e9eef3!important;color:#14284b!important}
+html body:not(.capture-mode) #accuracyCards .card.hero{color:#14284b;background:#f3f7fc;border:1px solid #c9d6e6;box-shadow:0 1px 2px rgba(15,43,70,.06)}
+html body:not(.capture-mode) #accuracyCards .card.hero.mid{background:#fff8e8;border-color:#ecd49b;box-shadow:0 1px 2px rgba(15,43,70,.06)}
+html body:not(.capture-mode) #accuracyCards .card.hero.lo{background:#fdf0ef;border-color:#eec0bd;box-shadow:0 1px 2px rgba(15,43,70,.06)}
+html body:not(.capture-mode) #accuracyCards .card.hero:after{display:none}
+html body:not(.capture-mode) #accuracyCards .card.hero .label,html body:not(.capture-mode) #accuracyCards .card.hero small{color:#4a5a70}
+html body:not(.capture-mode) #accuracyCards .card.hero .value{color:#14284b}
+html body:not(.capture-mode) #accuracyCards .card.hero.mid .value{color:#8a5600}
+html body:not(.capture-mode) #accuracyCards .card.hero.lo .value{color:#a3231b}
+html body:not(.capture-mode) #accuracyCards .card.hero .hero-chip{background:#fff;border:1px solid currentColor;backdrop-filter:none;color:#4a5a70}
+html body:not(.capture-mode) #accuracyCards .card.hero.mid .hero-chip{color:#8a5600}
+html body:not(.capture-mode) #accuracyCards .card.hero.lo .hero-chip{color:#a3231b}
+html body:not(.capture-mode) #accuracyCards .card.hero .hero-bar{background:rgba(20,40,75,.12)}
+html body:not(.capture-mode) #accuracyCards .card.hero .hero-bar i{background:#14284b}
+html body:not(.capture-mode) #accuracyCards .card.hero.mid .hero-bar i{background:#d08a00}
+html body:not(.capture-mode) #accuracyCards .card.hero.lo .hero-bar i{background:#c93a3f}
+html body:not(.capture-mode) #accuracyCards .card.hero .hero-bar b{background:#14284b}
+html body:not(.capture-mode) #greySummaryGrid tfoot tr td,html body:not(.capture-mode) #greySummaryGrid tfoot tr td:last-child{background:#14284b!important}
+html body:not(.capture-mode) button:focus-visible,html body:not(.capture-mode) select:focus-visible,html body:not(.capture-mode) input:focus-visible{outline:2px solid #14284b;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#14284b"><link rel="icon" type="image/svg+xml" href="../icons/icon.svg"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Q-BIG"><meta name="apple-mobile-web-app-status-bar-style" content="default"></head><body><main class="wrap">
 <div class="top"><div><h1>Dashboard Akurasi WMS vs NAV</h1><div class="small" style="font-weight:700;margin:0 0 5px">Created Ridwan</div></div><div class="snapshot"><button id="screenshotMode" class="secondary" type="button" title="Langsung simpan tampilan akurasi sebagai gambar PNG">📷 Simpan gambar</button><button id="downloadScreenshot" type="button" hidden>Unduh PNG</button></div></div>
 <section class="panel upload-panel collapsed" id="uploadPanel"><div class="sectionhead"><div><h2>UPLOAD DATA</h2><div class="small up-desc">Gunakan dua laporan dengan site dan tanggal yang sama. Laporan WMS vs NAV boleh diganti Inventory Movement (qty NAV = Ending Balance). Stok per lokasi tetap diupload. Master Brand dibaca otomatis dari Inventory Movement; kalau pakai WMS vs NAV, upload file referensi yang punya kolom Item dan Master Brand (mis. Stock Qty and Value). Master Brand tersimpan untuk upload berikutnya.</div></div><button id="uploadToggle" class="secondary" type="button" aria-expanded="false" aria-controls="uploadPanel">Buka ▾</button></div><div class="upload-grid"><div class="field"><label for="wmsUpload">Laporan WMS vs NAV (.xlsx)</label><input type="file" id="wmsUpload" accept=".xlsx"></div><div class="field"><label for="mvUpload">Inventory Movement (.xlsx) <span style="font-weight:500;color:var(--muted,#6b7a90)">opsional, pengganti WMS vs NAV</span></label><input type="file" id="mvUpload" accept=".xlsx"></div><div class="field"><label for="locationUpload">Stok per lokasi dan lot (.xlsx)</label><input type="file" id="locationUpload" accept=".xlsx"></div><div class="field"><label for="mbUpload">Referensi Master Brand (.xlsx) <span style="font-weight:500;color:var(--muted,#6b7a90)">opsional</span></label><input type="file" id="mbUpload" accept=".xlsx"></div></div><div class="actions"><button id="applyUpload" disabled>Generate</button><button id="resetDemo" class="secondary">Gunakan data awal</button></div><div class="controls" style="margin-top:12px"><div class="field" hidden><button id="saveSharedData" type="button" hidden>Simpan data</button><button id="reloadSharedData" class="secondary" type="button">Ambil data terbaru</button><span id="sharedDataStatus" class="small">Data terbaru belum diperiksa.</span></div><div id="uploadMessage" class="small" style="margin-top:10px">Memakai data awal.</div><div id="lastUploadTime" class="small" style="margin-top:5px;color:var(--muted)">Waktu pembaruan tampil setelah data dimuat.</div><div id="uploadWarning" class="upload-warning" hidden></div></section>
