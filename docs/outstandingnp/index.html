@@ -676,6 +676,29 @@ th,.dscroll th,.fu th,.ct th,.dtb>table>thead>tr>th,.pgt thead th{font-family:va
  .fusum .ghost{grid-column:1/-1}
 }
 .fusum .num{font-weight:800}
+
+/* impeccable pass: sans numerals instead of mono, sentence-case labels, flat buttons, calmer cards */
+:root{--mono:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}
+.num,.tile .v,.bv,.ml,.pill,.tabs .c,.mk b,.mcell,.dnsq b,.fu td.id,.yax span,td{font-variant-numeric:tabular-nums}
+.tile .v{font-weight:700;letter-spacing:-.01em}
+.tabs button .tt small{font-size:12.5px}
+.eyebrow,.tile .l,.dsc .t,.dps b,.shotstage .shh-s{text-transform:none;letter-spacing:0}
+.tile .l{font-size:13px}.dsc .t{font-size:12.5px}.dps b{font-size:13px}
+th{text-transform:none;letter-spacing:0;font-size:12.5px}
+.dscroll th{font-weight:600}
+.btn.bigbtn.upd,#updbtn{background:var(--navy);background-image:none;box-shadow:none;border-radius:6px}
+#updbtn:hover{background:#1f3f6a}
+.tabs button{transition:background .15s,border-color .15s}
+.tabs button:hover{transform:none;box-shadow:0 1px 2px rgba(20,40,80,.08)}
+.tabs button[aria-selected="true"]{box-shadow:0 1px 2px rgba(20,40,80,.12)}
+.dsc{border-top:1px solid var(--line);border-radius:8px;position:relative;padding-left:14px}
+.dsc:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:0}
+.dsc .t span:first-child{display:inline-flex;align-items:center;gap:7px}
+.dsc .t span:first-child:before{content:"";width:8px;height:8px;border-radius:50%;background:#c3ccd9;flex:none}
+.dsc.ok .t span:first-child:before{background:#2f9e6b}.dsc.warn .t span:first-child:before{background:var(--warn)}.dsc.old .t span:first-child:before{background:var(--crit)}
+.dsc.old{background:#fffafa}.dsc.ok{background:#f7fbf9}
+.tiles .tile:focus-visible,.tabs button:focus-visible,.dsc:focus-visible{outline:2px solid var(--navy);outline-offset:-2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
 <div class="wrap">
