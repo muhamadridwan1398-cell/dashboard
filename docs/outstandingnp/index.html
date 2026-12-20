@@ -899,7 +899,7 @@ function load(raw,reportISO,store,isUpload){
   var m=String(reportISO).match(/(\d{4})-(\d{2})-(\d{2})T?(\d{2})?:?(\d{2})?/);
   S.reportDay=Math.floor(Date.UTC(+m[1],+m[2]-1,+m[3])/864e5);
   S.reportLabel=(+m[3])+' '+MON[+m[2]-1]+' '+m[1]+(m[4]?' pukul '+m[4]+'.'+m[5]:'');
-  S.store=store||'';S.isUpload=!!isUpload;
+  S.store='10038 - MITRA10 Q-BIG';S.isUpload=!!isUpload;
   S.rows=dedupe(raw.map(function(a){return norm(a,S.reportDay)}));applyDocs();
   S.mon={};S.open={};S.shown={};
   render();
