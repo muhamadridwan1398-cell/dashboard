@@ -650,6 +650,17 @@ th,.dscroll th,.fu th,.ct th,.dtb>table>thead>tr>th,.pgt thead th{font-family:va
 .fuhint{white-space:normal}
 .futool{border-radius:12px}
 
+
+.dflow{margin:10px 0 12px;background:#fff;border:1px solid #cfd8e6;border-radius:12px;padding:12px 14px;box-shadow:0 1px 2px rgba(15,35,70,.04)}
+.dfp{display:flex;align-items:center;gap:10px;font-size:13px;color:#475569;margin-bottom:10px}.dfp b{font-size:15px;color:#1d2735}
+.dfb{flex:1;height:8px;border-radius:4px;background:#e8edf4;overflow:hidden;min-width:60px}.dfb i{display:block;height:100%;background:#2f8f5b;border-radius:4px}.dfpc{font-weight:600;color:#1d2735;min-width:34px;text-align:right}
+.dfs{display:flex;gap:16px}
+.dfst{flex:1;position:relative;text-align:left;border:2px solid transparent;border-radius:10px;padding:10px 14px;cursor:pointer;font:inherit;min-width:0;display:block}
+.dfst:not(:last-child):after{content:"";position:absolute;right:-14px;top:50%;margin-top:-7px;border-left:8px solid #b6c2d4;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.dfst small{display:block;font-size:12.5px;font-weight:600}.dfst b{display:block;font-size:24px;line-height:1.25;font-weight:700}.dfst i{display:block;font-style:normal;font-size:11.5px;opacity:.8}
+.dfst:hover{filter:brightness(.97)}.dfst.on{border-color:#1f3a68;box-shadow:0 0 0 2px rgba(31,58,104,.15)}
+.dfst.s0{background:#eef1f5;color:#475569}.dfst.s1{background:#fdf1d8;color:#7a4a00}.dfst.s2{background:#fde6e4;color:#8a1f17}.dfst.s3{background:#e4f4ea;color:#1d5a35}.dfst.s4{background:#d9f1ea;color:#0b5a49}
+@media(max-width:760px){.dfs{flex-direction:column;gap:8px}.dfst:not(:last-child):after{display:none}.dfp{flex-wrap:wrap}}
 .fsw{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px;margin:10px 0 12px}
 .fsw .fsk{margin:0;padding:10px 14px;background:#fff;border:1px solid #cfd8e6;border-radius:10px;align-items:center;box-shadow:0 1px 2px rgba(15,35,70,.04)}
 .fsw .fsk .t{width:auto;flex:0 0 auto;padding-right:10px;margin-right:2px;border-right:1px solid #d8e0ec;line-height:28px}
@@ -1936,8 +1947,9 @@ function detailAll(rows){
   h+='<div class="mk"><span><b>'+fmt(st.n)+'</b> NP OTS</span>'+(per.ga||per.gk?(function(){var u=new Set();['ga','gk'].forEach(function(k){if(per[k])per[k].forEach(function(v){u.add(v)})});return '<span>Gudang <b>'+fmt(u.size)+'</b> NP<em class="mks"> · Amsen <b>'+fmt(per.ga?per.ga.size:0)+'</b> · Kirim <b>'+fmt(per.gk?per.gk.size:0)+'</b></em></span>'})():'')+DTQ.filter(function(q){return q[0]!=='ga'&&q[0]!=='gk'&&per[q[0]]}).map(function(q){return '<span>'+DTL[q[0]]+' <b>'+fmt(per[q[0]].size)+'</b></span>'}).join('')+'<span>lewat PDD <b>'+fmt(st.late)+'</b> NP</span><span>telat &gt;14 hari <b>'+fmt(st.l14)+'</b> NP</span></div>';
   var fs0=0,ds0={siap:0,belum_fb:0,belum_siap:0,diterima:0,'':0};
   G.forEach(function(g){var n=FN['NP:'+g.np]||{};if(n.f)fs0++;ds0[DST.some(function(x){return x[0]===n.d})?n.d:'']++});
-  h+='<div class="fsw dsw"><div class="fsk"><span class="t">Follow up customer</span><span class="b ok">Sudah di-follow up <b>'+fmt(fs0)+'</b></span><span class="b no">Belum <b>'+fmt(G.length-fs0)+'</b></span><span class="b">dari '+fmt(G.length)+' NP</span></div>'+
-    '<div class="fsk"><span class="t">Status kirim</span><span class="b ok">Siap kirim <b>'+fmt(ds0.siap)+'</b></span><span class="b pt">Belum ada feedback <b>'+fmt(ds0.belum_fb)+'</b></span><span class="b no">RESCHEDULE <b>'+fmt(ds0.belum_siap)+'</b></span><span class="b ok">Sudah diterima cust <b>'+fmt(ds0.diterima)+'</b></span><span class="b">Belum diisi <b>'+fmt(ds0[''])+'</b></span></div></div>';
+  var fpc=G.length?Math.round(fs0*100/G.length):0,dsel=(S.dcol.dst||[]);
+  var FLOW=[['','Belum diisi','perlu follow up','s0'],['belum_fb','Belum ada feedback','menunggu customer','s1'],['belum_siap','RESCHEDULE','PDD diubah','s2'],['siap','Siap kirim','tinggal jadwalkan','s3'],['diterima','Sudah diterima cust','selesai','s4']];
+  h+='<div class="dflow"><div class="dfp"><span><b>'+fmt(fs0)+'</b> dari '+fmt(G.length)+' NP sudah di-follow up customer</span><div class="dfb" role="img" aria-label="Follow up '+fpc+' persen"><i style="width:'+Math.max(fpc,fs0?1:0)+'%"></i></div><span class="dfpc">'+fpc+'%</span></div><div class="dfs">'+FLOW.map(function(x){var m=DST.filter(function(d){return d[0]===x[0]})[0],lab=x[0]===''?'__blank__':(m?m[1]:x[1]),on=dsel.length===1&&dsel[0]===lab;return '<button type="button" class="dfst '+x[3]+(on?' on':'')+'" data-dflow="'+esc(lab)+'" aria-pressed="'+on+'" title="Filter tabel: '+esc(x[1])+'"><small>'+x[1]+'</small><b>'+fmt(ds0[x[0]])+'</b><i>'+x[2]+'</i></button>'}).join('')+'</div></div>';
   h+='<div class="dh"><h3>Detail no. NP</h3></div>';
   var dhd='<div class="fupdd" role="group" aria-label="Filter hari PDD"><button type="button" class="pdb'+(f.hd.length?'':' on')+'" data-dhd="all">Semua PDD</button>'+[0,1,2,3,4,5,6,7].map(function(n){return '<button type="button" class="pdb'+(f.hd.indexOf(String(n))>-1?' on':'')+'" data-dhd="'+n+'" title="'+(n?'PDD '+n+' hari lagi (hari kalender)':'PDD hari ini (Hari H)')+'">'+(n?'H-'+n:'Hari H')+' <span class="num">'+fmt(hdN[n]?hdN[n].size:0)+'</span></button>'}).join('')+'<button type="button" class="pdb pdl'+(f.hd.indexOf('L')>-1?' on':'')+'" data-dhd="L" title="NP yang PDD-nya sudah lewat dari hari ini">Late <span class="num">'+fmt(hdN.L?hdN.L.size:0)+'</span></button></div>';
   h+='<div class="futool"><div class="fuf">'+dhd+'<span class="fuvr"></span>'+TQ.map(tqBtn).join('')+'</div><div class="fusum"><span class="num">'+fmt(G.length)+' NP</span>'+fhMenu('dt')+fzMenu('dt')+'<button class="btn" type="button" data-dtx="1" title="Unduh daftar NP sesuai filter dan urutan yang sedang tampil">Unduh Excel</button>'+(anyF?'<button class="btn ghost" type="button" data-dtclear="1">Reset filter</button>':'')+'</div></div>';
@@ -2192,7 +2204,7 @@ function render(){
 /* ---------- interaksi ---------- */
 document.addEventListener('toggle',function(e){if(e.target.classList&&e.target.classList.contains('fzm'))S.fzOpen=e.target.open?e.target.dataset.fzt:'';if(e.target.classList&&e.target.classList.contains('fhm'))S.fhOpen=e.target.open?e.target.dataset.fht:''},true);
 document.addEventListener('change',function(e){var t=e.target;if(t.dataset&&t.dataset.fz){var tb=t.dataset.fzt,a=fzGet(tb).filter(function(k){return k!==t.dataset.fz});if(t.checked)a.push(t.dataset.fz);fzSet(tb,a);var sm=document.querySelector('.fzm[data-fzt="'+tb+'"] summary');if(sm)sm.innerHTML=fzLab(a);return}if(t.id==='pgfile'){var f=t.files&&t.files[0];t.value='';progSetFile(f);return}if(t.dataset&&t.dataset.fh){var tb=t.dataset.fht,a=fhGet(tb).filter(function(k){return k!==t.dataset.fh});if(!t.checked)a.push(t.dataset.fh);fhSet(tb,a);var sm=document.querySelector('.fhm[data-fht="'+tb+'"] summary');if(sm)sm.innerHTML=fhLab(a,tb)}});
-document.addEventListener('click',function(e){var zb=e.target.closest&&e.target.closest('[data-fzall],[data-fzdef]');if(zb){var tb=zb.dataset.fzall||zb.dataset.fzdef,a=zb.dataset.fzall?[]:FZD[tb].slice();fzSet(tb,a);document.querySelectorAll('.fzm[data-fzt="'+tb+'"] input[data-fz]').forEach(function(i){i.checked=a.indexOf(i.dataset.fz)>-1});var sm=document.querySelector('.fzm[data-fzt="'+tb+'"] summary');if(sm)sm.innerHTML=fzLab(a);return}var pb=e.target.closest&&e.target.closest('[data-pgset]');if(pb){sbAsk(function(){var i=document.getElementById('pgfile');if(i)i.click()});return}var q=e.target.closest&&e.target.closest('[data-fhall]');if(q){var tb=q.dataset.fhall;fhSet(tb,[]);document.querySelectorAll('.fhm[data-fht="'+tb+'"] input[data-fh]').forEach(function(i){i.checked=true});var sm=document.querySelector('.fhm[data-fht="'+tb+'"] summary');if(sm)sm.textContent='Hide Kolom';return}
+document.addEventListener('click',function(e){var fb=e.target.closest&&e.target.closest('[data-dflow]');if(fb){var fv=fb.dataset.dflow,cur=S.dcol.dst||[];if(cur.length===1&&cur[0]===fv)delete S.dcol.dst;else S.dcol.dst=[fv];S.shown.dt=100;render();return}var zb=e.target.closest&&e.target.closest('[data-fzall],[data-fzdef]');if(zb){var tb=zb.dataset.fzall||zb.dataset.fzdef,a=zb.dataset.fzall?[]:FZD[tb].slice();fzSet(tb,a);document.querySelectorAll('.fzm[data-fzt="'+tb+'"] input[data-fz]').forEach(function(i){i.checked=a.indexOf(i.dataset.fz)>-1});var sm=document.querySelector('.fzm[data-fzt="'+tb+'"] summary');if(sm)sm.innerHTML=fzLab(a);return}var pb=e.target.closest&&e.target.closest('[data-pgset]');if(pb){sbAsk(function(){var i=document.getElementById('pgfile');if(i)i.click()});return}var q=e.target.closest&&e.target.closest('[data-fhall]');if(q){var tb=q.dataset.fhall;fhSet(tb,[]);document.querySelectorAll('.fhm[data-fht="'+tb+'"] input[data-fh]').forEach(function(i){i.checked=true});var sm=document.querySelector('.fhm[data-fht="'+tb+'"] summary');if(sm)sm.textContent='Hide Kolom';return}
   if(e.target.closest&&e.target.closest('.fhm'))return;if(S.fhOpen){S.fhOpen='';var fd=document.querySelector('.fhm');if(fd)fd.open=false}
   if(S.fopen&&!e.target.closest('.mpop')&&!e.target.closest('.msb')){S.fopen='';S.fmq='';render()}
   var mb=e.target.closest('.msb');
@@ -2675,7 +2687,7 @@ function shBanner(on){try{var b=document.getElementById('shbanner');if(!on){if(b
 function shLoad(force){
   if(location.protocol==='file:'){shMsg('Data online aktif setelah dashboard dibuka dari alamat websitenya.');return Promise.resolve()}
   shMsg('Memeriksa data terbaru…');
-  return fetch(SHURL,{cache:'no-store'}).then(function(r){
+  return fetch(SHURL,{cache:'no-cache'}).then(function(r){
     if(r.status===404){shBanner(0);shMsg('Belum ada data tersimpan.');return}
     if(!r.ok)throw new Error('Data tidak dapat dimuat ('+r.status+').');
     return r.json().then(function(sh){
@@ -2778,7 +2790,7 @@ function dGviz(gid){return 'https://docs.google.com/spreadsheets/d/'+DSL_ID+'/gv
 function dFetch(url){return fetch(url,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(function(t){if(/^\s*<(!doctype|html)/i.test(t))throw new Error('Sheet belum bisa diakses publik (diminta login).');return dCsv(t)})}
 var DSURL='https://igkdetuufvcczmiluvqd.supabase.co/functions/v1/shared-data?name=dsl';
 function dShFetch(){if(DS.noShared||location.protocol==='file:')return Promise.resolve(null);
-  return fetch(DSURL,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){var d=j&&j.data;return d&&(d.np||d.rs)?{d:d,by:j.by}:null}).catch(function(){return null})}
+  return fetch(DSURL,{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){var d=j&&j.data;return d&&(d.np||d.rs)?{d:d,by:j.by}:null}).catch(function(){return null})}
 function dLoad(){
   D.st='loading';D.err='';
   var u1=DS.cfg.u1||dGviz(DSL_GNP),u2=DS.cfg.u2||dGviz(DSL_GRS);
@@ -2974,6 +2986,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||!t.id)retur
     dFileAll(f).then(function(sh){var pn=null,pr=null;sh.forEach(function(x){if(!pn&&dHdr(x.rows,['npno','status dsl','promised delivery date']))pn=x.rows;if(!pr&&dHdr(x.rows,['no nota penjualan','reason late customer']))pr=x.rows});
       if(which==='dslf1'&&!pn)throw new Error('File '+f.name+': kolom NPNo, STATUS DSL, dan Promised Delivery Date tidak ditemukan. Pakai file tab NP NAV.');
       if(which==='dslf2'&&!pr)throw new Error('File '+f.name+': kolom "No Nota Penjualan" dan "Reason Late Customer" tidak ditemukan. Pakai file tab REASON LATE.');
+      if(!DS.replaceAll&&((pn&&!D.npRaw&&D.np&&D.np.length)||(pr&&!D.rsRaw&&D.rs&&Object.keys(D.rs).length))&&!confirm('Belum ada data upload tersimpan yang bisa digabung (data sekarang berasal dari Google Sheets atau belum tersimpan online). File ini akan MENGGANTIKAN data yang tampil sekarang, bulan lain bisa hilang.\n\nLanjutkan? Pilih Batal lalu muat ulang halaman jika data upload sebelumnya sudah tersimpan online.')){D.st='ok';render();return}
       var note='';if(!DS.replaceAll){var mg=[];
         if(pn&&D.npRaw){var m1=dMerge(D.npRaw,pn,['npno','status dsl','promised delivery date'],'npno');pn=m1.rows;mg.push('NP NAV: '+m1.n+' NP baru, '+m1.upd+' diperbarui, '+(m1.old-m1.upd)+' NP lama tetap')}
         if(pr&&D.rsRaw){var m2=dMerge(D.rsRaw,pr,['no nota penjualan','reason late customer'],'no nota penjualan');pr=m2.rows;mg.push('REASON LATE: '+m2.n+' baru, '+m2.upd+' diperbarui')}
