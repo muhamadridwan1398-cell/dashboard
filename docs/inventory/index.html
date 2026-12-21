@@ -1218,13 +1218,14 @@ var OST={lebih:'Melebihi Max',ok:'Sesuai Max',non:'Non Repsys (tanpa Max)'},OCL=
 function dLeft(d){if(!d)return '–';var n=Math.round((new Date(d+'T00:00:00')-new Date(new Date().toISOString().slice(0,10)+'T00:00:00'))/864e5);return d+' ('+(n<0?'lewat '+(-n)+' hr':n===0?'hari ini':n+' hr lagi')+')'}
 function dMin(a,ix){var m='';(a||[]).forEach(function(p){if(p[ix]&&(!m||p[ix]<m))m=p[ix]});return m}
 var OX={};function oDetail(k){var th='<th style="text-align:left;padding:4px 10px">',tn='<th style="text-align:right;padding:4px 10px">',td='<td style="padding:4px 10px">',tr_='<td class="n" style="padding:4px 10px">',o='';
-  var P=(S.pod&&S.pod[k])||[],T=(S.trd&&S.trd[k])||[];
+  var P=(S.pod&&S.pod[k])||[],T=trdF(k);
   var tag=function(np){return np?'<span style="color:#7a5b00">Terjual (NP '+esc(np)+')</span>':'Stock'};
   o+='<div style="font-weight:600;margin-bottom:4px">Outstanding PO <span style="font-weight:400;color:var(--mut)">(hanya PO Released yang belum expired)</span>'+(S.pod?'':' <span style="font-weight:400;color:var(--mut)">(upload ulang file PO untuk melihat detail)</span>')+'</div>';
   if(P.length){o+='<table class="dd" style="margin-bottom:10px"><thead><tr>'+th+'No PO</th>'+th+'Tgl order</th>'+th+'Vendor</th>'+th+'Jenis</th>'+th+'Expired</th>'+tn+'Qty base (ordered)</th>'+tn+'Sudah diterima</th>'+tn+'Sisa OTS</th>'+th+'Comment</th></tr></thead><tbody>';P.forEach(function(p){o+='<tr>'+td+esc(p[0])+'</td>'+td+esc(p[1])+'</td>'+td+esc(p[2])+'</td>'+td+tag(p[3])+'</td>'+td+esc(dLeft(p[8]))+'</td>'+tr_+nf(p[4])+'</td>'+tr_+nf(p[5])+'</td>'+tr_+'<b>'+nf(p[6])+'</b></td>'+'<td style="padding:4px 10px;white-space:normal;min-width:160px">'+esc(p[9]||'')+'</td></tr>'});o+='</tbody></table>'}else if(S.pod)o+='<div style="color:var(--mut);margin-bottom:10px">Tidak ada PO outstanding.</div>';
   o+='<div style="font-weight:600;margin-bottom:4px">Outstanding TR'+(S.trd?'':' <span style="font-weight:400;color:var(--mut)">(upload ulang file TR untuk melihat detail)</span>')+'</div>';
   if(T.length){o+='<table class="dd"><thead><tr>'+th+'No TR</th>'+th+'Tgl request</th>'+th+'Dari</th>'+th+'Jenis</th>'+th+'Expired</th>'+tn+'Qty base (TR)</th>'+tn+'Sudah dikirim (TO)</th>'+tn+'Sisa OTS</th>'+th+'Comment</th></tr></thead><tbody>';T.forEach(function(p){o+='<tr>'+td+esc(p[0])+'</td>'+td+esc(p[1])+'</td>'+td+esc(p[2])+'</td>'+td+tag(p[3])+'</td>'+td+(p[7]?(p[7]<new Date().toISOString().slice(0,10)?'<span style="color:#a33">'+esc(dLeft(p[7]))+'</span>':esc(dLeft(p[7]))):'–')+'</td>'+tr_+nf(p[4])+'</td>'+tr_+nf(p[5])+'</td>'+tr_+'<b>'+nf(p[6])+'</b></td>'+'<td style="padding:4px 10px;white-space:normal;min-width:160px">'+esc(p[8]||'')+'</td></tr>'});o+='</tbody></table>'}else if(S.trd)o+='<div style="color:var(--mut)">Tidak ada TR outstanding.</div>';
   return o}
+function trdF(k){var a=(S.trd&&S.trd[k])||[];return typeof OF!=='undefined'&&OF.f&&OF.f.length?a.filter(function(x){return OF.f.indexOf(x[2]||'(tanpa nama)')>=0}):a}
 var OF={c:[],cl:[],s:[],r:[],p:[],b:[],j:[],e:[],n:[],a:[],f:[],q:''},OS={k:'',d:1},OC=null,OLIM=500;
 function oCalc(){
   if(!S.po&&!S.tr)return null;
@@ -1319,7 +1320,7 @@ $('#obx').onclick=function(){
   var dl=function(d){return d?Math.round((new Date(d+'T00:00:00')-new Date(new Date().toISOString().slice(0,10)+'T00:00:00'))/864e5):''};
   rows.forEach(function(i){var h0=[T(i.k,2),T(i.d,2),T(i.mb,2),T(OST[i.t],2)];
     ((S.pod&&S.pod[i.k])||[]).forEach(function(p){pr.push(h0.concat([T(p[0],2),T(p[1],2),T(p[8]||'',2),dl(p[8])===''?'':T(dl(p[8]),3),T(p[2],2),T(p[3]?'Terjual':'Stock',2),T(p[3],2),T(p[4],3),T(p[5],3),T(p[6],3),T(p[9]||'',2)]))});
-    ((S.trd&&S.trd[i.k])||[]).forEach(function(p){tr2.push(h0.concat([T(p[0],2),T(p[1],2),T(p[7]||'',2),dl(p[7])===''?'':T(dl(p[7]),3),T(p[2],2),T(p[3]?'Terjual':'Stock',2),T(p[3],2),T(p[4],3),T(p[5],3),T(p[6],3),T(p[8]||'',2)]))})});
+    trdF(i.k).forEach(function(p){tr2.push(h0.concat([T(p[0],2),T(p[1],2),T(p[7]||'',2),dl(p[7])===''?'':T(dl(p[7]),3),T(p[2],2),T(p[3]?'Terjual':'Stock',2),T(p[3],2),T(p[4],3),T(p[5],3),T(p[6],3),T(p[8]||'',2)]))})});
   var dw=[13,46,18,14,24,12,12,10,30,10,22,16,14,12,40];
   var sh=[{name:'Monitoring PO TR',w:[13,46,24,18,10,12,12,11,12,22,11,11,11,13,12,12,22,22,12,12,14,17,12,22,17],fz:1,af:'A1:'+xcol(C.length)+dr.length,rows:dr,h:{0:30}}];
   if(S.pod)sh.push({name:'Detail PO',w:dw,fz:1,af:'A1:O'+pr.length,rows:pr,h:{0:30}});
@@ -1335,7 +1336,7 @@ function oCancelPlan(rows){
     if(i.t!=='lebih'||!(i.cut>0))return;
     var cand=[];
     ((S.pod&&S.pod[i.k])||[]).forEach(function(p){if(!p[3])cand.push({ty:'PO',no:p[0],tg:p[1],who:p[2],ex:p[8]||'',ots:p[6],base:p[4],rcv:p[5],cm:p[9]||''})});
-    ((S.trd&&S.trd[i.k])||[]).forEach(function(p){if(!p[3])cand.push({ty:'TR',no:p[0],tg:p[1],who:p[2],ex:p[7]||'',ots:p[6],base:p[4],rcv:p[5],cm:p[8]||''})});
+    trdF(i.k).forEach(function(p){if(!p[3])cand.push({ty:'TR',no:p[0],tg:p[1],who:p[2],ex:p[7]||'',ots:p[6],base:p[4],rcv:p[5],cm:p[8]||''})});
     cand.sort(function(a,b){return (b.tg||'').localeCompare(a.tg||'')});
     var rest=i.cut,used=false;
     cand.forEach(function(c){var q=Math.min(c.ots,rest);c.q=q;rest-=q;if(q>0){lines.push({i:i,c:c});used=true;if(c.ty==='PO'){tot.po+=q;tot.np++}else{tot.tr+=q;tot.nt++}}});
