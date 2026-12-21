@@ -486,7 +486,7 @@ table.sm tr.tot td,table.sm tfoot td{font-weight:700;background:#f1f4f7}
     <h2>Kontrol OTS PO dan TR <span id="ocount" style="font-weight:400;color:var(--mut)"></span></h2>
     <div class="oflt">
       <input id="oq" type="search" placeholder="Cari item no atau nama">
-      <details class="dms" id="ocat"></details><details class="dms" id="omb"></details><details class="dms" id="ocl"></details><details class="dms" id="ost"></details><details class="dms" id="orp"></details><details class="dms" id="opl"></details><details class="dms" id="ojn"></details><details class="dms" id="oex"></details><details class="dms" id="onw"></details><details class="dms" id="oag"></details>
+      <details class="dms" id="ocat"></details><details class="dms" id="omb"></details><details class="dms" id="ocl"></details><details class="dms" id="ost"></details><details class="dms" id="orp"></details><details class="dms" id="opl"></details><details class="dms" id="ojn"></details><details class="dms" id="ofn"></details><details class="dms" id="oex"></details><details class="dms" id="onw"></details><details class="dms" id="oag"></details>
       <button id="orst" type="button" class="oreset">Reset filter</button><button id="oml" type="button" class="oreset" title="Unduh Excel, salin isi email follow up cancel, lalu buka Carbonio">✉️ Email cancel PO/TR</button>
       <button id="obx" class="g">⬇️ Unduh Excel</button>
     </div>
@@ -1225,7 +1225,7 @@ var OX={};function oDetail(k){var th='<th style="text-align:left;padding:4px 10p
   o+='<div style="font-weight:600;margin-bottom:4px">Outstanding TR'+(S.trd?'':' <span style="font-weight:400;color:var(--mut)">(upload ulang file TR untuk melihat detail)</span>')+'</div>';
   if(T.length){o+='<table class="dd"><thead><tr>'+th+'No TR</th>'+th+'Tgl request</th>'+th+'Dari</th>'+th+'Jenis</th>'+th+'Expired</th>'+tn+'Qty base (TR)</th>'+tn+'Sudah dikirim (TO)</th>'+tn+'Sisa OTS</th>'+th+'Comment</th></tr></thead><tbody>';T.forEach(function(p){o+='<tr>'+td+esc(p[0])+'</td>'+td+esc(p[1])+'</td>'+td+esc(p[2])+'</td>'+td+tag(p[3])+'</td>'+td+(p[7]?(p[7]<new Date().toISOString().slice(0,10)?'<span style="color:#a33">'+esc(dLeft(p[7]))+'</span>':esc(dLeft(p[7]))):'–')+'</td>'+tr_+nf(p[4])+'</td>'+tr_+nf(p[5])+'</td>'+tr_+'<b>'+nf(p[6])+'</b></td>'+'<td style="padding:4px 10px;white-space:normal;min-width:160px">'+esc(p[8]||'')+'</td></tr>'});o+='</tbody></table>'}else if(S.trd)o+='<div style="color:var(--mut)">Tidak ada TR outstanding.</div>';
   return o}
-var OF={c:[],cl:[],s:[],r:[],p:[],b:[],j:[],e:[],n:[],a:[],q:''},OS={k:'',d:1},OC=null,OLIM=500;
+var OF={c:[],cl:[],s:[],r:[],p:[],b:[],j:[],e:[],n:[],a:[],f:[],q:''},OS={k:'',d:1},OC=null,OLIM=500;
 function oCalc(){
   if(!S.po&&!S.tr)return null;
   var days=S.sal?mvDays():0,pn={},pc={},pcnt={},ks={};
@@ -1246,7 +1246,7 @@ function oExB(i){var d=[i.pe,i.te].filter(Boolean).sort()[0];if(!d)return 'none'
 var OJN=[['po','OTS PO stock'],['tr','OTS TR stock'],['pot','PO terjual'],['trt','TR terjual']],OEX=[['lewat','Sudah lewat'],['7','Expired ≤ 7 hari'],['30','Expired 8–30 hari'],['jauh','Expired > 30 hari'],['none','Tanpa tanggal expired']];
 function oFiltered(){
   if(!OC)return [];var q=OF.q.toLowerCase();
-  var r=OC.items.filter(function(i){var cl=i.cl==='-'?'Non Class':i.cl,rv=i.rs?'Repsys':'Non Repsys',pv=i.pl?'Plano':'Non Plano';if(OF.c.length&&OF.c.indexOf(i.c)<0)return false;if(OF.cl.length&&OF.cl.indexOf(cl)<0)return false;if(OF.s.length&&OF.s.indexOf(i.t)<0)return false;if(OF.r.length&&OF.r.indexOf(rv)<0)return false;if(OF.p.length&&OF.p.indexOf(pv)<0)return false;if(OF.b.length&&OF.b.indexOf(i.mb||'(tanpa brand)')<0)return false;if(OF.j.length&&!OF.j.some(function(x){return i[x]>0}))return false;if(OF.e.length&&OF.e.indexOf(oExB(i))<0)return false;if(OF.n.length&&OF.n.indexOf(!i.ab?'X':i.nw?'Y':'N')<0)return false;if(OF.a.length){var a=i.sa,bk=a<0?'x':a<=30?'0':a<=90?'1':a<=180?'2':a<=365?'3':'4';if(OF.a.indexOf(bk)<0)return false}if(q&&(i.k+' '+i.d+' '+(i.mb||'')).toLowerCase().indexOf(q)<0)return false;return true});
+  var r=OC.items.filter(function(i){var cl=i.cl==='-'?'Non Class':i.cl,rv=i.rs?'Repsys':'Non Repsys',pv=i.pl?'Plano':'Non Plano';if(OF.c.length&&OF.c.indexOf(i.c)<0)return false;if(OF.cl.length&&OF.cl.indexOf(cl)<0)return false;if(OF.s.length&&OF.s.indexOf(i.t)<0)return false;if(OF.r.length&&OF.r.indexOf(rv)<0)return false;if(OF.p.length&&OF.p.indexOf(pv)<0)return false;if(OF.b.length&&OF.b.indexOf(i.mb||'(tanpa brand)')<0)return false;if(OF.j.length&&!OF.j.some(function(x){return i[x]>0}))return false;if(OF.e.length&&OF.e.indexOf(oExB(i))<0)return false;if(OF.f.length){var fd=S.trd&&S.trd[i.k]||[];if(!fd.some(function(x){return OF.f.indexOf(x[2]||'(tanpa nama)')>=0}))return false}if(OF.n.length&&OF.n.indexOf(!i.ab?'X':i.nw?'Y':'N')<0)return false;if(OF.a.length){var a=i.sa,bk=a<0?'x':a<=30?'0':a<=90?'1':a<=180?'2':a<=365?'3':'4';if(OF.a.indexOf(bk)<0)return false}if(q&&(i.k+' '+i.d+' '+(i.mb||'')).toLowerCase().indexOf(q)<0)return false;return true});
   var ord={lebih:0,ok:1,non:2};
   return r.sort(function(a,b){if(OS.k){var x=a[OS.k],y=b[OS.k];if(OS.k==='t'){x=ord[a.t];y=ord[b.t]}if(x===null)x=-1;if(y===null)y=-1;if(typeof x==='boolean'){x=+x;y=+y}return (typeof x==='string'?x.localeCompare(y):x-y)*OS.d}
     return (ord[a.t]-ord[b.t])||(b.cut-a.cut)||(b.ots-a.ots)})
@@ -1291,7 +1291,7 @@ function renderOts(){
   var cs=[],cls=[];OC.items.forEach(function(i){if(cs.indexOf(i.c)<0)cs.push(i.c);var v=i.cl==='-'?'Non Class':i.cl;if(v&&cls.indexOf(v)<0)cls.push(v)});cs.sort();cls.sort();
   oMs('ocat','Kategori','c',cs.map(function(c){return [c,c]}));oMs('ocl','Class','cl',cls.map(function(c){return [c,c]}));
   oMs('ost','Status','s',Object.keys(OST).map(function(k){return [k,OST[k]]}));
-  var bs=[];OC.items.forEach(function(i){var v=i.mb||'(tanpa brand)';if(bs.indexOf(v)<0)bs.push(v)});bs.sort();oMs('omb','Master Brand','b',bs.map(function(b){return [b,b]}));oMs('ojn','Jenis OTS','j',OJN);oMs('onw','New item','n',[['Y','New item'],['N','Non'],['X','Tidak ada di ABCD Class']]);oMs('oag','Stock age','a',MOPT.a);oMs('oex','Expired','e',OEX);
+  var bs=[];OC.items.forEach(function(i){var v=i.mb||'(tanpa brand)';if(bs.indexOf(v)<0)bs.push(v)});bs.sort();oMs('omb','Master Brand','b',bs.map(function(b){return [b,b]}));oMs('ojn','Jenis OTS','j',OJN);var fns={};Object.keys(S.trd||{}).forEach(function(k){S.trd[k].forEach(function(x){fns[x[2]||'(tanpa nama)']=1})});oMs('ofn','TR From Name','f',Object.keys(fns).sort().map(function(f){return [f,f]}));oMs('onw','New item','n',[['Y','New item'],['N','Non'],['X','Tidak ada di ABCD Class']]);oMs('oag','Stock age','a',MOPT.a);oMs('oex','Expired','e',OEX);
   oMs('orp','Repsys','r',[['Repsys','Repsys'],['Non Repsys','Non Repsys']]);oMs('opl','Plano','p',[['Plano','Plano'],['Non Plano','Non Plano']]);
   $('#oq').value=OF.q;var C=oCols();
   $('#oth').innerHTML=C.map(function(c){var n=/^(st|po|tr|pot|trt|ots|tot|mx|over|cut|mo|cv|sa|ssd)$/.test(c[0]);return '<th data-os="'+c[0]+'" style="user-select:none'+(n?';text-align:right':'')+'">'+c[1]+(OS.k===c[0]?(OS.d<0?' ▼':' ▲'):'')+'</th>'}).join('');
@@ -1309,7 +1309,7 @@ document.addEventListener('click',function(e){var th=e.target.closest&&e.target.
   var cl=e.target.closest&&e.target.closest('[data-oclr]');if(cl){OF[cl.getAttribute('data-oclr')]=[];renderOts()}});
 document.addEventListener('change',function(e){var t=e.target;if(t.getAttribute&&t.getAttribute('data-of')){var k=t.getAttribute('data-of'),i=OF[k].indexOf(t.value);if(t.checked&&i<0)OF[k].push(t.value);if(!t.checked&&i>=0)OF[k].splice(i,1);renderOts()}});
 document.addEventListener('input',function(e){var t=e.target;if(t.getAttribute&&t.getAttribute('data-dmss')){var id=t.getAttribute('data-dmss');OSR[id]=t.value;dmsFilt($('#'+id),t.value)}});
-$('#orst').onclick=function(){OSR={};OF={c:[],cl:[],s:[],r:[],p:[],b:[],j:[],e:[],n:[],a:[],q:''};renderOts()};
+$('#orst').onclick=function(){OSR={};OF={c:[],cl:[],s:[],r:[],p:[],b:[],j:[],e:[],n:[],a:[],f:[],q:''};renderOts()};
 var _oq;$('#oq').oninput=function(){var v=this.value;clearTimeout(_oq);_oq=setTimeout(function(){OF.q=v;renderOts();$('#oq').focus()},200)};
 $('#obx').onclick=function(){
   if(!OC)return;var T=function(v,st){return {v:v,s:st}},rows=oFiltered(),C=oCols();
