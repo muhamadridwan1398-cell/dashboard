@@ -349,7 +349,7 @@ table.sm tr.tot td,table.sm tfoot td{font-weight:700;background:#f1f4f7}
     </div>
   </details>
 
-  <div class="subtabs" id="subtabs" role="tablist" aria-label="Menu Dashboard Stock"><button class="stab on" role="tab" aria-selected="true" data-tab="plano">Ringkasan</button><button class="stab" role="tab" aria-selected="false" data-tab="detail">Detail Item</button><button class="stab" role="tab" aria-selected="false" data-tab="capacity">Capacity</button><button class="stab" role="tab" aria-selected="false" data-tab="moving">Moving</button><button class="stab" role="tab" aria-selected="false" data-tab="dc">Cek Stock</button><button class="stab" role="tab" aria-selected="false" data-tab="min">Kontrol Min</button><button class="stab" role="tab" aria-selected="false" data-tab="ots">Kontrol OTS</button></div>
+  <div class="subtabs" id="subtabs" role="tablist" aria-label="Menu Dashboard Stock"><button class="stab on" role="tab" aria-selected="true" data-tab="plano">Ringkasan</button><button class="stab" role="tab" aria-selected="false" data-tab="detail">Detail Item</button><button class="stab" role="tab" aria-selected="false" data-tab="capacity">Capacity</button><button class="stab" role="tab" aria-selected="false" data-tab="moving">Moving</button><button class="stab" role="tab" aria-selected="false" data-tab="dc">Cek Stock</button><button class="stab" role="tab" aria-selected="false" data-tab="min">Kontrol Min</button><button class="stab" role="tab" aria-selected="false" data-tab="ots">Monitoring PO/TR</button></div>
 
   <div id="tab-plano">
   <div class="kpi hide" id="kpi" aria-label="Ringkasan stock out plano"></div>
@@ -483,7 +483,7 @@ table.sm tr.tot td,table.sm tfoot td{font-weight:700;background:#f1f4f7}
   <div class="card" id="omsgc"><div class="note" id="omsg"></div></div>
   <div class="kpi hide" id="okpi" aria-label="Ringkasan OTS PO dan TR"></div>
   <div class="card hide" id="ocard">
-    <h2>Kontrol OTS PO dan TR <span id="ocount" style="font-weight:400;color:var(--mut)"></span></h2>
+    <h2>Monitoring PO/TR <span id="ocount" style="font-weight:400;color:var(--mut)"></span></h2>
     <div class="oflt">
       <input id="oq" type="search" placeholder="Cari item no atau nama">
       <details class="dms" id="ocat"></details><details class="dms" id="omb"></details><details class="dms" id="ocl"></details><details class="dms" id="ost"></details><details class="dms" id="orp"></details><details class="dms" id="opl"></details><details class="dms" id="ojn"></details><details class="dms" id="ofn"></details><details class="dms" id="oex"></details><details class="dms" id="onw"></details><details class="dms" id="oag"></details>
@@ -1096,7 +1096,7 @@ function renderDc(){
   var miss=[!S.sal?'file Penjualan per item':'',!S.stk?'SQV':'',!S.rep?'Replenishment':'',!S.plano?'ITEM PLANO':'',S.sal&&!DC.days?'periode penjualan (isi di tab Moving)':''].filter(Boolean);
   $('#dw').innerHTML=(rows.length>DLIM?'Layar menampilkan '+nf(DLIM)+' item pertama. Unduh Excel untuk semua '+nf(rows.length)+' item.':'')+(miss.length?'<br><b style="color:#b3261e">Belum lengkap: '+miss.join(', ')+'. Rekomendasi bisa meleset sampai data ini dimuat.</b>':'');
   if(miss.length){$('#dmsgc').classList.remove('hide');$('#dmsg').innerHTML='<b style="color:#b3261e">Jual / bulan kosong karena belum ada: '+miss.join(', ')+'.</b> Unggah atau isi lewat kotak Data di atas (periode penjualan diisi di tab Moving), lalu rekomendasi order ikut terhitung.'}else $('#dmsgc').classList.add('hide');
-  $('#dcn').innerHTML='<b>Cara membaca.</b> Daftar item dari file '+esc(S.meta.dc||'stok DC')+' (stok tersedia per DC). <b>Stok toko</b> dari SQV, <b>Jual / bulan</b> dari penjualan dibagi periode, <b>Cukup (hari)</b> = stok toko dibagi rata-rata jual per hari. <b>Capacity plano</b> = total Capacity item di semua lokasi plano. <b>Safety stock (hari)</b> = Capacity plano dibagi rata-rata jual per hari. <b>Min</b> dan <b>Max</b> = Minimum Stock dan Maximum Stock dari file Replenishment (kosong bila bukan repsys). <b>Target</b> = yang terbesar antara Max repsys dan total Capacity plano; kalau keduanya kosong, pakai penjualan satu bulan. Stok toko dianggap <b>kurang</b> bila nol, sudah di bawah Reorder Point, di bawah setengah Capacity plano, atau cukup kurang dari 14 hari. <b>Order</b>: item repsys atau ada di plano, laku, dan stok toko kurang. Qty order = Target dikurangi stok toko dan Outstanding PO/TR, tidak lebih dari total stok DC. <b>Sudah ada PO/TR</b>: stok toko kurang tetapi PO atau TR yang masih jalan sudah menutup Target. <b>Outstanding PO</b> = sisa qty PO Released yang belum expired, hanya PO stock (tanpa NP). <b>Outstanding TR</b> = qty TR Released dikurangi qty TO yang sudah dikirim, hanya TR stock (tanpa NP). Yang terjual dipisah di tab Kontrol OTS. <b>Order, non repsys</b>: laku dan stok kurang tetapi belum masuk repsys, jadi pertimbangkan dimasukkan. <b>Repsys, belum laku</b>: stok kurang tetapi tidak ada penjualan di periode ini. <b>Tidak perlu</b>: tidak repsys, tidak di plano, tidak laku.';
+  $('#dcn').innerHTML='<b>Cara membaca.</b> Daftar item dari file '+esc(S.meta.dc||'stok DC')+' (stok tersedia per DC). <b>Stok toko</b> dari SQV, <b>Jual / bulan</b> dari penjualan dibagi periode, <b>Cukup (hari)</b> = stok toko dibagi rata-rata jual per hari. <b>Capacity plano</b> = total Capacity item di semua lokasi plano. <b>Safety stock (hari)</b> = Capacity plano dibagi rata-rata jual per hari. <b>Min</b> dan <b>Max</b> = Minimum Stock dan Maximum Stock dari file Replenishment (kosong bila bukan repsys). <b>Target</b> = yang terbesar antara Max repsys dan total Capacity plano; kalau keduanya kosong, pakai penjualan satu bulan. Stok toko dianggap <b>kurang</b> bila nol, sudah di bawah Reorder Point, di bawah setengah Capacity plano, atau cukup kurang dari 14 hari. <b>Order</b>: item repsys atau ada di plano, laku, dan stok toko kurang. Qty order = Target dikurangi stok toko dan Outstanding PO/TR, tidak lebih dari total stok DC. <b>Sudah ada PO/TR</b>: stok toko kurang tetapi PO atau TR yang masih jalan sudah menutup Target. <b>Outstanding PO</b> = sisa qty PO Released yang belum expired, hanya PO stock (tanpa NP). <b>Outstanding TR</b> = qty TR Released dikurangi qty TO yang sudah dikirim, hanya TR stock (tanpa NP). Yang terjual dipisah di tab Monitoring PO/TR. <b>Order, non repsys</b>: laku dan stok kurang tetapi belum masuk repsys, jadi pertimbangkan dimasukkan. <b>Repsys, belum laku</b>: stok kurang tetapi tidak ada penjualan di periode ini. <b>Tidak perlu</b>: tidak repsys, tidak di plano, tidak laku.';
 }
 document.addEventListener('click',function(e){var th=e.target.closest&&e.target.closest('#dth th');if(th){var k=th.getAttribute('data-ds'),nw=Date.now();if(DLC.k===k&&nw-DLC.t<500){DLC={k:'',t:0};if(DH.indexOf(k)<0)DH.push(k);DS=DSB;renderDc();return}DLC={k:k,t:nw};DSB={k:DS.k,d:DS.d};if(DS.k===k)DS.d=-DS.d;else{DS.k=k;DS.d=/^(k|d|c|cl|t)$/.test(k)?1:-1}renderDc();return}var b=e.target.closest&&e.target.closest('#dkpi button[data-ds]');if(b){DF.s=[b.getAttribute('data-ds')];renderDc()}});
 document.addEventListener('change',function(e){var t=e.target;if(t.getAttribute&&t.getAttribute('data-mf')){var k=t.getAttribute('data-mf'),i=DF[k].indexOf(t.value);if(t.checked&&i<0)DF[k].push(t.value);if(!t.checked&&i>=0)DF[k].splice(i,1);renderDc()}});
@@ -1213,7 +1213,7 @@ $('#nml').onclick=function(){
 };
 $('#nbx').onclick=function(){if(!NC)return;var rows=nFiltered();xsave(nBuild(rows),'Inventory_Repsys_Di_Bawah_Min_'+today()+'.xlsx');say('✔ Excel diunduh ('+nf(rows.length)+' item sesuai filter).')};
 
-/* ---------- kontrol OTS PO dan TR terhadap Max repsys ---------- */
+/* ---------- monitoring PO/TR terhadap Max repsys ---------- */
 var OST={lebih:'Melebihi Max',ok:'Sesuai Max',non:'Non Repsys (tanpa Max)'},OCL={lebih:'#b3261e',ok:'#1e7a4a',non:'#7a5b00'};
 function dLeft(d){if(!d)return '–';var n=Math.round((new Date(d+'T00:00:00')-new Date(new Date().toISOString().slice(0,10)+'T00:00:00'))/864e5);return d+' ('+(n<0?'lewat '+(-n)+' hr':n===0?'hari ini':n+' hr lagi')+')'}
 function dMin(a,ix){var m='';(a||[]).forEach(function(p){if(p[ix]&&(!m||p[ix]<m))m=p[ix]});return m}
@@ -1321,10 +1321,10 @@ $('#obx').onclick=function(){
     ((S.pod&&S.pod[i.k])||[]).forEach(function(p){pr.push(h0.concat([T(p[0],2),T(p[1],2),T(p[8]||'',2),dl(p[8])===''?'':T(dl(p[8]),3),T(p[2],2),T(p[3]?'Terjual':'Stock',2),T(p[3],2),T(p[4],3),T(p[5],3),T(p[6],3),T(p[9]||'',2)]))});
     ((S.trd&&S.trd[i.k])||[]).forEach(function(p){tr2.push(h0.concat([T(p[0],2),T(p[1],2),T(p[7]||'',2),dl(p[7])===''?'':T(dl(p[7]),3),T(p[2],2),T(p[3]?'Terjual':'Stock',2),T(p[3],2),T(p[4],3),T(p[5],3),T(p[6],3),T(p[8]||'',2)]))})});
   var dw=[13,46,18,14,24,12,12,10,30,10,22,16,14,12,40];
-  var sh=[{name:'Kontrol OTS PO TR',w:[13,46,24,18,10,12,12,11,12,22,11,11,11,13,12,12,22,22,12,12,14,17,12,22,17],fz:1,af:'A1:'+xcol(C.length)+dr.length,rows:dr,h:{0:30}}];
+  var sh=[{name:'Monitoring PO TR',w:[13,46,24,18,10,12,12,11,12,22,11,11,11,13,12,12,22,22,12,12,14,17,12,22,17],fz:1,af:'A1:'+xcol(C.length)+dr.length,rows:dr,h:{0:30}}];
   if(S.pod)sh.push({name:'Detail PO',w:dw,fz:1,af:'A1:O'+pr.length,rows:pr,h:{0:30}});
   if(S.trd)sh.push({name:'Detail TR',w:dw,fz:1,af:'A1:O'+tr2.length,rows:tr2,h:{0:30}});
-  xsave(xbuild(sh),'Inventory_Kontrol_OTS_PO_TR_'+today()+'.xlsx');
+  xsave(xbuild(sh),'Inventory_Monitoring_PO_TR_'+today()+'.xlsx');
   say('✔ Excel diunduh ('+nf(rows.length)+' item sesuai filter).');
 };
 
