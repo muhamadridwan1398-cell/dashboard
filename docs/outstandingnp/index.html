@@ -2168,7 +2168,7 @@ function exportDelivery(){
 /* ---------- Pengambilan Cabang TR ---------- */
 var PCN={'10003':'CIBUBUR','10004':'DAAN MOGOT','10005':'PERCETAKAN NEGARA','10006':'PASAR BARU','10007':'PONDOK BETUNG BINTARO','10009':'CINERE','10010':'DEPOK','10011':'GADING SERPONG','10015':'ISKANDAR BOGOR','10032':'SERVICE CENTER','10036':'DC CIPEUCANG','10037':'ECOMMERCE JAKARTA','10038':'Q-BIG','10040':'FATMAWATI','10042':'PANTAI INDAH KAPUK','10044':'KOTA HARAPAN INDAH','10046':'CIBARUSAH','10050':'PESANGGRAHAN','10052':'TELUKJAMBE TIMUR','10054':'BITUNG','10058':'KALIMALANG BARU','10060':'JATI MAKMUR','10062':'DC CIKUPA','10064':'CIBINONG','10066':'PONDOK BAMBU','10068':'BINTARO JAYA','10069':'SHILA SAWANGAN','10070':'SERANG','10071':'PAMULANG','10072':'JABABEKA','11000':'TALLASA CITY MAKASSAR','11002':'KENDARI','11005':'PERINTIS MAKASSAR','11006':'PENGAYOMAN MAKASSAR','12000':'MATARAM','13000':'BALIKPAPAN BARU','13002':'PAL88 BANJARMASIN','13004':'SAMARINDA','20000':'BATAM','30000':'MEDAN','30004':'DC BINJAI','30005':'PEKAN BARU','40004':'KEDUNGDORO','40006':'WIYUNG','40012':'JENGGOLO SIDOARJO','40015':'AHMAD YANI','40018':'KEBON SARI MALANG','40020':'DC BALONGBENDO','40021':'MADIUN','40022':'KEDIRI','40023':'MERR SURABAYA','50000':'GATOT SUBROTO','50001':'BYPASS NGURAH RAI','50002':'DC BAJATAKI','50008':'IMAM BONJOL','60000':'TANJUNG API API','60003':'JAKABARING','60005':'JBC JAMBI','70004':'ANTASARI','70006':'RAJABASA','80000':'YOGYAKARTA','80002':'SOLO BARU','80004':'SEMARANG','80006':'TEGAL','80008':'PURWOKERTO','90000':'SUNAN GUNUNG JATI','90002':'TAV BANDUNG','90003':'TASIKMALAYA','90004':'GARUT','90006':'PASIR KALIKI BANDUNG'};
 var PC={w:'h3',a:'cab',v:'gd',cb:'',shut:{}};
-var PCW=[['h3','Harus dijalurkan (s.d. H-3)'],['h7','H-4 s.d. H-7'],['h8','Lebih dari H-7'],['all','Semua']];
+var PCW=[['h3','Harus dijalurkan (s.d. H-3)'],['h7','PDD terdekat H-4 s.d. H-7'],['h8','PDD terdekat lebih dari H-7'],['all','Semua cabang']];
 var PCS={no:['Belum TO','pc-no'],pt:['TO sebagian','pc-pt'],to:['Sudah TO, belum diterima','pc-to'],un:['Tidak ada di laporan TR','pc-un']};
 /* Laporan TR mengulang baris per TO dan per tanggal berangkat. Qty TO/TI dihitung sekali per No TO. Data lama tanpa No TO: baris yang angkanya sama dihitung sekali. */
 function pcSum(){
@@ -2188,17 +2188,22 @@ function pcBase(){
     var nm=PCN[cd]||nmOnly(t.tfrom)||cd||'(cabang tidak diketahui)',pd=pdEff(r,true),h=pd==null?null:pd-todayWIB();
     out.push({k:k,trn:t.trn,cd:cd,nm:nm,dc:/^DC\b/i.test(nm),r:r,q:q,s:s,pd:pd,h:h,rc:pdRc(r.np)!=null,via:!!t.viaC,dir:segOf(r)!=='gd'})})});
   PC.dead=Object.keys(dead).length;return out}
-function pcWin(x,w){if(w==='all')return true;if(x.h==null)return false;return w==='h3'?x.h<=3:w==='h7'?(x.h>3&&x.h<=7):x.h>7}
+/* Pemicu per cabang: PDD terdekat dari TR cabang itu. Kalau cabang terpicu, semua TR-nya ikut tampil. x.bh = sisa hari PDD terdekat cabang. */
+function pcWin(x,w){if(w==='all')return true;if(x.bh==null)return false;return w==='h3'?x.bh<=3:w==='h7'?(x.bh>3&&x.bh<=7):x.bh>7}
+function pcTrig(x){return x.h!=null&&x.h<=3}
 function pcScope(B){
   var ws=String(S.q||'').toLowerCase().split(/\s+/).filter(Boolean);
-  return B.filter(function(x){
+  var mn={};B=B.filter(function(x){
     if(PC.a==='cab'&&x.dc||PC.a==='dc'&&!x.dc)return false;
     if(PC.v==='gd'&&x.dir)return false;
+    var k=x.cd||x.nm;if(x.h!=null&&(mn[k]==null||x.h<mn[k]))mn[k]=x.h;return true});
+  B.forEach(function(x){var v=mn[x.cd||x.nm];x.bh=v==null?null:v});
+  return B.filter(function(x){
     if(ws.length){var h=(x.trn+' '+x.cd+' '+x.nm+' '+x.r.np+' '+x.r.cu+' '+x.r.rc+' '+x.r.ino+' '+x.r.inm+' '+x.r.sp).toLowerCase();for(var i=0;i<ws.length;i++)if(h.indexOf(ws[i])<0)return false}
     return true})}
 function pcGroup(L){
   var g={},o=[];
-  L.forEach(function(x){var k=x.cd||x.nm,a=g[k];if(!a){a=g[k]={k:k,cd:x.cd,nm:x.nm,L:[],tr:{},it:{},np:{},late:{},mn:1e9};o.push(a)}a.L.push(x);a.tr[x.trn]=1;a.it[x.k]=x.q;a.np[x.r.np]=1;if(x.h!=null&&x.h<0)a.late[x.r.np]=1;if(x.pd!=null&&x.pd<a.mn)a.mn=x.pd});
+  L.forEach(function(x){var k=x.cd||x.nm,a=g[k];if(!a){a=g[k]={k:k,cd:x.cd,nm:x.nm,L:[],tr:{},it:{},np:{},late:{},tg:{},mn:1e9};o.push(a)}a.L.push(x);a.tr[x.trn]=1;a.it[x.k]=x.q;a.np[x.r.np]=1;if(pcTrig(x))a.tg[x.trn]=1;if(x.h!=null&&x.h<0)a.late[x.r.np]=1;if(x.pd!=null&&x.pd<a.mn)a.mn=x.pd});
   o.forEach(function(a){a.q=Object.keys(a.it).reduce(function(s,k){return s+a.it[k]},0);
     var f={};a.L.forEach(function(x){var p=x.pd==null?1e9:x.pd;if(f[x.trn]==null||p<f[x.trn])f[x.trn]=p});
     a.L.sort(function(x,y){return f[x.trn]-f[y.trn]||(x.trn<y.trn?-1:x.trn>y.trn?1:0)||(x.r.ino<y.r.ino?-1:x.r.ino>y.r.ino?1:0)||(x.r.np<y.r.np?-1:1)})});
@@ -2207,34 +2212,34 @@ function pcHt(h){return h==null?'Tanpa PDD':h<0?'Lewat '+(-h)+' hari':h===0?'Har
 function pcHc(h){return h==null?'':h<0?'pc-late':h<=3?'pc-now':''}
 function pcN(o){return Object.keys(o).length}
 function pcPanel(){
-  var all=pcScope(pcBase()),cnt={};PCW.forEach(function(w){cnt[w[0]]=new Set(all.filter(function(x){return pcWin(x,w[0])}).map(function(x){return x.trn})).size});
+  var all=pcScope(pcBase()),cnt={};PCW.forEach(function(w){cnt[w[0]]=new Set(all.filter(function(x){return pcWin(x,w[0])}).map(function(x){return x.cd||x.nm})).size});
   var W=all.filter(function(x){return pcWin(x,PC.w)}),G0=pcGroup(W);
   if(PC.cb&&!G0.some(function(g){return g.k===PC.cb}))PC.cb='';
   var G=PC.cb?G0.filter(function(g){return g.k===PC.cb}):G0;PC.G=G;
   var T={tr:{},q:0,np:{},late:{}};G.forEach(function(g){Object.assign(T.tr,g.tr);Object.assign(T.np,g.np);Object.assign(T.late,g.late);T.q+=g.q});
   var sel=function(id,lab,v,o){return '<label>'+lab+'<select id="'+id+'">'+o.map(function(x){return '<option value="'+esc(x[0])+'"'+(x[0]===v?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select></label>'};
-  var h='<section class="panel full pc" id="pcpanel"><div class="mph"><div><h2>Pengambilan Cabang TR</h2><p class="sub">TR untuk NP pelanggan yang barangnya belum diterima, dikelompokkan per cabang asal. Barang harus sudah dijalurkan paling lambat 3 hari sebelum PDD.</p></div><button type="button" class="btn ghost" data-pc="xls">Unduh Excel</button></div>';
-  h+='<div class="pcw" role="group" aria-label="Rentang PDD">'+PCW.map(function(w){return '<button type="button" data-pc="w" data-v="'+w[0]+'" aria-pressed="'+(PC.w===w[0])+'">'+w[1]+' <b>'+fmt(cnt[w[0]])+'</b> TR</button>'}).join('')+'</div>';
+  var h='<section class="panel full pc" id="pcpanel"><div class="mph"><div><h2>Pengambilan Cabang TR</h2><p class="sub">TR untuk NP pelanggan yang barangnya belum diterima, dikelompokkan per cabang asal. Kalau ada satu TR dengan PDD H-3 atau kurang, cabangnya harus dijalurkan dan semua TR lain dari cabang itu ikut diambil sekalian.</p></div><button type="button" class="btn ghost" data-pc="xls">Unduh Excel</button></div>';
+  h+='<div class="pcw" role="group" aria-label="Rentang PDD">'+PCW.map(function(w){return '<button type="button" data-pc="w" data-v="'+w[0]+'" aria-pressed="'+(PC.w===w[0])+'">'+w[1]+' <b>'+fmt(cnt[w[0]])+'</b></button>'}).join('')+'</div>';
   h+='<div class="pcf">'+sel('pca','Asal',PC.a,[['cab','Cabang saja'],['dc','DC saja'],['','Cabang dan DC']])+sel('pcv','Tujuan',PC.v,[['gd','Masuk Q-BIG dulu'],['','Termasuk kirim langsung ke customer']])+sel('pcb','Transfer From',PC.cb,[['','Semua ('+G0.length+')']].concat(G0.slice().sort(function(a,b){return a.nm<b.nm?-1:1}).map(function(g){return [g.k,g.nm+' ('+pcN(g.tr)+' TR)']})))+'</div>';
   h+='<p class="pcsum"><b>'+fmt(G.length)+'</b> '+(PC.a==='dc'?'DC':PC.a==='cab'?'cabang':'asal')+' · <b>'+fmt(pcN(T.tr))+'</b> TR · <b>'+fmt(pcN(T.np))+'</b> No MS · qty <b>'+fmt(T.q)+'</b>'+(pcN(T.late)?' · <span class="pc-late"><b>'+fmt(pcN(T.late))+'</b> No MS sudah lewat PDD</span>':'')+'</p>';
   if(PC.dead)h+='<p class="sub">'+fmt(PC.dead)+' TR berstatus cancel atau expired tidak ditampilkan. Cek NP-nya di tab Followup Terjual.</p>';
   if(!G.length)return h+'<p class="empty">'+(all.length?'Tidak ada TR di rentang ini.':'Tidak ada TR yang cocok dengan filter atau pencarian ini.')+'</p></section>';
   G.forEach(function(g){
     var op=!PC.shut[g.k],pv='';
-    h+='<div class="pcg"><button type="button" class="pch" data-pc="tg" data-v="'+esc(g.k)+'" aria-expanded="'+op+'"><span class="pcar" aria-hidden="true">'+(op?'▾':'▸')+'</span><b>'+esc(g.nm)+'</b>'+(g.cd?'<span class="num">'+esc(g.cd)+'</span>':'')+'<span class="pcst">'+fmt(pcN(g.tr))+' TR · '+fmt(pcN(g.it))+' item · qty '+fmt(g.q)+(g.mn<1e9?' · PDD paling awal '+dstr(g.mn):'')+'</span></button>';
-    if(op){h+='<div class="tablewrap"><table><thead><tr><th>No TR</th><th>Item No</th><th>Nama item</th><th class="r">Qty ambil</th><th>No MS</th><th>Customer</th><th>PDD</th><th>Sisa hari</th><th>Jalurkan maks</th><th>Status TO</th></tr></thead><tbody>'
-      +g.L.map(function(x){var nw=x.trn!==pv;pv=x.trn;var r=x.r;return '<tr class="'+(nw?'pcnew':'pcsame')+'"><td class="num id">'+(nw?esc(x.trn):'<span class="pcrep">'+esc(x.trn)+'</span>')+'</td><td class="num">'+esc(r.ino)+'</td><td>'+esc(r.inm)+'</td><td class="r num"><b>'+fmt(x.q)+'</b> '+esc(r.um||'')+'</td><td class="num id">'+esc(r.np)+(x.via?'<small>dari komentar TR</small>':'')+'</td><td>'+esc(r.cu)+(x.dir?'<small>kirim langsung ke customer</small>':'')+'</td><td class="num">'+(x.pd==null?'–':dstr(x.pd))+(x.rc?'<small>reschedule</small>':'')+'</td><td><span class="'+pcHc(x.h)+'">'+pcHt(x.h)+'</span></td><td class="num">'+(x.pd==null?'–':dstr(x.pd-3))+'</td><td><span class="pcp '+PCS[x.s][1]+'">'+PCS[x.s][0]+'</span></td></tr>'}).join('')+'</tbody></table></div>'}
+    h+='<div class="pcg"><button type="button" class="pch" data-pc="tg" data-v="'+esc(g.k)+'" aria-expanded="'+op+'"><span class="pcar" aria-hidden="true">'+(op?'▾':'▸')+'</span><b>'+esc(g.nm)+'</b>'+(g.cd?'<span class="num">'+esc(g.cd)+'</span>':'')+'<span class="pcst">'+fmt(pcN(g.tr))+' TR'+(pcN(g.tg)&&pcN(g.tg)<pcN(g.tr)?' ('+fmt(pcN(g.tg))+' pemicu, '+fmt(pcN(g.tr)-pcN(g.tg))+' ikut sekalian)':'')+' · '+fmt(pcN(g.it))+' item · qty '+fmt(g.q)+(g.mn<1e9?' · PDD terdekat '+dstr(g.mn)+(g.mn-3<=todayWIB()?', jalurkan sekarang':', jalurkan maks '+dstr(g.mn-3)):'')+'</span></button>';
+    if(op){h+='<div class="tablewrap"><table><thead><tr><th>No TR</th><th>Item No</th><th>Nama item</th><th class="r">Qty ambil</th><th>No MS</th><th>Customer</th><th>PDD</th><th>Sisa hari</th><th>Keterangan</th><th>Status TO</th></tr></thead><tbody>'
+      +g.L.map(function(x){var nw=x.trn!==pv;pv=x.trn;var r=x.r;return '<tr class="'+(nw?'pcnew':'pcsame')+'"><td class="num id">'+(nw?esc(x.trn):'<span class="pcrep">'+esc(x.trn)+'</span>')+'</td><td class="num">'+esc(r.ino)+'</td><td>'+esc(r.inm)+'</td><td class="r num"><b>'+fmt(x.q)+'</b> '+esc(r.um||'')+'</td><td class="num id">'+esc(r.np)+(x.via?'<small>dari komentar TR</small>':'')+'</td><td>'+esc(r.cu)+(x.dir?'<small>kirim langsung ke customer</small>':'')+'</td><td class="num">'+(x.pd==null?'–':dstr(x.pd))+(x.rc?'<small>reschedule</small>':'')+'</td><td><span class="'+pcHc(x.h)+'">'+pcHt(x.h)+'</span></td><td>'+(pcTrig(x)?'<span class="pc-now">Pemicu</span>':(x.bh!=null&&x.bh<=3?'Ikut sekalian':'–'))+'</td><td><span class="pcp '+PCS[x.s][1]+'">'+PCS[x.s][0]+'</span></td></tr>'}).join('')+'</tbody></table></div>'}
     h+='</div>'});
   return h+'</section>'}
 function pcExport(){
   var msg=$('#msg'),G=PC.G||[];if(!G.length){msg.className='err';msg.textContent='Tidak ada TR untuk diunduh.';return}
-  var H=[['Transfer From',26],['Kode',9],['No TR',22],['Item No',13],['Nama item',46],['Qty ambil',10],['UOM',8],['No MS',21],['Customer',28],['PDD',12],['Sisa hari',10],['Jalurkan paling lambat',14],['Status TO',26],['Sumber No MS',18],['Tujuan',24]],d=function(v){return v==null?'':v+25569},R=[H.map(function(c){return {v:c[0],s:1}})],z=0;
+  var H=[['Transfer From',26],['Kode',9],['No TR',22],['Item No',13],['Nama item',46],['Qty ambil',10],['UOM',8],['No MS',21],['Customer',28],['PDD',12],['Sisa hari',10],['Keterangan',15],['Status TO',26],['Sumber No MS',18],['Tujuan',24]],d=function(v){return v==null?'':v+25569},R=[H.map(function(c){return {v:c[0],s:1}})],z=0;
   G.forEach(function(g){g.L.forEach(function(x){var r=x.r,b=z++%2,t=function(v){return {v:v,s:b?7:2}},n=function(v){return {v:v,s:b?8:3}},dd=function(v){return {v:d(v),s:b?9:4}};
-    R.push([t(g.nm),t(g.cd),t(x.trn),t(r.ino),t(r.inm),n(x.q),t(r.um||''),t(r.np),t(r.cu),dd(x.pd),x.h==null?t(''):{v:x.h,s:x.h<0?11:(b?8:3)},dd(x.pd==null?null:x.pd-3),t(PCS[x.s][0]),t(x.via?'Komentar TR':'Kolom NP No'),t(x.dir?'Langsung ke customer':'Q-BIG')])})});
-  var R2=[['Transfer From','Kode','Jumlah TR','Jumlah item','Qty ambil','Jumlah No MS','No MS lewat PDD','PDD paling awal','Jalurkan paling lambat'].map(function(t){return {v:t,s:1}})];
-  G.forEach(function(g,i){var b=i%2,t=function(v){return {v:v,s:b?7:2}},n=function(v){return {v:v,s:b?8:3}},pd=g.mn<1e9?g.mn:null;R2.push([t(g.nm),t(g.cd),n(pcN(g.tr)),n(pcN(g.it)),n(g.q),n(pcN(g.np)),n(pcN(g.late)),{v:d(pd),s:b?9:4},{v:d(pd==null?null:pd-3),s:b?9:4}])});
+    R.push([t(g.nm),t(g.cd),t(x.trn),t(r.ino),t(r.inm),n(x.q),t(r.um||''),t(r.np),t(r.cu),dd(x.pd),x.h==null?t(''):{v:x.h,s:x.h<0?11:(b?8:3)},t(pcTrig(x)?'Pemicu':(x.bh!=null&&x.bh<=3?'Ikut sekalian':'')),t(PCS[x.s][0]),t(x.via?'Komentar TR':'Kolom NP No'),t(x.dir?'Langsung ke customer':'Q-BIG')])})});
+  var R2=[['Transfer From','Kode','Jumlah TR','TR pemicu','Jumlah item','Qty ambil','Jumlah No MS','No MS lewat PDD','PDD terdekat','Jalurkan paling lambat'].map(function(t){return {v:t,s:1}})];
+  G.forEach(function(g,i){var b=i%2,t=function(v){return {v:v,s:b?7:2}},n=function(v){return {v:v,s:b?8:3}},pd=g.mn<1e9?g.mn:null;R2.push([t(g.nm),t(g.cd),n(pcN(g.tr)),n(pcN(g.tg)),n(pcN(g.it)),n(g.q),n(pcN(g.np)),n(pcN(g.late)),{v:d(pd),s:b?9:4},{v:d(pd==null?null:pd-3),s:b?9:4}])});
   var name='Pengambilan-Cabang-TR_'+todayStr()+'.xlsx';
-  try{xlsxSave(xlsxBuild([{name:'Detail TR',rows:R,w:H.map(function(c){return c[1]}),f:true},{name:'Ringkasan cabang',rows:R2,w:[26,9,11,12,11,14,16,13,14],f:true}]),name);msg.className='';msg.textContent=name+': '+fmt(R.length-1)+' baris diunduh.'}
+  try{xlsxSave(xlsxBuild([{name:'Detail TR',rows:R,w:H.map(function(c){return c[1]}),f:true},{name:'Ringkasan cabang',rows:R2,w:[26,9,11,11,12,11,14,16,13,14],f:true}]),name);msg.className='';msg.textContent=name+': '+fmt(R.length-1)+' baris diunduh.'}
   catch(err){msg.className='err';msg.textContent='Gagal membuat file Excel: '+err.message}}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pc]');if(!b)return;var a=b.dataset.pc,v=b.dataset.v;
   if(a==='xls'){pcExport();return}
