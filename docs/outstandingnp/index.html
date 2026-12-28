@@ -2171,23 +2171,26 @@ var PC={w:'h3',a:'cab',v:'gd',cb:'',shut:{}};
 var PCW=[['h3','Harus dijalurkan (s.d. H-3)'],['h7','PDD terdekat H-4 s.d. H-7'],['h8','PDD terdekat lebih dari H-7'],['all','Semua cabang']];
 var PCS={no:['Belum TO','pc-no'],pt:['TO sebagian','pc-pt'],to:['Sudah TO, belum diterima','pc-to'],un:['Tidak ada di laporan TR','pc-un']};
 /* Laporan TR mengulang baris per TO dan per tanggal berangkat. Qty TO/TI dihitung sekali per No TO. Data lama tanpa No TO: baris yang angkanya sama dihitung sekali. */
+/* Expired TR: tanggal expired di laporan sudah lewat walau status masih RELEASED. Data lama tanpa kolom Expired: Request Delivery Date + 30 hari (pola TR terjual). */
+function pcDay(v){var m=String(v||'').match(/^(\d{1,2})-(\d{1,2})-(\d{4})/);if(m)return Math.floor(Date.UTC(+m[3],m[2]-1,+m[1])/864e5);return isoDay(v)}
 function pcSum(){
   if(PC.src===S.tr&&PC.sum)return PC.sum;
-  var m={};(S.tr||[]).forEach(function(a){var k=a[0]+'|'+a[2],e=m[k]||(m[k]={q:0,to:{},code:a[3]||''}),id=a[12]||(a[7]+'/'+a[8]+'/'+a[9]);e.q=Math.max(e.q,+a[6]||0);if(+a[7]>0)e.to[id]=[+a[7]||0,+a[8]||0]});
+  var m={};(S.tr||[]).forEach(function(a){var k=a[0]+'|'+a[2],e=m[k]||(m[k]={q:0,to:{},code:a[3]||''}),id=a[12]||(a[7]+'/'+a[8]+'/'+a[9]);e.q=Math.max(e.q,+a[6]||0);var xd=a[13]?pcDay(a[13]):(pcDay(a[10])==null?null:pcDay(a[10])+30);if(xd!=null&&(e.x==null||xd>e.x))e.x=xd;if(+a[7]>0)e.to[id]=[+a[7]||0,+a[8]||0]});
   Object.keys(m).forEach(function(k){var e=m[k];e.t=0;e.i=0;Object.keys(e.to).forEach(function(x){e.t+=e.to[x][0];e.i+=e.to[x][1]});e.t=Math.min(e.t,e.q);e.i=Math.min(e.i,e.t)});
   PC.src=S.tr;PC.sum=m;return m}
 function pcBase(){
-  var M=pcSum(),out=[],dead={};
+  var M=pcSum(),out=[],dead={},est={};
   S.rows.forEach(function(r){r.trs.forEach(function(t){
     if(!t.trn)return;
     var k=t.trn+'|'+r.ino,e=t.ok?M[k]:null,cd=String(t.tfc||(e&&e.code)||'').trim()||((String(t.tfrom||'').match(/^\s*(\d{5})\b/)||[])[1]||'');
-    if(deadDoc(t.st)){dead[t.trn]=1;return}
+    if(deadDoc(t.st)||(e&&e.x!=null&&e.x<todayWIB())){dead[t.trn]=1;return}
+    if(!e&&r.pdD!=null&&r.pdD+30<todayWIB()){est[t.trn]=1;return}
     var q,s;
     if(e){q=e.q-e.i;s=e.t<=0?'no':(e.t<e.q?'pt':'to')}else{q=+t.tro||0;s='un'}
     if(!(q>0))return;
     var nm=PCN[cd]||nmOnly(t.tfrom)||cd||'(cabang tidak diketahui)',pd=pdEff(r,true),h=pd==null?null:pd-todayWIB();
     out.push({k:k,trn:t.trn,cd:cd,nm:nm,dc:/^DC\b/i.test(nm),r:r,q:q,s:s,pd:pd,h:h,rc:pdRc(r.np)!=null,via:!!t.viaC,dir:segOf(r)!=='gd'})})});
-  PC.dead=Object.keys(dead).length;return out}
+  PC.dead=Object.keys(dead).length;PC.est=Object.keys(est).length;return out}
 /* Pemicu per cabang: PDD terdekat dari TR cabang itu. Kalau cabang terpicu, semua TR-nya ikut tampil. x.bh = sisa hari PDD terdekat cabang. */
 function pcWin(x,w){if(w==='all')return true;if(x.bh==null)return false;return w==='h3'?x.bh<=3:w==='h7'?(x.bh>3&&x.bh<=7):x.bh>7}
 function pcTrig(x){return x.h!=null&&x.h<=3}
@@ -2222,7 +2225,7 @@ function pcPanel(){
   h+='<div class="pcw" role="group" aria-label="Rentang PDD">'+PCW.map(function(w){return '<button type="button" data-pc="w" data-v="'+w[0]+'" aria-pressed="'+(PC.w===w[0])+'">'+w[1]+' <b>'+fmt(cnt[w[0]])+'</b></button>'}).join('')+'</div>';
   h+='<div class="pcf">'+sel('pca','Asal',PC.a,[['cab','Cabang saja'],['dc','DC saja'],['','Cabang dan DC']])+sel('pcv','Tujuan',PC.v,[['gd','Masuk Q-BIG dulu'],['','Termasuk kirim langsung ke customer']])+sel('pcb','Transfer From',PC.cb,[['','Semua ('+G0.length+')']].concat(G0.slice().sort(function(a,b){return a.nm<b.nm?-1:1}).map(function(g){return [g.k,g.nm+' ('+pcN(g.tr)+' TR)']})))+'</div>';
   h+='<p class="pcsum"><b>'+fmt(G.length)+'</b> '+(PC.a==='dc'?'DC':PC.a==='cab'?'cabang':'asal')+' · <b>'+fmt(pcN(T.tr))+'</b> TR · <b>'+fmt(pcN(T.np))+'</b> No MS · qty <b>'+fmt(T.q)+'</b>'+(pcN(T.late)?' · <span class="pc-late"><b>'+fmt(pcN(T.late))+'</b> No MS sudah lewat PDD</span>':'')+'</p>';
-  if(PC.dead)h+='<p class="sub">'+fmt(PC.dead)+' TR berstatus cancel atau expired tidak ditampilkan. Cek NP-nya di tab Followup Terjual.</p>';
+  if(PC.dead||PC.est)h+='<p class="sub">Tidak diambil: '+[PC.dead?fmt(PC.dead)+' TR cancel atau expired':'',PC.est?fmt(PC.est)+' TR yang tidak ada di laporan TR dan PDD-nya lewat lebih dari 30 hari (diperkirakan expired)':''].filter(Boolean).join(', ')+'.</p>';
   if(!G.length)return h+'<p class="empty">'+(all.length?'Tidak ada TR di rentang ini.':'Tidak ada TR yang cocok dengan filter atau pencarian ini.')+'</p></section>';
   G.forEach(function(g){
     var op=!PC.shut[g.k],pv='';
@@ -2465,7 +2468,7 @@ function parseDocs(rows2d){
   for(i=hi+1;i<rows2d.length;i++){
     var r=rows2d[i];
     if(kind==='po'){var np=String(g(r,'np no')),xp=msx(g(r,'comment'),np);if((np||xp.length)&&String(g(r,'po no')))out.push([String(g(r,'po no')),np,String(g(r,'item no')),g(r,'buy from vendor name'),g(r,'status'),q(r,'ordered qty'),q(r,'outstanding quantity'),q(r,'received qty'),g(r,'receiving date'),xp])}
-    else{var np2=String(g(r,'transfer to np no')),xt=msx(g(r,'tr comment'),np2);if((np2||xt.length)&&String(g(r,'original tr no')))out.push([String(g(r,'original tr no')),np2,String(g(r,'item code')),String(g(r,'transfer from code')),g(r,'transfer from name'),g(r,'status'),q(r,'tr quantity'),q(r,'to quantity'),q(r,'ti quantity'),q(r,'outstanding to qty'),g(r,'request delivery date'),xt,String(g(r,'to no'))])}
+    else{var np2=String(g(r,'transfer to np no')),xt=msx(g(r,'tr comment'),np2);if((np2||xt.length)&&String(g(r,'original tr no')))out.push([String(g(r,'original tr no')),np2,String(g(r,'item code')),String(g(r,'transfer from code')),g(r,'transfer from name'),g(r,'status'),q(r,'tr quantity'),q(r,'to quantity'),q(r,'ti quantity'),q(r,'outstanding to qty'),g(r,'request delivery date'),xt,String(g(r,'to no')),String(g(r,'expired'))])}
   }
   var head=rows2d.slice(0,hi).map(function(r){return r.join(' ')}).join(' | ');
   var pm=head.match(/(\d{1,2})-([A-Za-z]{3})-(\d{4})[^|]*?(?:End Date\s*:|to)\s*(\d{1,2})-([A-Za-z]{3})-(\d{4})/);
