@@ -1836,18 +1836,36 @@ function gateView(){
 function pct2(a,b){return b?(Math.round(a/b*10000)/100)+'%':'0%'}
 function titleN(n){return String(n||'').toLowerCase().replace(/(^|[\s.\-])([a-z])/g,function(x,a,b){return a+b.toUpperCase()})}
 function ddmmyyyy(d){var m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]:d}
-/* report akurasi per PIC per lorong (3 karakter awal kode lokasi). Sumber: hasil WMS; bila lokasi belum ada di WMS, memakai laporan PIC */
-function repText(onlyPic){var G={},pic=false;
-  Object.keys(MAP).forEach(function(k){var p=MAP[k];if(onlyPic&&p!==onlyPic)return;var st=locStat(k),hit,miss,n,lh;
-    if(st.real){n=st.r.n;hit=st.r.mt;miss=n-hit;lh=miss===0}
-    else if(st.rep&&st.d){hit=st.d.hit||0;miss=st.d.miss||0;n=hit+miss;lh=st.d.st==='ok'&&miss===0;pic=true}
-    else return;
-    var key=p+'|'+String(k).slice(0,3),g=G[key]||(G[key]={pic:p,lor:String(k).slice(0,3),locs:[],lh:0,lm:0,ih:0,im:0});
-    g.locs.push(k);if(lh)g.lh++;else g.lm++;g.ih+=hit;g.im+=miss});
-  var keys=Object.keys(G).sort();if(!keys.length)return '';
-  var out=keys.map(function(key){var g=G[key],ls=g.locs.sort(),it=g.ih+g.im;
-    return 'Report akurasi Lorong Gudang : '+g.lor+'\nTanggal : '+ddmmyyyy(SD)+'\nPIC : '+titleN(g.pic)+'\n\n*'+(ls.length>1?ls[0]+' s.d  '+ls[ls.length-1]:ls[0])+'*\n\nTotal lokasi : '+ls.length+'\nHit : '+g.lh+'\nMiss : '+g.lm+'\nAccuracy by lokasi  : '+pct2(g.lh,ls.length)+'\n\nTotal item : '+it+'\nHit : '+g.ih+'\nMiss : '+g.im+'\nAccuracy by item  : '+pct2(g.ih,it)+'\n\nTerimakasih'});
-  return out.join('\n\n----------\n\n')+(pic?'\n\n(Sebagian lokasi dari laporan PIC, menunggu hasil WMS)':'')}
+/* report akurasi per PIC per lorong (3 karakter awal kode lokasi). Sumber: inputan staff gudang (PIC) pada tanggal terpilih, bukan hasil WMS */
+function repText(pics){var G={};
+  Object.keys(MAP).forEach(function(k){var p=MAP[k],d=DONE[k];if(!d||pics.indexOf(p)<0)return;
+    var lor=String(k).slice(0,3),g=G[p+'|'+lor]||(G[p+'|'+lor]={pic:p,lor:lor,locs:[],lh:0,lm:0,ih:0,im:0,tdk:[]});
+    if(d.st==='tdk'){g.tdk.push(k);return}
+    var hit=d.hit||0,miss=d.miss||0;
+    g.locs.push(k);if(d.st==='ok'&&miss===0)g.lh++;else g.lm++;g.ih+=hit;g.im+=miss});
+  return Object.keys(G).sort().map(function(key){var g=G[key],ls=g.locs.concat(g.tdk).sort(),n=g.locs.length,it=g.ih+g.im;
+    return 'Report akurasi Lorong Gudang : '+g.lor+'\nTanggal : '+ddmmyyyy(SD)+'\nPIC : '+titleN(g.pic)+'\n\n*'+(ls.length>1?ls[0]+' s.d  '+ls[ls.length-1]:ls[0])+'*\n\nTotal lokasi : '+n+'\nHit : '+g.lh+'\nMiss : '+g.lm+'\nAccuracy by lokasi  : '+pct2(g.lh,n)+(g.tdk.length?'\nTidak bisa dicek : '+g.tdk.length+' lokasi':'')+'\n\nTotal item : '+it+'\nHit : '+g.ih+'\nMiss : '+g.im+'\nAccuracy by item  : '+pct2(g.ih,it)+'\n\nTerimakasih'}).join('\n\n----------\n\n')}
+/* lokasi task order yang belum diisi staff gudang. Tanpa task order, daftar wajib tidak diketahui: hanya dicek sudah ada inputan atau belum */
+function repCheck(onlyPic){var P={};
+  locList().forEach(function(k){var p=MAP[k];if(onlyPic&&p!==onlyPic)return;var o=P[p]||(P[p]={pic:p,n:0,dn:0,todo:[]});o.n++;if(DONE[k])o.dn++;else if(TASKN)o.todo.push(k)});
+  var L=Object.keys(P).sort().map(function(k){return P[k]});
+  return {todo:L.filter(function(o){return TASKN&&o.todo.length}),ready:L.filter(function(o){return o.dn&&!o.todo.length}).map(function(o){return o.pic})}}
+function repDlg(c,mine){
+  var old=$('kdRepDlg');if(old)old.remove();
+  var n=c.todo.reduce(function(a,o){return a+o.todo.length},0),d=document.createElement('div');
+  d.id='kdRepDlg';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','kdRepT');
+  d.style.cssText='position:fixed;inset:0;z-index:320;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+  d.innerHTML='<div style="background:#fff;color:#1f2937;border-radius:16px;width:min(440px,100%);max-height:85vh;display:flex;flex-direction:column;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.35)"><b id="kdRepT" style="font-size:18px;color:#14284b">Kerjakan Cycle Count dulu</b><p style="margin:8px 0 12px;font-size:14px;line-height:1.5">'+(n?'Report belum bisa disalin. Masih ada <b>'+n+' lokasi</b> tanggal '+esc(shortD(SD))+' yang belum di-input'+(mine?'.':' staff gudang.'):'Belum ada lokasi yang di-input untuk tanggal '+esc(shortD(SD))+'.')+'</p>'+
+    (n?'<div style="overflow:auto;border-top:1px solid #dbe2ea;margin-bottom:14px">'+c.todo.map(function(o){return '<div style="padding:10px 0;border-bottom:1px solid #dbe2ea;font-size:14px">'+(mine?'':'<b>'+esc(titleN(o.pic))+'</b> <span style="color:#5b6877">sudah '+o.dn+' dari '+o.n+' lokasi</span>')+'<div style="margin-top:3px;color:#5b6877;line-height:1.6;overflow-wrap:anywhere">'+esc(o.todo.slice(0,12).join(', '))+(o.todo.length>12?', dan '+(o.todo.length-12)+' lainnya':'')+'</div></div>'}).join('')+'</div>':'')+
+    '<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" data-rd="x" style="flex:1 1 auto">'+(mine?'Kerjakan sekarang':'Tutup')+'</button>'+(!mine&&n&&c.ready.length?'<button type="button" class="secondary" data-rd="ok" style="flex:1 1 auto">Salin '+c.ready.length+' PIC yang sudah selesai</button>':'')+'</div></div>';
+  var close=function(){d.remove();document.removeEventListener('keydown',key);var b=$('kdRep');if(b)b.focus({preventScroll:true})},key=function(e){if(e.key==='Escape')close()};
+  d.addEventListener('click',function(e){var a=e.target===d?'x':(e.target.dataset||{}).rd;if(!a)return;close();
+    if(a==='ok'){copyTxt(repText(c.ready),'Report '+c.ready.length+' PIC disalin. Tempel di WhatsApp.');return}
+    if(mine&&n&&e.target!==d){FIL='all';render();var f=document.querySelector('#kdBody [data-loc="'+c.todo[0].todo[0]+'"]');if(f)f.scrollIntoView({block:'center'})}});
+  document.addEventListener('keydown',key);($('kdPanel')||document.body).appendChild(d);d.querySelector('[data-rd=x]').focus()}
+function repGo(onlyPic,mine){var c=repCheck(onlyPic);
+  if(c.todo.length||!c.ready.length){repDlg(c,mine);refresh(1);return}
+  copyTxt(repText(c.ready),'Report disalin. Tempel di WhatsApp.')}
 function copyTxt(s,okm){if(!s){say('Belum ada lokasi yang selesai dicek untuk dibuat report.',1);return}
   (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(s):Promise.reject()).then(function(){say(okm)}).catch(function(){say('Salin otomatis gagal. Teks ada di bawah.',1);var p=document.createElement('pre');p.textContent=s;$('kdBody').appendChild(p)})}
 function summaryText(){
@@ -1888,7 +1906,7 @@ $('kdBody').addEventListener('click',function(e){
     delete OPENF[hl];mark([hl],true,hn,mi>0?'sel':'ok',mi>0?hrs:'',hi,mi);return}
   if(c){var cr=c.closest('[data-loc]'),lc=cr.dataset.loc,rv=cr.querySelector('.kdfr').value,nv=cr.querySelector('.kdfn').value.trim();if(!rv){say('Pilih alasan dulu.',1);return}delete OPENF[lc];mark([lc],true,nv,c.dataset.fsave,rv);return}
   c=t.closest('[data-mark]');if(c){var card=c.closest('[data-loc]');mark([card.dataset.loc],c.dataset.mark==='1');return}
-  if(t.id==='kdRep'){var sel=$('kdRepPic');copyTxt(repText(A&&A.role==='pic'?A.name:(sel?sel.value:'')),'Report disalin. Tempel di WhatsApp.');return}
+  if(t.id==='kdRep'){var sel=$('kdRepPic');var pc=!!(A&&A.role==='pic');repGo(pc?A.name:(sel?sel.value:''),pc);return}
   if(t.id==='kdCopy'){var s=summaryText();(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(s):Promise.reject()).then(function(){say('Ringkasan disalin. Tempel di WhatsApp.')}).catch(function(){say('Salin otomatis gagal. Ringkasan ada di bawah.',1);var p=document.createElement('pre');p.textContent=s;$('kdBody').appendChild(p)});return}
   if(t.closest('.kdtools')||t.closest('.kdlocs'))return;
   c=t.closest('tr[data-pic]');if(c){var k='p:'+c.dataset.pic;OPEN[k]=!OPEN[k];render()}});
