@@ -614,7 +614,10 @@ function labelFiles(){try{pruneExp()}catch(e){}try{dcDot();if(!$('#tab-dc').clas
 var KNM={plano:'ITEM PLANO',stk:'Stock Qty and Value (SQV)',rep:'Replenishment',sal:'Penjualan per item',dc:'Stok DC',po:'Outstanding PO',tr:'Outstanding TR',mem:'Data Member by Item',pic:'PIC Member',cls:'ABCD Class'};
 /* tebakan dari nama file, hanya untuk tanda sebelum Generate. Jenis sebenarnya ditentukan dari kolom file. */
 function slotOf(n){n=n.toLowerCase().replace(/[_\-]+/g,' ');
-  return /\.csv$/.test(n)?'cls':/pic member/.test(n)?'pic':/member/.test(n)?'mem':/plano/.test(n)?'plano':/replenish/.test(n)?'rep':/stock qty|sqv/.test(n)?'stk':/transfer request/.test(n)?'tr':/\bpo by|outstanding po/.test(n)?'po':/\bdc\b/.test(n)?'dc':/penjualan per|sales|^(\w{8} )?item .*(jan|feb|mar|apr|mei|may|jun|jul|agu|aug|sep|okt|oct|nov|des|dec)/.test(n)?'sal':''}
+  return /\.csv$/.test(n)?'cls':/pic member/.test(n)?'pic':/member/.test(n)?'mem':/plano/.test(n)?'plano':/replenish/.test(n)?'rep':/stock qty|sqv/.test(n)?'stk':/transfer request/.test(n)?'tr':/\bpo by|outstanding po/.test(n)?'po':/\bdc\b|stock warehouse/.test(n)?'dc':/penjualan per|sales|^(\w{8} )?item .*(jan|feb|mar|apr|mei|may|jun|jul|agu|aug|sep|okt|oct|nov|des|dec)/.test(n)?'sal':''}
+/* nama tidak dikenal: baca 20 baris pertama untuk mengenali jenisnya sebelum Generate */
+function peekSlot(f){return f.arrayBuffer().then(function(b){return new Promise(function(ok){setTimeout(function(){var k='';try{var wb=XLSX.read(b,{type:'array',sheetRows:20});
+  XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}).some(function(r){var c=r.map(function(x){return String(x).trim()}),m=c.indexOf('Member No')>=0;k=m&&c.indexOf('Item Code')>=0?'mem':m&&c.indexOf('Salper ID')>=0?'pic':kind(c);return !!k})}catch(e){}ok(k)},20)})}).catch(function(){return ''})}
 /* file yang gagal dibaca tidak menghentikan file lain. File paling baru diproses terakhir, jadi dipakai kalau ada dua file sejenis. */
 function onFiles(files){
   var list=Array.prototype.slice.call(files).sort(function(a,b){return (a.lastModified||0)-(b.lastModified||0)});if(!list.length)return;
@@ -634,8 +637,9 @@ function onFiles(files){
 }
 var PEND=[];
 function markPend(){document.querySelectorAll('.up').forEach(function(u){u.classList.remove('pend');var e=u.querySelector('.pn');if(e)e.textContent=''});PEND.forEach(function(f){var u=f._slot&&document.getElementById('u-'+f._slot);if(!u)return;u.classList.add('pend');var e=u.querySelector('.pn');if(!e){e=document.createElement('em');e.className='pn';u.insertBefore(e,u.querySelector('input'))}e.textContent=(e.textContent?e.textContent+', ':'⏳ Belum di-Generate: ')+f.name})}
-function genInfo(){markPend();var n=PEND.length;$('#genBtn').disabled=!n;$('#genInfo').innerHTML=n?'<b>'+n+' file siap.</b> '+(PEND.some(function(f){return !f._slot})?'Belum dikenali dari namanya: '+PEND.filter(function(f){return !f._slot}).map(function(f){return esc(f.name)}).join(', ')+' (dicek dari isinya saat Generate). ':'')+'Klik Generate untuk memproses.':'Pilih file, lalu klik Generate.'}
-function addFiles(fs,slot){Array.prototype.slice.call(fs).forEach(function(f){PEND=PEND.filter(function(p){return p.name!==f.name});f._slot=slot||slotOf(f.name);PEND.push(f)});$('#upRes').hidden=true;genInfo()}
+function genInfo(){markPend();var n=PEND.length;$('#genBtn').disabled=!n;$('#genInfo').innerHTML=n?'<b>'+n+' file siap.</b> '+(PEND.some(function(f){return !f._slot})?PEND.filter(function(f){return !f._slot}).map(function(f){return (f._pk===2?'<b style="color:#b3261e">Tidak dikenali: '+esc(f.name)+'</b>':'Mengecek isi '+esc(f.name)+'…')}).join(', ')+'. ':'')+'Klik Generate untuk memproses.':'Pilih file, lalu klik Generate.'}
+function addFiles(fs,slot){Array.prototype.slice.call(fs).forEach(function(f){PEND=PEND.filter(function(p){return p.name!==f.name});f._slot=slot||slotOf(f.name);PEND.push(f)});$('#upRes').hidden=true;genInfo();
+  var c=Promise.resolve();PEND.filter(function(f){return !f._slot&&!f._pk}).forEach(function(f){f._pk=1;c=c.then(function(){return peekSlot(f)}).then(function(k){f._pk=2;if(k)f._slot=k;if(PEND.indexOf(f)>=0)genInfo()})})}
 document.querySelectorAll('input[type=file]').forEach(function(i){i.addEventListener('change',function(){addFiles(i.files,i.getAttribute('data-kind'));i.value=''})});
 (function(){var z=$('#upAll'),has=function(e){return e.dataTransfer&&Array.prototype.indexOf.call(e.dataTransfer.types||[],'Files')>=0};
   ['dragenter','dragover'].forEach(function(t){$('#dataBox').addEventListener(t,function(e){if(has(e)){e.preventDefault();z.classList.add('drag')}})});
