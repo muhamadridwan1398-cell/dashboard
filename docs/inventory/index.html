@@ -850,9 +850,11 @@ function mvBlob(){var nm=S.nm||{};return {sal:S.sal,nm:nm,sv:S.sv,dict:S.dict,mt
 var _pmt;function persistMv(){clearTimeout(_pmt);_pmt=setTimeout(function(){if(!S.sal&&!S.sv&&!S.cage)return;var b=mvBlob();var f=function(st){return st.put(b,'mv')};f.w=1;idb(f).then(function(){try{localStorage.removeItem(MVKEY)}catch(e){}}).catch(function(e){say('Data penjualan tidak tersimpan di browser ini ('+((e&&e.message)||'penyimpanan penuh')+'). Data tetap bisa dipakai selama halaman terbuka; simpan online dengan Login Editor supaya tidak hilang.',1)})},150);return true}
 function applyCage(d){if(d&&d.cage){S.cage=d.cage;S.nw=d.nw||null;return true}return false}
 function applySal(d){if(d&&d.sal){S.sal=d.sal;S.nm=d.nm||{};S.sv=d.sv||{};S.dict=d.dict||[];DI=null;S.meta.sal=d.mt||'tersimpan';S.meta.salFrom=d.pf||'';S.meta.salTo=d.pt||'';return true}return false}
+/* Nilai stok dari SQV tetap dipakai walau file Penjualan belum ada. force: data bersama menimpa salinan lokal */
+function applySv(d,force){if(d&&!S.sal&&d.sv&&Object.keys(d.sv).length&&(force||!Object.keys(S.sv||{}).length)){S.sv=d.sv;S.nm=Object.assign({},S.nm||{},d.nm||{});S.dict=d.dict||[];DI=null;return true}return false}
 function restoreMv(){
-  try{var d=JSON.parse(localStorage.getItem(MVKEY)||'null');if(d){applySal(d);applyCage(d);persistMv()}}catch(e){}
-  idb(function(st){return st.get('mv')}).then(function(d){if(!d)return;var ch=false;if(!S.sal&&applySal(d))ch=true;if(!S.cage&&applyCage(d))ch=true;if(ch){labelFiles();if(!$('#tab-moving').classList.contains('hide'))renderMv();if(!$('#tab-dc').classList.contains('hide'))renderDc()}}).catch(function(){});
+  try{var d=JSON.parse(localStorage.getItem(MVKEY)||'null');if(d){applySal(d);applySv(d);applyCage(d);persistMv()}}catch(e){}
+  idb(function(st){return st.get('mv')}).then(function(d){if(!d)return;var ch=false;if(!S.sal&&applySal(d))ch=true;if(applySv(d))ch=true;if(!S.cage&&applyCage(d))ch=true;if(ch){labelFiles();if(!$('#tab-moving').classList.contains('hide'))renderMv();if(!$('#tab-dc').classList.contains('hide'))renderDc();if(!$('#tab-sug').classList.contains('hide'))renderSug()}}).catch(function(){});
 }
 function mvFromSales(r,name){
   var m={},n=0;S.nm=S.nm||{};
@@ -1554,7 +1556,7 @@ function sgFnOf(t){var D=S.mem;return D.I.f[t]||D.I.c[t]||'(tanpa function)'}
 function sgStock(){
   var out=[],X=S.mem?memIndex():null,fc=function(k,c){if(c&&!/^\(tanpa/i.test(c))return c;var t=X&&X.ik[k];return t!==undefined&&t!==null?(S.mem.I.c[t]||c||''):(c||'')};
   var mc=SG._mc;if(mc&&mc.items){mc.items.forEach(function(i){if(i.st>0)out.push({k:i.k,d:i.d,c:fc(i.k,i.c),st:i.st,sv:i.sv||0,t:i.t||''})});return out}
-  if(S.stk)Object.keys(S.stk).forEach(function(k){var st=S.stk[k];if(st>0)out.push({k:k,d:(S.nm&&S.nm[k])||(S.inm&&S.inm[k])||'',c:fc(k,(S.icat&&S.icat[k])||''),st:st,sv:0,t:''})});
+  if(S.stk)Object.keys(S.stk).forEach(function(k){var st=S.stk[k],v=S.sv&&S.sv[k];if(st>0)out.push({k:k,d:(S.nm&&S.nm[k])||(S.inm&&S.inm[k])||'',c:fc(k,(v&&S.dict[v[1]])||(S.icat&&S.icat[k])||''),st:st,sv:v?v[0]:0,t:''})});
   return out;
 }
 function sgWaLink(ph,msg){var n=phWA(ph);return n?'https://wa.me/'+n+'?text='+encodeURIComponent(msg):''}
@@ -1883,7 +1885,7 @@ async function shLoad(){
     if(!r.ok)throw new Error('Data tidak dapat dimuat ('+r.status+').');
     var sh=await r.json(),d=sh&&sh.data;
     if(!d||!Array.isArray(d.plano)||!d.plano.length||!d.stk||!d.rep)return;
-    S.plano=d.plano;S.stk=d.stk;S.rep=d.rep;S.cls=d.cls||null;S.inv=d.inv||null;S.dsc=d.dsc||null;S.dc=d.dc||null;S.dcs=d.dcs||[];S.po=d.po||null;S.tr=d.tr||null;S.pot=d.pot||null;S.trt=d.trt||null;S.pod=d.pod||null;S.trd=d.trd||null;S.mb=d.mb||null;S.vd=d.vd||S.vd||null;S.inm=d.inm||null;S.icat=d.icat||null;var ml=S.meta;applyCage(d);if(d.sal){S.sal=d.sal;S.nm=d.nm||{};S.sv=d.sv||{};S.dict=d.dict||[];DI=null}S.meta=d.meta||{};['sal','salFrom','salTo'].forEach(function(k){if(!S.meta[k]&&ml[k])S.meta[k]=ml[k]});if(d.sal||d.cage)persistMv();S.meta.savedAt=sh.savedAt;S.meta.by=sh.by||'';
+    S.plano=d.plano;S.stk=d.stk;S.rep=d.rep;S.cls=d.cls||null;S.inv=d.inv||null;S.dsc=d.dsc||null;S.dc=d.dc||null;S.dcs=d.dcs||[];S.po=d.po||null;S.tr=d.tr||null;S.pot=d.pot||null;S.trt=d.trt||null;S.pod=d.pod||null;S.trd=d.trd||null;S.mb=d.mb||null;S.vd=d.vd||S.vd||null;S.inm=d.inm||null;S.icat=d.icat||null;var ml=S.meta;applyCage(d);if(d.sal){S.sal=d.sal;S.nm=d.nm||{};S.sv=d.sv||{};S.dict=d.dict||[];DI=null}else applySv(d,true);S.meta=d.meta||{};['sal','salFrom','salTo'].forEach(function(k){if(!S.meta[k]&&ml[k])S.meta[k]=ml[k]});if(d.sal||d.cage)persistMv();S.meta.savedAt=sh.savedAt;S.meta.by=sh.by||'';
     labelFiles();build();persist();$('#dataBox').open=false;
     say('Data terakhir disimpan: '+shStamp(sh.savedAt)+(sh.by?' oleh '+String(sh.by).split('@')[0]:'')+'. Semua pengguna melihat data ini.');
   }catch(e){say((e&&e.message)||'Data online belum tersedia.',1)}
