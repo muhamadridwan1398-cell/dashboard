@@ -650,7 +650,7 @@ $('#genBtn').onclick=function(){if(!PEND.length)return;var l=PEND;PEND=[];genInf
 function corePayload(){return {at:Date.now(),plano:S.plano,stk:S.stk,rep:S.rep,cls:S.cls,inv:S.inv,dsc:S.dsc,dc:S.dc,dcs:S.dcs,po:S.po,tr:S.tr,pot:S.pot,trt:S.trt,pod:S.pod,trd:S.trd,mb:S.mb,vd:S.vd,inm:S.inm,icat:S.icat,meta:S.meta}}
 function persist(){var p=corePayload(),f=function(st){return st.put(p,'core')};f.w=1;
   idb(f).then(function(){try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){try{localStorage.removeItem(KEY)}catch(e2){}}}).catch(function(){try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){say('Data tidak muat di penyimpanan browser (penuh). Simpan online dengan Login Editor supaya tidak hilang saat halaman ditutup.',1)}})}
-function applyCore(d){S.plano=d.plano;S.stk=d.stk;S.rep=d.rep;S.cls=d.cls||null;S.inv=d.inv||null;S.dsc=d.dsc||null;S.dc=d.dc||null;S.dcs=d.dcs||[];S.po=d.po||null;S.tr=d.tr||null;S.pot=d.pot||null;S.trt=d.trt||null;S.pod=d.pod||null;S.trd=d.trd||null;S.mb=d.mb||null;S.vd=d.vd||null;S.inm=d.inm||null;S.icat=d.icat||null;S.meta=d.meta||{};restoreMv();labelFiles();build();say('Memakai data terakhir yang Anda unggah.');$('#dataBox').open=false}
+function applyCore(d){S.plano=d.plano;S.stk=d.stk;S.rep=d.rep;S.cls=d.cls||null;S.inv=d.inv||null;S.dsc=d.dsc||null;S.dc=d.dc||null;S.dcs=d.dcs||[];S.po=d.po||null;S.tr=d.tr||null;S.pot=d.pot||null;S.trt=d.trt||null;S.pod=d.pod||null;S.trd=d.trd||null;S.mb=d.mb||null;S.vd=d.vd||null;S.inm=d.inm||null;S.icat=d.icat||null;S.meta=d.meta||{};restoreMv();labelFiles();build();reTab();say('Memakai data terakhir yang Anda unggah.');$('#dataBox').open=false}
 function restore(){var d1=null;try{d1=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   var ok=function(d){return d&&d.plano&&d.stk&&d.rep};
   try{if(ok(d1))applyCore(d1)}catch(e){}
@@ -982,6 +982,7 @@ function renderMv(){
   if(!MC){['#mkpi','#mrec','#mcard'].forEach(function(x){$(x).classList.add('hide')});$('#mmsgc').classList.remove('hide');
     if(S.sal&&S.stk&&!mvDays()){$('#mcard').classList.remove('hide');$('#mmsgc').classList.remove('hide');$('#mmsg').innerHTML='<b style="color:#b3261e">Last step: fill in the sales period.</b> The sales file has no extraction date, so pick the start and end dates of the data you pulled (e.g. the last 6 months) in the <b>Sales period from … to …</b> box below. The table appears once both dates are filled. Average sales and the fast or dead status are calculated from this period.';
       $('#mrest').classList.add('hide');$('#mcount').textContent='';return}
+    if(SHL&&!(S.stk&&S.sal)){$('#mmsg').innerHTML='<b>Loading online data…</b>';return}
     $('#mmsg').innerHTML='<b>'+(!S.stk?'SQV file not loaded. ':'')+(!S.sal?'Sales file not loaded. ':'')+'</b>Upload the SQV file and the Sales per item file (columns Item Code, Base Sales Qty, Sales Exclude Tax) in the Data box above. The file type is recognized from its columns.';return}
   $('#mrest').classList.remove('hide');
   if(MC.noinfo){$('#mmsgc').classList.remove('hide');$('#mmsg').innerHTML='<b style="color:#b3261e">'+nf(MC.noinfo)+' items in stock have no name, category, or stock value.</b> The saved SQV data was created before the Moving tab existed. <b>Re-upload the SQV file</b> in the Data box above (SQV only), then the dead moving numbers will be complete with details.'}else $('#mmsgc').classList.add('hide');['#mkpi','#mrec','#mcard'].forEach(function(x){$(x).classList.remove('hide')});
@@ -1923,8 +1924,12 @@ function sbDlg(cb,onCancel){
   });
 }
 function shStamp(iso){try{return new Intl.DateTimeFormat('id-ID',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Jakarta'}).format(new Date(iso))+' WIB'}catch(x){return iso}}
+/* gambar ulang tab yang sedang terbuka setelah data tersimpan/online masuk */
+var SHL=false;
+function reTab(){[['moving',renderMv],['dc',renderDc],['min',renderMn],['ots',renderOts],['sug',renderSug]].forEach(function(x){if(!$('#tab-'+x[0]).classList.contains('hide')){try{x[1]()}catch(e){console.error(e)}}})}
 async function shLoad(){
   if(location.protocol==='file:'){return}
+  SHL=true;
   try{
     var r=await fetch(SHURL,{cache:'no-cache'});
     if(r.status===404){return}
@@ -1935,6 +1940,7 @@ async function shLoad(){
     labelFiles();build();persist();$('#dataBox').open=false;
     say('Data terakhir disimpan: '+shStamp(sh.savedAt)+(sh.by?' oleh '+String(sh.by).split('@')[0]:'')+'. Semua pengguna melihat data ini.');
   }catch(e){say((e&&e.message)||'Data online belum tersedia.',1)}
+  finally{SHL=false;reTab()}
 }
 function shSave(){
   if(location.protocol==='file:')return;
