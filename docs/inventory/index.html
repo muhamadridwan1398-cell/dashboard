@@ -421,7 +421,7 @@ table.sm tr.tot td,table.sm tfoot td{font-weight:700;background:#f1f4f7}
   <div class="kpi hide" id="mkpi" aria-label="Fast and dead moving summary"></div>
   <div class="card hide" id="mrec">
     <h2>Summary per category <span style="font-weight:400;color:var(--mut)">· items in stock per group, stock from SQV</span></h2>
-    <div class="dt"><table class="dd"><thead><tr><th>Category</th><th style="text-align:right">Fast</th><th style="text-align:right">Normal</th><th style="text-align:right">Slow</th><th style="text-align:right">Dead</th><th style="text-align:right">Not sold yet</th><th style="text-align:right">Total items</th><th style="text-align:right">Stock value</th><th style="text-align:right">Dead stock value</th><th style="text-align:right">% dead</th></tr></thead><tbody id="mrb"></tbody></table></div>
+    <div class="dt"><table class="dd"><thead><tr><th>Category</th><th style="text-align:right">Fast</th><th style="text-align:right">Normal</th><th style="text-align:right">Slow</th><th style="text-align:right">Dead</th><th style="text-align:right">Not sold yet</th><th style="text-align:right">Total items</th><th style="text-align:right">Stock value</th><th style="text-align:right">Dead stock value</th><th style="text-align:right">% dead</th></tr></thead><tbody id="mrb"></tbody></table></div><div id="mrecn" style="margin-top:10px;font-size:14px;line-height:1.6"></div>
   </div>
   <div class="card hide" id="mcard">
     <h2>Moving item detail <span id="mcount" style="font-weight:400;color:var(--mut)"></span></h2>
@@ -892,7 +892,7 @@ function mvFromSales(r,name){
   r.rows.forEach(function(o){var c=String(o['Item Code']||'').trim();if(!c||/total/i.test(c))return;var q=num(o['Base Sales Qty']);if(!(q>0))return;
     var kk=key(c),e=m[kk];if(e){e[0]+=q;e[1]+=Math.round(num(o['Sales Exclude Tax']));return}
     m[kk]=[q,Math.round(num(o['Sales Exclude Tax'])),di(String(o['Item Category']||'').trim().toUpperCase()),di(String(o['Item Sub Category']||'').trim().toUpperCase()),/^true$/i.test(String(o['Consignment']))?1:0];
-    var nm=String(o['Item Name']||'').slice(0,60);if(nm)S.nm[kk]=nm;var mbs=String(o['Item Master Brand']||'').trim();if(mbs){var mmb=S.mb||(S.mb={});if(!mmb[kk])mmb[kk]=mbs}n++});
+    var nm=String(o['Item Name']||'').slice(0,60);if(nm&&!(S.nm[kk]&&S.stk&&S.stk[kk]!==undefined))S.nm[kk]=nm;var mbs=String(o['Item Master Brand']||'').trim();if(mbs){var mmb=S.mb||(S.mb={});if(!mmb[kk])mmb[kk]=mbs}n++});
   if(!n)throw new Error('Tidak ada penjualan lebih dari 0 di file penjualan.');
   S.sal=m;S.meta.salN=n;S.meta.salFrom='';S.meta.salTo='';S.meta.sal=name||S.meta.sal;persistMv();
 }
@@ -900,7 +900,8 @@ function mvFromSqv(r,m){
   var vc=r.cols.filter(function(c){return /^value/i.test(c)})[0],v={},inf={};S.nm=S.nm||{};
   r.rows.forEach(function(o){var raw=String(o['Item No']||'').trim();if(!raw)return;var kk=key(raw),e=v[kk]||(v[kk]=0);v[kk]=e+(vc?num(o[vc]):0);
     var mbq=String(o['Master Brand Name']||'').trim();if(mbq){var mmq=S.mb||(S.mb={});if(!mmq[kk])mmq[kk]=mbq}if(!inf[kk])inf[kk]=[String(o['Item Name']||'').slice(0,60),String(o['Category Name']||'').trim().toUpperCase(),String(o['Sub Category Name']||'').trim().toUpperCase(),String(o['Type']||'').trim().toUpperCase()]});
-  var sv={};Object.keys(v).forEach(function(kk){if(m[kk]>0){var f=inf[kk];sv[kk]=[Math.round(v[kk]),di(f[1]),di(f[2]),f[3]==='CONSIGNMENT'?1:0];if(f[0]&&!S.nm[kk])S.nm[kk]=f[0]}});
+  var sv={};Object.keys(v).forEach(function(kk){if(m[kk]>0){var f=inf[kk];sv[kk]=[Math.round(v[kk]),di(f[1]),di(f[2]),f[3]==='CONSIGNMENT'?1:0];}
+    var fn=inf[kk][0];if(fn&&(m[kk]>0||S.nm[kk]||/^(DI|STP|CP|J)\//i.test(fn)))S.nm[kk]=fn});
   S.sv=sv;persistMv();
 }
 function mvDays(){var a=S.meta.salFrom,b=S.meta.salTo;if(!a||!b)return 0;var d=Math.round((Date.parse(b)-Date.parse(a))/864e5)+1;return d>0?d:0}
@@ -913,7 +914,7 @@ function mvRec(i,days){i.rm=-1;i.rc=0;i.rb='';i.rn=!i.rs?'Non Repsys':i.t==='fas
   i.rb='Sales '+String(+a.toPrecision(2)).replace('.',',')+'/day x '+f(c)+' days (LT '+f(r[3])+' + SSD '+f(r[4])+' + OP '+f(r[5])+') = '+f(b)+'; planogram '+f(r[7])+'; min '+f(i.mn)+'; order multiple '+f(m)+(n>i.mx?'; result '+f(n)+' is above current Max, so Max is kept':'')}
 function mvCalc(){
   if(!S.sal||!S.stk||!mvDays())return null;
-  var P=mvParams(),keys={},items=[],noinfo=0,excl=0,dn=function(i){return i>=0&&S.dict[i]!==undefined?S.dict[i]:''};
+  var P=mvParams(),keys={},items=[],noinfo=0,excl=0,exv=0,exc=0,dn=function(i){return i>=0&&S.dict[i]!==undefined?S.dict[i]:''};
   Object.keys(S.sal).forEach(function(k){keys[k]=1});Object.keys(S.stk).forEach(function(k){if(S.stk[k]>0)keys[k]=1});
   var nz=function(x){return String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'')},bvp={},bvn={},vtn={},btp={};(function(){var cp={},cn={},ct={},cb={},top=function(o){var r='',m=0;Object.keys(o).forEach(function(x){if(o[x]>m){m=o[x];r=x}});return r};
     Object.keys(S.vd||{}).forEach(function(k){var b=(S.mb&&S.mb[k])||'',v=S.vd[k];if(!v||!v[0])return;var n=nz(v[0]);
@@ -934,7 +935,7 @@ function mvCalc(){
   var pn={},pls={};(S.plano||[]).forEach(function(x){if(x.k&&x.d&&!pn[x.k])pn[x.k]=x.d;if(x.k&&x.n){var a=pls[x.k]||(pls[x.k]=[]);if(a.indexOf(x.n)<0)a.push(x.n)}});
   Object.keys(keys).forEach(function(k){
     var st=Object.prototype.hasOwnProperty.call(S.stk,k)?S.stk[k]:0,sl=S.sal[k],sv=S.sv&&S.sv[k];
-    var nmx=S.nm[k]||pn[k]||'';if(!P.x&&/^(DI|STP|CP|J)\//i.test(nmx)){excl++;return}
+    var nmx=S.nm[k]||pn[k]||'';if(!P.x&&/^(DI|STP|CP|J)\//i.test(nmx)){excl++;if(st>0&&sv){exv+=sv[0];if(sv[3])exc+=sv[0]}return}
     var ci=sv?sv[1]:sl?sl[2]:-1,cat=dn(ci)||(S.icat&&S.icat[k])||'(tanpa info kategori)';if(st>0&&!sv)noinfo++;
     items.push({k:k,d:S.nm[k]||pn[k]||'',c:cat,st:st,sv:sv?sv[0]:0,q:sl?sl[0]:0,v:sl?sl[1]:0,cons:(sv?sv[3]:0)||(sl?sl[4]:0)||0,cv:null,m:0,t:'',o:false,cl:hasCls?(S.cls[k]||'D'):'',nw:!!(S.nw&&S.nw[k]),ab:!!((S.cage&&S.cage[k])||(S.cls&&S.cls[k])),rs:!!(S.rep&&S.rep[k]),mn:S.rep&&S.rep[k]?S.rep[k][0]:-1,mx:S.rep&&S.rep[k]?S.rep[k][1]:-1,ov:S.rep&&S.rep[k]&&st>S.rep[k][1]?st-S.rep[k][1]:(S.rep&&S.rep[k]?0:-1),sa:S.cage&&S.cage[k]?S.cage[k][0]:-1,ia:S.cage&&S.cage[k]?S.cage[k][1]:-1,li:(S.cage&&S.cage[k]&&S.cage[k][2])||'',mb:(S.mb&&S.mb[k])||'',pl:pls[k]||[],vn:vendOf(k)[0],vni:!!vendOf(k)[2],vt:vendOf(k)[1],vti:vendOf(k)[3]})});
   var tv=0,sellers=items.filter(function(i){return i.q>0});sellers.forEach(function(i){tv+=i.v});
@@ -944,7 +945,7 @@ function mvCalc(){
     i.m=i.q/P.d*30;i.cv=i.st>0&&i.q>0?i.st/(i.q/P.d):null;i.o=i.fast&&i.st<=0;
     if(i.q<=0)i.t=(i.st>0&&i.sa>=0&&i.sa<=P.n)?'newd':'dead';else if(i.fast)i.t='fast';else if(i.cv!==null&&i.cv>P.s)i.t='slow';else i.t='norm';mvRec(i,P.d)});
   var bl={};items.forEach(function(i){if(!i.vt&&i.mb&&(i.st>0||i.q>0)){bl[i.mb]=(bl[i.mb]||0)+1}});
-  return {P:P,items:items,noinfo:noinfo,excl:excl,tv:tv,vtb:Object.keys(bl).map(function(b){return [b,bl[b]]}).sort(function(a,b){return b[1]-a[1]})}
+  return {P:P,items:items,noinfo:noinfo,excl:excl,exv:exv,exc:exc,tv:tv,vtb:Object.keys(bl).map(function(b){return [b,bl[b]]}).sort(function(a,b){return b[1]-a[1]})}
 }
 var VTMB={COTTO:1};
 var VTRULE=/^(?:[A-Z]{1,4}\/\s*)?(?:TIDY|DURAFLOOR|CERAMAX|FIORANO|ZEHN|ZHEN|COTTO(?!N)|CSA\b)/i,VTRX=/^(?:[A-Z]{1,4}\/\s*)?RENOVO/i;
@@ -998,6 +999,9 @@ function renderMv(){
     rh+='<tr><td>'+esc(c)+'</td><td class="n">'+nf(r.fast)+'</td><td class="n">'+nf(r.norm)+'</td><td class="n">'+nf(r.slow)+'</td><td class="n">'+nf(r.dead)+'</td><td class="n">'+nf(r.newd)+'</td><td class="n">'+nf(r.n)+'</td><td class="n">'+nf(Math.round(r.v))+'</td><td class="n">'+nf(Math.round(r.dv))+'</td><td class="n"'+(r.v?' style="background:rgba(179,38,30,'+Math.min(.28,r.dv/r.v*.9).toFixed(2)+')"':'')+'>'+(r.v?(r.dv/r.v*100).toFixed(1).replace('.',',')+'%':'–')+'</td></tr>'});
   rh+='<tr class="cc"><td><b>Total</b></td><td class="n"><b>'+nf(tot.fast)+'</b></td><td class="n"><b>'+nf(tot.norm)+'</b></td><td class="n"><b>'+nf(tot.slow)+'</b></td><td class="n"><b>'+nf(tot.dead)+'</b></td><td class="n"><b>'+nf(tot.newd)+'</b></td><td class="n"><b>'+nf(tot.n)+'</b></td><td class="n"><b>'+nf(Math.round(tot.v))+'</b></td><td class="n"><b>'+nf(Math.round(tot.dv))+'</b></td><td class="n"><b>'+(tot.v?(tot.dv/tot.v*100).toFixed(1).replace('.',',')+'%':'–')+'</b></td></tr>';
   $('#mrb').innerHTML=rh;
+  (function(){var el=$('#mrecn');if(!S.inv||!S.inv.length){el.innerHTML='';return}var a=0,c=MC.exc,ng=0,t=0;I.forEach(function(i){if(i.st>0){a+=i.sv;if(i.cons)c+=i.sv}});S.inv.forEach(function(x){if(x[1]!=='K')t+=x[3]});ng=t-(a+MC.exv-c);
+    var R=function(v){return 'Rp '+nf(Math.round(v))};
+    el.innerHTML='<b>Match with SQV.</b> Moving total '+R(a)+(P.x?'':' + DI/ STP/ CP/ J/ items '+R(MC.exv))+' − Consignment '+R(c)+(ng<0?' − negative stock '+R(-ng):' + other '+R(ng))+' = <b>Stock Inventory (Ringkasan) '+R(t)+'</b>'})();
   (function(){var one=MF.s&&MF.s.length===1?MF.s[0]:'',nmv=MTX[one]||(one==='out'?'Fast, No Stock':'');document.querySelectorAll('#mkpi button[data-ms]').forEach(function(b){var on=b.getAttribute('data-ms')===one;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
     var ch=$('#mchip');if(one&&nmv){ch.classList.remove('hide');ch.innerHTML='<span class="chip">Showing: <b>'+esc(nmv)+'</b> <button type="button" id="mchipx" aria-label="Clear status filter">Show all</button></span>'}else{ch.classList.add('hide');ch.innerHTML=''}})();
   mvBuildMs(cs);
