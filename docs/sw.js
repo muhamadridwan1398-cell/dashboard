@@ -1,7 +1,7 @@
 /* Service worker Dashboard Q-BIG. Halaman selalu diambil dari jaringan lebih dulu (supaya update
    dari GitHub langsung terlihat), salinan tersimpan dipakai saat offline atau jaringan lambat.
    Data (Supabase, Google Sheets, API) tidak pernah di-cache oleh worker ini. */
-var V='qbig-pwa-v2',SHELL=['./','manifest.webmanifest','pwa.js','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
+var V='qbig-pwa-v3',SHELL=['./','manifest.webmanifest','pwa.js','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(SHELL)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==V}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
 function put(req,res){if(res&&res.ok&&res.type!=='opaque'){var c=res.clone();caches.open(V).then(function(ch){ch.put(req,c)})}return res}

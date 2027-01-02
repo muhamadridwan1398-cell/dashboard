@@ -3,8 +3,19 @@
   var me=document.currentScript,base=me?new URL('.',me.src).href:location.href;
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
     var had=!!navigator.serviceWorker.controller,rl=false;
-    navigator.serviceWorker.addEventListener('controllerchange',function(){if(!had||rl)return;rl=true;try{if(sessionStorage.getItem('qbigSwReload')==='1')return;sessionStorage.setItem('qbigSwReload','1')}catch(e){}location.reload()});
+    navigator.serviceWorker.addEventListener('controllerchange',function(){if(!had||rl||window.self!==window.top)return;rl=true;try{if(sessionStorage.getItem('qbigSwReload')==='1')return;sessionStorage.setItem('qbigSwReload','1')}catch(e){}location.reload()});
     window.addEventListener('load',function(){navigator.serviceWorker.register(new URL('sw.js',base).href,{scope:base}).catch(function(){})})}
+  /* cek versi baru saat halaman dibuka dan saat kembali ke halaman (HP sering memakai halaman lama yang masih terbuka) */
+  var lastCk=0;
+  function bar(){if(document.getElementById('qbNew'))return;var d=document.createElement('div');d.id='qbNew';d.setAttribute('role','status');
+    d.style.cssText='position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483001;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:10px 10px 10px 16px;border-radius:12px;background:#14284b;color:#fff;font:600 14px/1.35 "Segoe UI",system-ui,Arial,sans-serif;box-shadow:0 8px 24px rgba(10,20,50,.4)';
+    d.innerHTML='<span>Ada versi baru dashboard.</span><button type="button" style="border:0;border-radius:9px;background:#f2a71b;color:#2a1d00;font:700 14px/1 inherit;font-family:inherit;padding:13px 16px;cursor:pointer;white-space:nowrap">Muat ulang</button>';
+    d.lastChild.onclick=function(){this.textContent='Memuat...';location.reload()};document.body.appendChild(d)}
+  function cekBaru(){if(location.protocol==='file:'||Date.now()-lastCk<120000)return;lastCk=Date.now();
+    fetch(location.href.replace(/[?#].*$/,''),{method:'HEAD',cache:'no-store'}).then(function(r){var h=r.ok&&r.headers.get('last-modified');if(h&&new Date(h)-new Date(document.lastModified)>2000)bar()}).catch(function(){});
+    if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(function(g){if(g)g.update().catch(function(){})}).catch(function(){})}
+  window.addEventListener('load',function(){setTimeout(cekBaru,3000)});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)cekBaru()});window.addEventListener('pageshow',function(e){if(e.persisted)cekBaru()});
   var sa=function(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true};
   window.qbigStandalone=sa;
   var home=location.href.replace(/[?#].*$/,'')!==base&&location.href.replace(/[?#].*$/,'')!==base+'index.html';
